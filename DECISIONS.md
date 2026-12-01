@@ -257,6 +257,27 @@ synthetic.
   counted as valid). A run that asks follow-up questions is recorded as `NEEDS_INFO`, which never
   counts as a correct abstention.
 
+## D16. Streamlit UI as a thin client of the API
+
+- **Choice:** the three pages (`app/views/`) call the API through one small client
+  (`app/common.py`), in-process via the ASGI app by default or over HTTP when `ROOTLINE_API_URL` is
+  set. The UI never touches the database or index directly, so review rules, upload validation, the
+  leakage guard and auditing apply identically to UI and API users. The one file it reads itself is
+  the static `data/catalog.json` (machine, code and cause lists for the form and filters).
+- **Untrusted text is escaped (C8):** incident text, uploads, file names, model output and reviewer
+  input are escaped before they go into markdown, so a link, image or bold text inside them is shown
+  as plain characters and cannot pose as part of the interface.
+- **Synthetic banner on every page (C6)** and a decision-support note next to troubleshooting
+  steps (C7). Uploads are labelled untrusted and are not added to the KB (C8).
+- **Server settings:** `.streamlit/config.toml` binds to localhost, turns off usage statistics and
+  caps uploads at 1 MiB in the browser. The API's limit (1,000,000 bytes, at most 5 files) is the
+  one that counts; a file between the two sizes is refused by the API with a 413.
+- **Charts:** Altair bars with a fixed three-colour categorical order (separate light and dark
+  steps, checked for colour-vision deficiency). Bar contrast against the light background is low,
+  so every chart has a table next to it. Evaluation charts read only `eval/results/` files through `/evaluations` (C3).
+- **Alternative considered:** calling `RootlineService` directly from Streamlit. Rejected because it
+  would create a second path to the store that could drift from the API's checks.
+
 ## Known issues
 
 - **K1. Test-split overlap found and removed in Step 3 (C1).** The Step 3 review found that an

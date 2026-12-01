@@ -11,8 +11,8 @@ claim is backed by the cited evidence, and abstain when the evidence is insuffic
 approves, edits or rejects every suggestion; Rootline never executes machine commands.
 
 Status: synthetic dataset, retrieval (BM25, FAISS vector, hybrid RRF), the diagnosis agent, the
-SQLite knowledge base with human review, the API and the evaluation runner are in place. The UI is
-being built.
+SQLite knowledge base with human review, the API, the evaluation runner and the Streamlit UI are in
+place. Evaluation so far covers the dev split only (see `EVALUATION.md`).
 
 ## Dataset
 
@@ -88,6 +88,26 @@ curl -s -X POST localhost:8000/reports/<report id>/approve -H 'content-type: app
 | `GET /reports`, `/documents`, `/search`, `/chunks/{id}`, `/audit`, `/evaluations`, `/health` | browsing |
 
 Check: `pytest tests/test_api.py`. See `DECISIONS.md` D12-D14.
+
+## UI
+
+```bash
+.venv/bin/streamlit run app/main.py      # http://localhost:8501, bound to localhost only
+```
+
+Three pages, each with the "Synthetic data — prototype" banner:
+
+- **Diagnose** – enter an incident (or fill in the synthetic example), optionally upload logs, answer
+  follow-up questions, read the suggested causes with their cited KB text, then approve, edit or
+  reject. Approved and edited reports become trusted incidents.
+- **Knowledge Base** – filter incidents (text, machine, code, category, cause, trust), browse
+  documents and their sections, search the index with any retriever, list reports by status.
+- **Trace & Evaluation** – the execution trace of any run (node latency, retrievals, citation and
+  support checks, retries) and charts of the logged evaluation runs in `eval/results/`, each with a
+  table view.
+
+The UI calls the API in-process by default; set `ROOTLINE_API_URL=http://localhost:8000` to use a
+separately started API. Check: `pytest tests/test_app.py`. See `DECISIONS.md` D16.
 
 ## Evaluation
 
