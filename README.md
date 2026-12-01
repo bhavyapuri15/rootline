@@ -10,7 +10,8 @@ relevant manual sections and past incidents, propose root causes with citations,
 claim is backed by the cited evidence, and abstain when the evidence is insufficient. A human
 approves, edits or rejects every suggestion; Rootline never executes machine commands.
 
-Status: the synthetic dataset is in place. Retrieval, the agent, the API and the UI are being built.
+Status: synthetic dataset and retrieval (BM25, FAISS vector, hybrid RRF) are in place. The agent, API
+and UI are being built.
 
 ## Dataset
 
@@ -28,3 +29,16 @@ python3.11 -m venv .venv && .venv/bin/pip install -r requirements.txt
 cp .env.example .env   # optional: LLM settings; leave empty to run offline
 .venv/bin/pytest
 ```
+
+## Retrieval
+
+```python
+from rootline.retrieval import KnowledgeIndex, load_knowledge_base
+
+index = KnowledgeIndex(load_knowledge_base())
+for hit in index.hybrid.search("E-HYD-201 pressure dips at start of hold", k=5, doc_types=["manual", "bulletin"]):
+    print(hit.rank, hit.chunk_id, hit.citation.label())
+```
+
+Supported inputs: `.md`, `.txt`, `.pdf`, `.csv`, `.json`. Check: `pytest tests/test_retrieval.py`.
+
