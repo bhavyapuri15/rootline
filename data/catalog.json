@@ -1,0 +1,704 @@
+{
+  "notice": "Synthetic data generated for the Rootline prototype. Not real plant data.",
+  "synthetic": true,
+  "categories": [
+    {
+      "code": "SPN",
+      "name": "CNC spindle units"
+    },
+    {
+      "code": "HYD",
+      "name": "Hydraulic presses"
+    },
+    {
+      "code": "ROB",
+      "name": "Handling robots"
+    },
+    {
+      "code": "SRV",
+      "name": "Servo drives and axes"
+    },
+    {
+      "code": "CNV",
+      "name": "Conveyor lines"
+    },
+    {
+      "code": "VIS",
+      "name": "Vision inspection stations"
+    },
+    {
+      "code": "PNE",
+      "name": "Compressed air system"
+    },
+    {
+      "code": "CLR",
+      "name": "Process chillers"
+    },
+    {
+      "code": "PLC",
+      "name": "PLC cabinets and fieldbus"
+    },
+    {
+      "code": "INJ",
+      "name": "Injection moulding machines"
+    },
+    {
+      "code": "WLD",
+      "name": "Robotic welding cells"
+    }
+  ],
+  "machines": [
+    {
+      "machine_id": "CNC-SP-01",
+      "category": "SPN"
+    },
+    {
+      "machine_id": "CNC-SP-02",
+      "category": "SPN"
+    },
+    {
+      "machine_id": "CNC-SP-03",
+      "category": "SPN"
+    },
+    {
+      "machine_id": "HYD-PR-01",
+      "category": "HYD"
+    },
+    {
+      "machine_id": "HYD-PR-02",
+      "category": "HYD"
+    },
+    {
+      "machine_id": "HYD-PR-03",
+      "category": "HYD"
+    },
+    {
+      "machine_id": "ROB-A1",
+      "category": "ROB"
+    },
+    {
+      "machine_id": "ROB-A2",
+      "category": "ROB"
+    },
+    {
+      "machine_id": "ROB-A3",
+      "category": "ROB"
+    },
+    {
+      "machine_id": "SRV-X1",
+      "category": "SRV"
+    },
+    {
+      "machine_id": "SRV-Y1",
+      "category": "SRV"
+    },
+    {
+      "machine_id": "SRV-Z2",
+      "category": "SRV"
+    },
+    {
+      "machine_id": "CNV-L1",
+      "category": "CNV"
+    },
+    {
+      "machine_id": "CNV-L2",
+      "category": "CNV"
+    },
+    {
+      "machine_id": "CNV-L3",
+      "category": "CNV"
+    },
+    {
+      "machine_id": "VIS-01",
+      "category": "VIS"
+    },
+    {
+      "machine_id": "VIS-02",
+      "category": "VIS"
+    },
+    {
+      "machine_id": "PNE-C1",
+      "category": "PNE"
+    },
+    {
+      "machine_id": "PNE-D1",
+      "category": "PNE"
+    },
+    {
+      "machine_id": "PNE-HDR-1",
+      "category": "PNE"
+    },
+    {
+      "machine_id": "CLR-01",
+      "category": "CLR"
+    },
+    {
+      "machine_id": "CLR-02",
+      "category": "CLR"
+    },
+    {
+      "machine_id": "PLC-A1",
+      "category": "PLC"
+    },
+    {
+      "machine_id": "PLC-A2",
+      "category": "PLC"
+    },
+    {
+      "machine_id": "PLC-B1",
+      "category": "PLC"
+    },
+    {
+      "machine_id": "INJ-M1",
+      "category": "INJ"
+    },
+    {
+      "machine_id": "INJ-M2",
+      "category": "INJ"
+    },
+    {
+      "machine_id": "WLD-C1",
+      "category": "WLD"
+    },
+    {
+      "machine_id": "WLD-C2",
+      "category": "WLD"
+    }
+  ],
+  "error_codes": [
+    {
+      "code": "E-SPN-101",
+      "category": "SPN",
+      "title": "Spindle housing over-temperature",
+      "manual_section": "MAN-SPN#3.1"
+    },
+    {
+      "code": "E-SPN-102",
+      "category": "SPN",
+      "title": "Spindle vibration limit exceeded",
+      "manual_section": "MAN-SPN#3.2"
+    },
+    {
+      "code": "E-SPN-115",
+      "category": "SPN",
+      "title": "Drawbar clamp or unclamp failure",
+      "manual_section": "MAN-SPN#3.3"
+    },
+    {
+      "code": "E-SPN-130",
+      "category": "SPN",
+      "title": "Spindle speed deviation",
+      "manual_section": "MAN-SPN#3.4"
+    },
+    {
+      "code": "E-HYD-201",
+      "category": "HYD",
+      "title": "Pressure drop during hold",
+      "manual_section": "MAN-HYD#3.1"
+    },
+    {
+      "code": "E-HYD-205",
+      "category": "HYD",
+      "title": "Oil over-temperature",
+      "manual_section": "MAN-HYD#3.2"
+    },
+    {
+      "code": "E-HYD-210",
+      "category": "HYD",
+      "title": "Pump cavitation or abnormal noise",
+      "manual_section": "MAN-HYD#3.3"
+    },
+    {
+      "code": "E-HYD-220",
+      "category": "HYD",
+      "title": "Ram position deviation",
+      "manual_section": "MAN-HYD#3.4"
+    },
+    {
+      "code": "E-ROB-401",
+      "category": "ROB",
+      "title": "Joint collision detected",
+      "manual_section": "MAN-MOT#3.1"
+    },
+    {
+      "code": "E-ROB-410",
+      "category": "ROB",
+      "title": "Encoder communication loss",
+      "manual_section": "MAN-MOT#3.2"
+    },
+    {
+      "code": "E-ROB-420",
+      "category": "ROB",
+      "title": "Gripper vacuum not achieved",
+      "manual_section": "MAN-MOT#3.3"
+    },
+    {
+      "code": "E-ROB-430",
+      "category": "ROB",
+      "title": "Brake check failed",
+      "manual_section": "MAN-MOT#3.4"
+    },
+    {
+      "code": "E-SRV-801",
+      "category": "SRV",
+      "title": "Drive overcurrent",
+      "manual_section": "MAN-MOT#4.1"
+    },
+    {
+      "code": "E-SRV-805",
+      "category": "SRV",
+      "title": "DC bus overvoltage",
+      "manual_section": "MAN-MOT#4.2"
+    },
+    {
+      "code": "E-SRV-810",
+      "category": "SRV",
+      "title": "Following error limit exceeded",
+      "manual_section": "MAN-MOT#4.3"
+    },
+    {
+      "code": "E-SRV-820",
+      "category": "SRV",
+      "title": "Encoder signal fault",
+      "manual_section": "MAN-MOT#4.4"
+    },
+    {
+      "code": "E-CNV-301",
+      "category": "CNV",
+      "title": "Belt mistracking",
+      "manual_section": "MAN-CNV#3.1"
+    },
+    {
+      "code": "E-CNV-305",
+      "category": "CNV",
+      "title": "Drive motor overload",
+      "manual_section": "MAN-CNV#3.2"
+    },
+    {
+      "code": "E-CNV-310",
+      "category": "CNV",
+      "title": "Photoeye blocked or timeout",
+      "manual_section": "MAN-CNV#3.3"
+    },
+    {
+      "code": "E-CNV-320",
+      "category": "CNV",
+      "title": "Zone speed mismatch",
+      "manual_section": "MAN-CNV#3.4"
+    },
+    {
+      "code": "E-VIS-1001",
+      "category": "VIS",
+      "title": "Image underexposed",
+      "manual_section": "MAN-CNV#5.1"
+    },
+    {
+      "code": "E-VIS-1005",
+      "category": "VIS",
+      "title": "Trigger missed",
+      "manual_section": "MAN-CNV#5.2"
+    },
+    {
+      "code": "E-VIS-1010",
+      "category": "VIS",
+      "title": "False reject rate high",
+      "manual_section": "MAN-CNV#5.3"
+    },
+    {
+      "code": "E-PNE-601",
+      "category": "PNE",
+      "title": "Low supply pressure",
+      "manual_section": "MAN-UTL#3.1"
+    },
+    {
+      "code": "E-PNE-610",
+      "category": "PNE",
+      "title": "Compressor discharge over-temperature",
+      "manual_section": "MAN-UTL#3.2"
+    },
+    {
+      "code": "E-PNE-620",
+      "category": "PNE",
+      "title": "High pressure dew point",
+      "manual_section": "MAN-UTL#3.3"
+    },
+    {
+      "code": "E-CLR-901",
+      "category": "CLR",
+      "title": "High condenser pressure",
+      "manual_section": "MAN-UTL#5.1"
+    },
+    {
+      "code": "E-CLR-905",
+      "category": "CLR",
+      "title": "Low suction pressure",
+      "manual_section": "MAN-UTL#5.2"
+    },
+    {
+      "code": "E-CLR-910",
+      "category": "CLR",
+      "title": "Low chilled water flow",
+      "manual_section": "MAN-UTL#5.3"
+    },
+    {
+      "code": "E-CLR-920",
+      "category": "CLR",
+      "title": "Supply water temperature out of range",
+      "manual_section": "MAN-UTL#5.4"
+    },
+    {
+      "code": "E-PLC-701",
+      "category": "PLC",
+      "title": "Fieldbus communication timeout",
+      "manual_section": "MAN-PLC#3.1"
+    },
+    {
+      "code": "E-PLC-705",
+      "category": "PLC",
+      "title": "Watchdog / cycle time exceeded",
+      "manual_section": "MAN-PLC#3.2"
+    },
+    {
+      "code": "E-PLC-710",
+      "category": "PLC",
+      "title": "24 V supply undervoltage",
+      "manual_section": "MAN-PLC#3.3"
+    },
+    {
+      "code": "E-PLC-720",
+      "category": "PLC",
+      "title": "Safety circuit open",
+      "manual_section": "MAN-PLC#3.4"
+    },
+    {
+      "code": "E-INJ-501",
+      "category": "INJ",
+      "title": "Barrel heater zone fault",
+      "manual_section": "MAN-PRC#3.1"
+    },
+    {
+      "code": "E-INJ-510",
+      "category": "INJ",
+      "title": "Short shot / injection pressure limit",
+      "manual_section": "MAN-PRC#3.2"
+    },
+    {
+      "code": "E-INJ-520",
+      "category": "INJ",
+      "title": "Mould temperature deviation",
+      "manual_section": "MAN-PRC#3.3"
+    },
+    {
+      "code": "E-WLD-1101",
+      "category": "WLD",
+      "title": "Wire feed fault",
+      "manual_section": "MAN-PRC#4.1"
+    },
+    {
+      "code": "E-WLD-1105",
+      "category": "WLD",
+      "title": "Arc instability / porosity",
+      "manual_section": "MAN-PRC#4.2"
+    },
+    {
+      "code": "E-WLD-1110",
+      "category": "WLD",
+      "title": "Torch collision sensor tripped",
+      "manual_section": "MAN-PRC#4.3"
+    }
+  ],
+  "root_causes": [
+    {
+      "root_cause_id": "RC-SPN-BEARING-WEAR",
+      "description": "Spindle front bearing wear"
+    },
+    {
+      "root_cause_id": "RC-SPN-COOLANT-FLOW",
+      "description": "Insufficient spindle cooling-jacket flow"
+    },
+    {
+      "root_cause_id": "RC-SPN-TEMP-SENSOR",
+      "description": "Faulty spindle PT100 sensor or connector"
+    },
+    {
+      "root_cause_id": "RC-SPN-TOOL-IMBALANCE",
+      "description": "Unbalanced tool or tool holder"
+    },
+    {
+      "root_cause_id": "RC-SPN-DRAWBAR-SPRING",
+      "description": "Fatigued drawbar disc spring stack"
+    },
+    {
+      "root_cause_id": "RC-SPN-BELT-SLIP",
+      "description": "Spindle drive belt slip"
+    },
+    {
+      "root_cause_id": "RC-HYD-SEAL-WEAR",
+      "description": "Worn main piston seal (internal leakage)"
+    },
+    {
+      "root_cause_id": "RC-HYD-VALVE-CONTAM",
+      "description": "Contaminated check or proportional valve"
+    },
+    {
+      "root_cause_id": "RC-HYD-ACCUM-PRECHARGE",
+      "description": "Low accumulator nitrogen precharge"
+    },
+    {
+      "root_cause_id": "RC-HYD-HOLD-VALVE-SEAT",
+      "description": "HV-2 hold valve poppet not seating"
+    },
+    {
+      "root_cause_id": "RC-HYD-COOLER-FOULED",
+      "description": "Fouled oil cooler"
+    },
+    {
+      "root_cause_id": "RC-HYD-RELIEF-STUCK",
+      "description": "Main relief valve stuck partly open"
+    },
+    {
+      "root_cause_id": "RC-HYD-SUCTION-FILTER",
+      "description": "Clogged pump suction strainer"
+    },
+    {
+      "root_cause_id": "RC-HYD-LOW-OIL",
+      "description": "Low hydraulic oil level"
+    },
+    {
+      "root_cause_id": "RC-HYD-LINEAR-SCALE",
+      "description": "Contaminated or damaged linear scale"
+    },
+    {
+      "root_cause_id": "RC-ROB-PAYLOAD-CONFIG",
+      "description": "Wrong robot payload configuration"
+    },
+    {
+      "root_cause_id": "RC-ROB-REAL-COLLISION",
+      "description": "Physical collision with fixture or part"
+    },
+    {
+      "root_cause_id": "RC-ROB-ENCODER-CABLE",
+      "description": "Worn robot encoder cable in dress pack"
+    },
+    {
+      "root_cause_id": "RC-ROB-ENCODER-BATTERY",
+      "description": "Depleted encoder backup battery"
+    },
+    {
+      "root_cause_id": "RC-ROB-SUCTION-CUP-WEAR",
+      "description": "Worn or cracked suction cups"
+    },
+    {
+      "root_cause_id": "RC-ROB-BRAKE-WEAR",
+      "description": "Worn robot axis brake"
+    },
+    {
+      "root_cause_id": "RC-SRV-MOTOR-INSULATION",
+      "description": "Servo motor winding insulation breakdown"
+    },
+    {
+      "root_cause_id": "RC-SRV-MECH-BIND",
+      "description": "Mechanical binding of the axis"
+    },
+    {
+      "root_cause_id": "RC-SRV-GAIN-TUNING",
+      "description": "Unstable servo control-loop tuning"
+    },
+    {
+      "root_cause_id": "RC-SRV-BRAKE-RESISTOR",
+      "description": "Open braking resistor"
+    },
+    {
+      "root_cause_id": "RC-SRV-MAINS-SURGE",
+      "description": "Mains overvoltage transient"
+    },
+    {
+      "root_cause_id": "RC-SRV-COUPLING-SLIP",
+      "description": "Slipping motor-to-ballscrew coupling"
+    },
+    {
+      "root_cause_id": "RC-SRV-ENCODER-CONNECTOR",
+      "description": "Contaminated encoder connector"
+    },
+    {
+      "root_cause_id": "RC-SRV-ENCODER-CABLE",
+      "description": "Damaged encoder cable in drag chain"
+    },
+    {
+      "root_cause_id": "RC-CNV-ROLLER-WEAR",
+      "description": "Worn or seized idler roller"
+    },
+    {
+      "root_cause_id": "RC-CNV-TENSION-UNEVEN",
+      "description": "Uneven belt take-up tension"
+    },
+    {
+      "root_cause_id": "RC-CNV-JAM-DEBRIS",
+      "description": "Product jam or debris"
+    },
+    {
+      "root_cause_id": "RC-CNV-GEARBOX-LUBE",
+      "description": "Low or degraded gearbox lubricant"
+    },
+    {
+      "root_cause_id": "RC-CNV-SENSOR-DIRTY",
+      "description": "Contaminated photoeye optics"
+    },
+    {
+      "root_cause_id": "RC-CNV-SENSOR-MISALIGN",
+      "description": "Misaligned photoeye or reflector"
+    },
+    {
+      "root_cause_id": "RC-CNV-VFD-PARAM",
+      "description": "Wrong VFD parameter set"
+    },
+    {
+      "root_cause_id": "RC-CNV-BELT-SLIP",
+      "description": "Conveyor drive pulley slip"
+    },
+    {
+      "root_cause_id": "RC-VIS-LED-DEGRADED",
+      "description": "Degraded ring light LEDs"
+    },
+    {
+      "root_cause_id": "RC-VIS-LENS-DIRTY",
+      "description": "Contaminated lens or protective window"
+    },
+    {
+      "root_cause_id": "RC-VIS-TRIGGER-WIRING",
+      "description": "Loose camera trigger wiring"
+    },
+    {
+      "root_cause_id": "RC-VIS-CAMERA-MOUNT-LOOSE",
+      "description": "Loose camera mount"
+    },
+    {
+      "root_cause_id": "RC-PNE-LEAK",
+      "description": "Compressed air distribution leaks"
+    },
+    {
+      "root_cause_id": "RC-PNE-DRYER-BLOCKED",
+      "description": "Blocked dryer or line filter"
+    },
+    {
+      "root_cause_id": "RC-PNE-REGULATOR-DRIFT",
+      "description": "Point-of-use pressure regulator drift"
+    },
+    {
+      "root_cause_id": "RC-PNE-OIL-COOLER",
+      "description": "Fouled compressor oil cooler"
+    },
+    {
+      "root_cause_id": "RC-PNE-AMBIENT-VENT",
+      "description": "Insufficient compressor room ventilation"
+    },
+    {
+      "root_cause_id": "RC-PNE-DRYER-FAIL",
+      "description": "Refrigeration dryer failure"
+    },
+    {
+      "root_cause_id": "RC-PNE-DRAIN-STUCK",
+      "description": "Stuck condensate drain"
+    },
+    {
+      "root_cause_id": "RC-CLR-CONDENSER-DIRTY",
+      "description": "Fouled chiller condenser coil"
+    },
+    {
+      "root_cause_id": "RC-CLR-FAN-FAIL",
+      "description": "Condenser fan failure"
+    },
+    {
+      "root_cause_id": "RC-CLR-REFRIGERANT-LEAK",
+      "description": "Refrigerant leak"
+    },
+    {
+      "root_cause_id": "RC-CLR-SUCTION-SENSOR",
+      "description": "Suction pressure misread (firmware 4.1.x scaling error)"
+    },
+    {
+      "root_cause_id": "RC-CLR-PUMP-FAIL",
+      "description": "Chilled water pump failure"
+    },
+    {
+      "root_cause_id": "RC-CLR-STRAINER-CLOG",
+      "description": "Clogged chilled water strainer"
+    },
+    {
+      "root_cause_id": "RC-PLC-CABLE-SHIELD",
+      "description": "Poorly bonded fieldbus cable shield (EMI)"
+    },
+    {
+      "root_cause_id": "RC-PLC-SWITCH-PSU",
+      "description": "Failing network switch power supply"
+    },
+    {
+      "root_cause_id": "RC-PLC-FIRMWARE-MISMATCH",
+      "description": "Device firmware mismatch after replacement"
+    },
+    {
+      "root_cause_id": "RC-PLC-PROGRAM-LOOP",
+      "description": "Unbounded loop introduced by program change"
+    },
+    {
+      "root_cause_id": "RC-PLC-CPU-OVERLOAD",
+      "description": "PLC CPU overload"
+    },
+    {
+      "root_cause_id": "RC-PLC-PSU-AGING",
+      "description": "Aging 24 V power supply"
+    },
+    {
+      "root_cause_id": "RC-PLC-SHORT-IO",
+      "description": "Short circuit in field wiring"
+    },
+    {
+      "root_cause_id": "RC-PLC-DOOR-SWITCH",
+      "description": "Worn or misaligned guard door switch"
+    },
+    {
+      "root_cause_id": "RC-PLC-ESTOP-WIRING",
+      "description": "Loose terminal in emergency stop chain"
+    },
+    {
+      "root_cause_id": "RC-INJ-HEATER-BAND",
+      "description": "Open barrel heater band"
+    },
+    {
+      "root_cause_id": "RC-INJ-THERMOCOUPLE",
+      "description": "Loose or open thermocouple"
+    },
+    {
+      "root_cause_id": "RC-INJ-CHECK-RING",
+      "description": "Worn non-return check ring"
+    },
+    {
+      "root_cause_id": "RC-INJ-MATERIAL-MOISTURE",
+      "description": "Insufficiently dried resin"
+    },
+    {
+      "root_cause_id": "RC-INJ-TCU-SCALE",
+      "description": "Scale in temperature control unit"
+    },
+    {
+      "root_cause_id": "RC-WLD-LINER-WORN",
+      "description": "Worn or kinked wire liner"
+    },
+    {
+      "root_cause_id": "RC-WLD-DRIVE-ROLL",
+      "description": "Worn wire drive roll"
+    },
+    {
+      "root_cause_id": "RC-WLD-GAS-FLOW",
+      "description": "Insufficient shielding gas flow"
+    },
+    {
+      "root_cause_id": "RC-WLD-CONTACT-TIP",
+      "description": "Worn contact tip"
+    },
+    {
+      "root_cause_id": "RC-WLD-TORCH-SENSOR",
+      "description": "Faulty torch breakaway sensor"
+    }
+  ]
+}

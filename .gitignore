@@ -1,0 +1,27 @@
+# environments and secrets
+.venv/
+.env
+*.env
+!.env.example
+
+# python
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+
+# generated runtime state (indexes, databases, caches, model weights)
+var/
+*.db
+*.sqlite
+*.faiss
+*.npy
+*.bin
+*.safetensors
+*.pt
+.cache/
+
+# os / editor
+.DS_Store
+.vscode/
+.idea/

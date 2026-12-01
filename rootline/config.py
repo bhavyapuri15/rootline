@@ -1,0 +1,46 @@
+"""Central paths and settings. Secrets are read from the environment / .env only."""
+
+from __future__ import annotations
+
+import os
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from dotenv import load_dotenv
+
+ROOT = Path(__file__).resolve().parents[1]
+DATA_DIR = ROOT / "data"          # knowledge-base sources (everything here may be ingested)
+MANUALS_DIR = DATA_DIR / "manuals"
+INCIDENTS_FILE = DATA_DIR / "incidents.json"
+CATALOG_FILE = DATA_DIR / "catalog.json"
+EVAL_DIR = ROOT / "eval"          # evaluation cases: must never be ingested
+VAR_DIR = ROOT / "var"            # git-ignored runtime state
+
+EMBEDDING_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
+RRF_K = 60
+
+load_dotenv(ROOT / ".env", override=False)
+
+
+@dataclass(frozen=True)
+class LLMSettings:
+    api_key: str = field(default_factory=lambda: os.getenv("LLM_API_KEY", ""), repr=False)
+    base_url: str = field(default_factory=lambda: os.getenv("LLM_BASE_URL", ""))
+    model: str = field(default_factory=lambda: os.getenv("LLM_MODEL", ""))
+    timeout_s: float = field(default_factory=lambda: float(os.getenv("LLM_TIMEOUT_S", "60")))
+
+    @property
+    def configured(self) -> bool:
+        return bool(self.api_key and self.base_url and self.model)
+
+
+def db_url() -> str:
+    return os.getenv("ROOTLINE_DB_URL", f"sqlite:///{VAR_DIR / 'rootline.db'}")
+
+
+def is_within(path: Path, parent: Path) -> bool:
+    try:
+        path.resolve().relative_to(parent.resolve())
+        return True
+    except ValueError:
+        return False

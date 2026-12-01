@@ -1,0 +1,13 @@
+[project]
+name = "rootline"
+version = "0.1.0"
+description = "Evidence-grounded decision support for industrial fault diagnosis (synthetic-data prototype)"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+filterwarnings = ["ignore::DeprecationWarning"]
+
+[tool.setuptools.packages.find]
+include = ["rootline*"]

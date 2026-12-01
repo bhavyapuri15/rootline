@@ -1,0 +1,1331 @@
+{
+  "notice": "Synthetic data generated for the Rootline prototype. Not real plant data.",
+  "synthetic": true,
+  "incidents": [
+    {
+      "incident_id": "INC-0001",
+      "synthetic": true,
+      "date": "2023-02-14",
+      "machine_id": "CNC-SP-01",
+      "category": "SPN",
+      "error_code": "E-SPN-101",
+      "symptoms": [
+        "housing temperature climbed together with spindle speed during roughing",
+        "growling noise at 14000 rpm",
+        "vibration 6.1 mm/s at the front bearing"
+      ],
+      "log_excerpt": "2023-02-14 09:12:40 CNC-SP-01 I SPN temp=58.2C rpm=14000 vib=6.1mm/s\n2023-02-14 09:15:03 CNC-SP-01 E ALARM E-SPN-101 housing overtemp 66.4C\n2023-02-14 09:15:03 CNC-SP-01 I spindle stop requested by controller",
+      "root_cause_id": "RC-SPN-BEARING-WEAR",
+      "root_cause": "Front bearing outer race pitted after 18000 h; the worn bearing produced heat and vibration.",
+      "resolution": "Replaced front bearing set, re-greased and ran in for 4 h. Vibration back to 1.2 mm/s.",
+      "downtime_min": 420,
+      "investigation_notes": ""
+    },
+    {
+      "incident_id": "INC-0002",
+      "synthetic": true,
+      "date": "2023-05-03",
+      "machine_id": "CNC-SP-02",
+      "category": "SPN",
+      "error_code": "E-SPN-101",
+      "symptoms": [
+        "spindle hot even while idling between jobs",
+        "vibration normal at 1.4 mm/s",
+        "FS-2 flow reading 3.8 L/min"
+      ],
+      "log_excerpt": "2023-05-03 13:40:11 CNC-SP-02 W FS-2 flow=3.8l/min below min 6.0\n2023-05-03 13:52:37 CNC-SP-02 E ALARM E-SPN-101 housing overtemp 65.9C\n2023-05-03 13:52:37 CNC-SP-02 I rpm at alarm=2000",
+      "root_cause_id": "RC-SPN-COOLANT-FLOW",
+      "root_cause": "Cooling-jacket return filter clogged with sludge; jacket flow below 6 L/min.",
+      "resolution": "Cleaned return filter and flushed jacket. Flow restored to 8.5 L/min.",
+      "downtime_min": 75,
+      "investigation_notes": ""
+    },
+    {
+      "incident_id": "INC-0003",
+      "synthetic": true,
+      "date": "2023-09-21",
+      "machine_id": "CNC-SP-03",
+      "category": "SPN",
+      "error_code": "E-SPN-101",
+      "symptoms": [
+        "temperature value jumped from 41 C to 212 C instantly",
+        "housing cool to touch, IR thermometer 39 C",
+        "alarm cleared and came back several times within an hour"
+      ],
+      "log_excerpt": "2023-09-21 07:03:15 CNC-SP-03 I SPN temp=41.3C\n2023-09-21 07:03:16 CNC-SP-03 E ALARM E-SPN-101 housing overtemp 212.0C\n2023-09-21 07:03:18 CNC-SP-03 I SPN temp=40.9C alarm reset by operator",
+      "root_cause_id": "RC-SPN-TEMP-SENSOR",
+      "root_cause": "PT100 connector loosened by vibration; intermittent open circuit read as over-temperature.",
+      "resolution": "Re-terminated the PT100 connector and added strain relief.",
+      "downtime_min": 50,
+      "investigation_notes": ""
+    },
+    {
+      "incident_id": "INC-0004",
+      "synthetic": true,
+      "date": "2024-01-30",
+      "machine_id": "CNC-SP-02",
+      "category": "SPN",
+      "error_code": "E-SPN-101",
+      "symptoms": [
+        "operator reported a grinding noise near the spindle",
+        "temperature alarm during finishing at 3000 rpm",
+        "vibration measured 1.6 mm/s"
+      ],
+      "log_excerpt": "2024-01-30 15:21:09 CNC-SP-02 I SPN rpm=3000 temp=63.0C vib=1.6mm/s\n2024-01-30 15:24:44 CNC-SP-02 E ALARM E-SPN-101 housing overtemp 65.2C\n2024-01-30 15:24:44 CNC-SP-02 W FS-2 flow=4.4l/min below min 6.0",
+      "root_cause_id": "RC-SPN-COOLANT-FLOW",
+      "root_cause": "Cooling-jacket flow low due to a clogged return filter. The reported noise came from the chip conveyor.",
+      "resolution": "Replaced the return filter element. Noise traced to the chip conveyor chain and adjusted.",
+      "downtime_min": 110,
+      "investigation_notes": "Initial suspicion was bearing wear because of the noise report. Vibration was normal and FS-2 flow low, so bearings were not replaced."
+    },
+    {
+      "incident_id": "INC-0005",
+      "synthetic": true,
+      "date": "2023-11-08",
+      "machine_id": "CNC-SP-01",
+      "category": "SPN",
+      "error_code": "E-SPN-102",
+      "symptoms": [
+        "vibration alarm with every tool above 9000 rpm",
+        "balanced test arbor also showed 5.2 mm/s",
+        "envelope spectrum peaks at the outer race frequency"
+      ],
+      "log_excerpt": "2023-11-08 10:02:51 CNC-SP-01 E ALARM E-SPN-102 vib=5.4mm/s limit=4.5 tool=T03\n2023-11-08 10:31:20 CNC-SP-01 E ALARM E-SPN-102 vib=5.2mm/s limit=4.5 tool=ARBOR",
+      "root_cause_id": "RC-SPN-BEARING-WEAR",
+      "root_cause": "Front bearing wear with outer race damage.",
+      "resolution": "Replaced bearing set and verified with test arbor.",
+      "downtime_min": 380,
+      "investigation_notes": ""
+    },
+    {
+      "incident_id": "INC-0006",
+      "synthetic": true,
+      "date": "2024-04-17",
+      "machine_id": "CNC-SP-03",
+      "category": "SPN",
+      "error_code": "E-SPN-102",
+      "symptoms": [
+        "vibration alarm only when tool T14 long-reach end mill is loaded",
+        "balanced test arbor ran smoothly at the same speed",
+        "T14 holder had a dent from being dropped"
+      ],
+      "log_excerpt": "2024-04-17 11:45:02 CNC-SP-03 E ALARM E-SPN-102 vib=6.8mm/s limit=4.5 tool=T14\n2024-04-17 11:58:40 CNC-SP-03 I test run tool=ARBOR rpm=12000 vib=0.9mm/s",
+      "root_cause_id": "RC-SPN-TOOL-IMBALANCE",
+      "root_cause": "Tool holder for T14 damaged and out of balance.",
+      "resolution": "Replaced the holder and balanced the assembly to G2.5.",
+      "downtime_min": 40,
+      "investigation_notes": ""
+    },
+    {
+      "incident_id": "INC-0007",
+      "synthetic": true,
+      "date": "2024-07-09",
+      "machine_id": "CNC-SP-02",
+      "category": "SPN",
+      "error_code": "E-SPN-115",
+      "symptoms": [
+        "tool pulled out of the spindle during heavy face milling",
+        "clamp force measured 14 kN (spec 18 kN)",
+        "unclamp working normally"
+      ],
+      "log_excerpt": "2024-07-09 08:20:33 CNC-SP-02 E ALARM E-SPN-115 clamp position not reached\n2024-07-09 08:20:33 CNC-SP-02 W axis Z following error after tool slip",
+      "root_cause_id": "RC-SPN-DRAWBAR-SPRING",
+      "root_cause": "Disc spring stack fatigued after about 1.2 million tool changes.",
+      "resolution": "Replaced the disc spring stack. Clamp force 21 kN.",
+      "downtime_min": 300,
+      "investigation_notes": ""
+    },
+    {
+      "incident_id": "INC-0008",
+      "synthetic": true,
+      "date": "2025-02-11",
+      "machine_id": "CNC-SP-01",
+      "category": "SPN",
+      "error_code": "E-SPN-115",
+      "symptoms": [
+        "tool change aborted because unclamp did not complete",
+        "unclamp air at the spindle valve 4.8 bar",
+        "clamp force normal at 20 kN"
+      ],
+      "log_excerpt": "2025-02-11 14:05:12 CNC-SP-01 W unclamp air pressure=4.8bar\n2025-02-11 14:05:17 CNC-SP-01 E ALARM E-SPN-115 unclamp timeout",
+      "root_cause_id": "RC-PNE-REGULATOR-DRIFT",
+      "root_cause": "Point-of-use air regulator for CNC-SP-01 drifted down to 4.8 bar.",
+      "resolution": "Reset the regulator to 6.2 bar and locked the adjustment.",
+      "downtime_min": 35,
+      "investigation_notes": ""
+    },
+    {
+      "incident_id": "INC-0009",
+      "synthetic": true,
+      "date": "2025-06-24",
+      "machine_id": "CNC-SP-03",
+      "category": "SPN",
+      "error_code": "E-SPN-130",
+      "symptoms": [
+        "speed dropped 6 % below command during heavy cuts",
+        "squeal on acceleration",
+        "motor encoder speed correct, spindle encoder lower"
+      ],
+      "log_excerpt": "2025-06-24 09:44:03 CNC-SP-03 W speed cmd=8000 act_spindle=7520 act_motor=8000\n2025-06-24 09:44:05 CNC-SP-03 E ALARM E-SPN-130 speed deviation 6.0%",
+      "root_cause_id": "RC-SPN-BELT-SLIP",
+      "root_cause": "Drive belt glazed and slipping under load.",
+      "resolution": "Replaced the belt and set tension to specification.",
+      "downtime_min": 90,
+      "investigation_notes": ""
+    },
+    {
+      "incident_id": "INC-0010",
+      "synthetic": true,
+      "date": "2023-03-07",
+      "machine_id": "HYD-PR-01",
+      "category": "HYD",
+      "error_code": "E-HYD-201",
+      "symptoms": [
+        "hold pressure fell steadily through the 12 s hold",
+        "worse in the afternoon when oil reached 54 C",
+        "ram creeping down about 0.3 mm per hold"
+      ],
+      "log_excerpt": "2023-03-07 16:10:00 HYD-PR-01 I hold start p=248bar oil=54C\n2023-03-07 16:10:06 HYD-PR-01 I hold p=236bar\n2023-03-07 16:10:12 HYD-PR-01 E ALARM E-HYD-201 hold pressure -9.7% p=224bar",
+      "root_cause_id": "RC-HYD-SEAL-WEAR",
+      "root_cause": "Main piston seal worn; internal leakage across the piston.",
+      "resolution": "Replaced the piston seal kit.",
+      "downtime_min": 540,
+      "investigation_notes": ""
+    },
+    {
+      "incident_id": "INC-0011",
+      "synthetic": true,
+      "date": "2023-10-19",
+      "machine_id": "HYD-PR-02",
+      "category": "HYD",
+      "error_code": "E-HYD-201",
+      "symptoms": [
+        "linear pressure decay during the hold",
+        "rod-end port warm",
+        "alarm frequency increased over two weeks"
+      ],
+      "log_excerpt": "2023-10-19 10:31:00 HYD-PR-02 I hold start p=250bar oil=51C\n2023-10-19 10:31:12 HYD-PR-02 E ALARM E-HYD-201 hold pressure -8.8% p=228bar",
+      "root_cause_id": "RC-HYD-SEAL-WEAR",
+      "root_cause": "Piston seal wear causing internal leakage.",
+      "resolution": "Seal kit replaced; decay rate back within specification.",
+      "downtime_min": 600,
+      "investigation_notes": ""
+    },
+    {
+      "incident_id": "INC-0012",
+      "synthetic": true,
+      "date": "2024-02-27",
+      "machine_id": "HYD-PR-01",
+      "category": "HYD",
+      "error_code": "E-HYD-201",
+      "symptoms": [
+        "pressure drop varied from cycle to cycle",
+        "some cycles fine, others dropped in steps",
+        "oil sample ISO 4406 20/18/15"
+      ],
+      "log_excerpt": "2024-02-27 09:00:00 HYD-PR-01 I hold start p=250bar\n2024-02-27 09:00:04 HYD-PR-01 I hold p=249bar\n2024-02-27 09:00:05 HYD-PR-01 I hold p=233bar\n2024-02-27 09:00:12 HYD-PR-01 E ALARM E-HYD-201 hold pressure -9.2%\n2024-02-27 09:01:30 HYD-PR-01 I next cycle hold OK p=248bar",
+      "root_cause_id": "RC-HYD-VALVE-CONTAM",
+      "root_cause": "Particles held the pilot check valve partly open; return filter change was 400 h overdue.",
+      "resolution": "Cleaned the check valve, changed filters and filtered oil to 17/15/12.",
+      "downtime_min": 260,
+      "investigation_notes": ""
+    },
+    {
+      "incident_id": "INC-0013",
+      "synthetic": true,
+      "date": "2024-08-13",
+      "machine_id": "HYD-PR-03",
+      "category": "HYD",
+      "error_code": "E-HYD-201",
+      "symptoms": [
+        "sharp dip at the start of the hold, then stable",
+        "pump cycling more often than usual",
+        "accumulator precharge measured 72 bar"
+      ],
+      "log_excerpt": "2024-08-13 13:15:00 HYD-PR-03 I hold start p=250bar\n2024-08-13 13:15:01 HYD-PR-03 I hold p=226bar\n2024-08-13 13:15:03 HYD-PR-03 I hold p=227bar\n2024-08-13 13:15:12 HYD-PR-03 E ALARM E-HYD-201 hold pressure -9.2% p=227bar",
+      "root_cause_id": "RC-HYD-ACCUM-PRECHARGE",
+      "root_cause": "Hold accumulator nitrogen precharge low (72 bar; minimum 90 bar, nominal 100 bar).",
+      "resolution": "Recharged the accumulator to 100 bar.",
+      "downtime_min": 70,
+      "investigation_notes": ""
+    },
+    {
+      "incident_id": "INC-0014",
+      "synthetic": true,
+      "date": "2025-03-18",
+      "machine_id": "HYD-PR-03",
+      "category": "HYD",
+      "error_code": "E-HYD-201",
+      "symptoms": [
+        "pressure drop alarm during hold",
+        "maintenance noticed a small oil weep at the cylinder rod",
+        "the dip happened within the first second of the hold"
+      ],
+      "log_excerpt": "2025-03-18 07:42:00 HYD-PR-03 I hold start p=249bar\n2025-03-18 07:42:01 HYD-PR-03 I hold p=228bar\n2025-03-18 07:42:12 HYD-PR-03 E ALARM E-HYD-201 hold pressure -8.4% p=228bar",
+      "root_cause_id": "RC-HYD-ACCUM-PRECHARGE",
+      "root_cause": "Accumulator precharge low (81 bar). The rod weep was cosmetic and unrelated.",
+      "resolution": "Recharged the accumulator; rod wiper replaced at the next planned stop.",
+      "downtime_min": 85,
+      "investigation_notes": "The rod weep suggested seal wear, but the pressure curve showed an initial dip followed by stable pressure. Precharge check confirmed the cause."
+    },
+    {
+      "incident_id": "INC-0015",
+      "synthetic": true,
+      "date": "2023-07-25",
+      "machine_id": "HYD-PR-02",
+      "category": "HYD",
+      "error_code": "E-HYD-205",
+      "symptoms": [
+        "oil temperature rose slowly through the shift",
+        "cooler water delta T only 2 K",
+        "happened during hot weather"
+      ],
+      "log_excerpt": "2023-07-25 14:00:00 HYD-PR-02 I oil=55C cooler_dT=2.1K\n2023-07-25 15:30:00 HYD-PR-02 E ALARM E-HYD-205 oil overtemp 61C",
+      "root_cause_id": "RC-HYD-COOLER-FOULED",
+      "root_cause": "Oil cooler water side fouled with scale.",
+      "resolution": "Descaled the cooler.",
+      "downtime_min": 180,
+      "investigation_notes": ""
+    },
+    {
+      "incident_id": "INC-0016",
+      "synthetic": true,
+      "date": "2024-11-05",
+      "machine_id": "HYD-PR-01",
+      "category": "HYD",
+      "error_code": "E-HYD-205",
+      "symptoms": [
+        "oil hot within 40 minutes even when idle",
+        "hissing at the valve block",
+        "press could not reach 250 bar setpoint"
+      ],
+      "log_excerpt": "2024-11-05 06:20:00 HYD-PR-01 I press idle oil=38C\n2024-11-05 06:58:00 HYD-PR-01 W pressure setpoint not reached max=231bar\n2024-11-05 07:01:00 HYD-PR-01 E ALARM E-HYD-205 oil overtemp 60.5C",
+      "root_cause_id": "RC-HYD-RELIEF-STUCK",
+      "root_cause": "Main relief valve stuck partly open due to a damaged poppet.",
+      "resolution": "Replaced the relief valve cartridge and reset it to 270 bar.",
+      "downtime_min": 150,
+      "investigation_notes": ""
+    },
+    {
+      "incident_id": "INC-0017",
+      "synthetic": true,
+      "date": "2024-05-14",
+      "machine_id": "HYD-PR-02",
+      "category": "HYD",
+      "error_code": "E-HYD-210",
+      "symptoms": [
+        "pump whine increasing with flow",
+        "suction gauge -0.42 bar",
+        "foam on the tank surface"
+      ],
+      "log_excerpt": "2024-05-14 11:11:00 HYD-PR-02 W pump suction=-0.42bar\n2024-05-14 11:11:30 HYD-PR-02 E ALARM E-HYD-210 cavitation detected",
+      "root_cause_id": "RC-HYD-SUCTION-FILTER",
+      "root_cause": "Suction strainer clogged.",
+      "resolution": "Cleaned the strainer and replaced the tank breather.",
+      "downtime_min": 120,
+      "investigation_notes": ""
+    },
+    {
+      "incident_id": "INC-0018",
+      "synthetic": true,
+      "date": "2025-09-02",
+      "machine_id": "HYD-PR-03",
+      "category": "HYD",
+      "error_code": "E-HYD-210",
+      "symptoms": [
+        "pump noise and milky oil",
+        "sight glass below minimum",
+        "oil traces under a manifold fitting"
+      ],
+      "log_excerpt": "2025-09-02 08:05:00 HYD-PR-03 W tank level LOW\n2025-09-02 08:06:10 HYD-PR-03 E ALARM E-HYD-210 cavitation detected",
+      "root_cause_id": "RC-HYD-LOW-OIL",
+      "root_cause": "Oil level low because of a leaking fitting; air entrained into the pump.",
+      "resolution": "Resealed the fitting, topped up oil and bled air.",
+      "downtime_min": 140,
+      "investigation_notes": ""
+    },
+    {
+      "incident_id": "INC-0019",
+      "synthetic": true,
+      "date": "2025-12-09",
+      "machine_id": "HYD-PR-02",
+      "category": "HYD",
+      "error_code": "E-HYD-220",
+      "symptoms": [
+        "ram position jumping by 0.5 mm",
+        "dial gauge showed the ram at the correct position",
+        "read-head error counter rising"
+      ],
+      "log_excerpt": "2025-12-09 12:40:00 HYD-PR-02 W scale read-head errors=148\n2025-12-09 12:40:02 HYD-PR-02 E ALARM E-HYD-220 position deviation 0.52mm",
+      "root_cause_id": "RC-HYD-LINEAR-SCALE",
+      "root_cause": "Linear scale contaminated with oil mist.",
+      "resolution": "Cleaned the scale and replaced the wiper seal.",
+      "downtime_min": 95,
+      "investigation_notes": ""
+    },
+    {
+      "incident_id": "INC-0020",
+      "synthetic": true,
+      "date": "2023-04-11",
+      "machine_id": "ROB-A1",
+      "category": "ROB",
+      "error_code": "E-ROB-401",
+      "symptoms": [
+        "collision alarm at the same pick position several times",
+        "no marks on gripper or fixture",
+        "new double gripper installed the day before"
+      ],
+      "log_excerpt": "2023-04-11 10:14:22 ROB-A1 E ALARM E-ROB-401 collision axis 3 at P_PICK2\n2023-04-11 10:41:05 ROB-A1 E ALARM E-ROB-401 collision axis 3 at P_PICK2",
+      "root_cause_id": "RC-ROB-PAYLOAD-CONFIG",
+      "root_cause": "Payload data not updated after gripper change (4 kg entered, 7.5 kg actual).",
+      "resolution": "Updated payload and centre-of-gravity data and ran payload identification.",
+      "downtime_min": 60,
+      "investigation_notes": ""
+    },
+    {
+      "incident_id": "INC-0021",
+      "synthetic": true,
+      "date": "2024-03-05",
+      "machine_id": "ROB-A2",
+      "category": "ROB",
+      "error_code": "E-ROB-401",
+      "symptoms": [
+        "single collision alarm on axis 2",
+        "scratch marks on the fixture clamp",
+        "fixture found shifted by 15 mm"
+      ],
+      "log_excerpt": "2024-03-05 22:03:47 ROB-A2 E ALARM E-ROB-401 collision axis 2 torque spike 180%",
+      "root_cause_id": "RC-ROB-REAL-COLLISION",
+      "root_cause": "Fixture displaced after a clamp bolt loosened; robot hit the fixture.",
+      "resolution": "Re-fixed the fixture and checked TCP and robot calibration.",
+      "downtime_min": 210,
+      "investigation_notes": ""
+    },
+    {
+      "incident_id": "INC-0022",
+      "synthetic": true,
+      "date": "2023-08-29",
+      "machine_id": "ROB-A3",
+      "category": "ROB",
+      "error_code": "E-ROB-410",
+      "symptoms": [
+        "intermittent encoder loss during wrist rotation",
+        "fault reproducible by flexing the dress pack near axis 4",
+        "no fault while the robot is stationary"
+      ],
+      "log_excerpt": "2023-08-29 15:30:12 ROB-A3 E ALARM E-ROB-410 encoder comm lost axis 5\n2023-08-29 15:47:51 ROB-A3 E ALARM E-ROB-410 encoder comm lost axis 5",
+      "root_cause_id": "RC-ROB-ENCODER-CABLE",
+      "root_cause": "Encoder cable conductor broken inside the dress pack near axis 4.",
+      "resolution": "Replaced the encoder cable section and adjusted dress pack routing.",
+      "downtime_min": 330,
+      "investigation_notes": ""
+    },
+    {
+      "incident_id": "INC-0023",
+      "synthetic": true,
+      "date": "2025-01-07",
+      "machine_id": "ROB-A1",
+      "category": "ROB",
+      "error_code": "E-ROB-410",
+      "symptoms": [
+        "encoder alarm at first power-on after the holiday shutdown",
+        "revolution counter lost on all axes",
+        "battery warning had appeared in December"
+      ],
+      "log_excerpt": "2025-01-07 06:00:31 ROB-A1 W encoder battery voltage low 2.7V\n2025-01-07 06:00:33 ROB-A1 E ALARM E-ROB-410 encoder comm lost all axes, rev counter invalid",
+      "root_cause_id": "RC-ROB-ENCODER-BATTERY",
+      "root_cause": "Encoder backup battery depleted (2.7 V).",
+      "resolution": "Replaced the battery pack and re-mastered the revolution counters.",
+      "downtime_min": 120,
+      "investigation_notes": ""
+    },
+    {
+      "incident_id": "INC-0024",
+      "synthetic": true,
+      "date": "2024-06-18",
+      "machine_id": "ROB-A2",
+      "category": "ROB",
+      "error_code": "E-ROB-420",
+      "symptoms": [
+        "vacuum low on cups 3 and 4 only",
+        "hissing at the cup lips",
+        "parts dropped during transfer"
+      ],
+      "log_excerpt": "2024-06-18 09:12:00 ROB-A2 W vac cup1=-0.72 cup2=-0.71 cup3=-0.31 cup4=-0.28bar\n2024-06-18 09:12:01 ROB-A2 E ALARM E-ROB-420 vacuum not achieved",
+      "root_cause_id": "RC-ROB-SUCTION-CUP-WEAR",
+      "root_cause": "Suction cups 3 and 4 cracked.",
+      "resolution": "Replaced the suction cups.",
+      "downtime_min": 30,
+      "investigation_notes": ""
+    },
+    {
+      "incident_id": "INC-0025",
+      "synthetic": true,
+      "date": "2025-04-22",
+      "machine_id": "ROB-A3",
+      "category": "ROB",
+      "error_code": "E-ROB-420",
+      "symptoms": [
+        "all suction cups weak at once",
+        "ejector supply 4.2 bar",
+        "header pressure normal at 6.8 bar"
+      ],
+      "log_excerpt": "2025-04-22 13:01:00 ROB-A3 W ejector supply=4.2bar\n2025-04-22 13:01:01 ROB-A3 E ALARM E-ROB-420 vacuum not achieved all cups",
+      "root_cause_id": "RC-PNE-REGULATOR-DRIFT",
+      "root_cause": "Cell regulator drifted low.",
+      "resolution": "Reset the regulator and locked it.",
+      "downtime_min": 25,
+      "investigation_notes": ""
+    },
+    {
+      "incident_id": "INC-0026",
+      "synthetic": true,
+      "date": "2025-10-14",
+      "machine_id": "ROB-A1",
+      "category": "ROB",
+      "error_code": "E-ROB-430",
+      "symptoms": [
+        "brake check failed on axis 2 three times this week",
+        "axis sagged slightly at power-off",
+        "holding torque test 68 %"
+      ],
+      "log_excerpt": "2025-10-14 05:55:10 ROB-A1 E ALARM E-ROB-430 brake test axis 2 torque=68%",
+      "root_cause_id": "RC-ROB-BRAKE-WEAR",
+      "root_cause": "Axis 2 brake lining worn.",
+      "resolution": "Replaced the axis 2 motor brake.",
+      "downtime_min": 360,
+      "investigation_notes": ""
+    },
+    {
+      "incident_id": "INC-0027",
+      "synthetic": true,
+      "date": "2023-06-06",
+      "machine_id": "SRV-X1",
+      "category": "SRV",
+      "error_code": "E-SRV-801",
+      "symptoms": [
+        "overcurrent trip immediately at drive enable",
+        "no axis movement before the trip",
+        "insulation resistance 1.2 MOhm at 500 V"
+      ],
+      "log_excerpt": "2023-06-06 07:10:02 SRV-X1 I drive enable request\n2023-06-06 07:10:02 SRV-X1 E ALARM E-SRV-801 overcurrent phase U",
+      "root_cause_id": "RC-SRV-MOTOR-INSULATION",
+      "root_cause": "Motor winding insulation degraded by coolant ingress.",
+      "resolution": "Replaced the servo motor and fitted a coolant shield.",
+      "downtime_min": 450,
+      "investigation_notes": ""
+    },
+    {
+      "incident_id": "INC-0028",
+      "synthetic": true,
+      "date": "2024-09-24",
+      "machine_id": "SRV-Y1",
+      "category": "SRV",
+      "error_code": "E-SRV-801",
+      "symptoms": [
+        "trips during rapid move near Y=850 mm",
+        "current climbing before the trip",
+        "axis stiff when moved by hand"
+      ],
+      "log_excerpt": "2024-09-24 14:22:10 SRV-Y1 I Y pos=842mm I=11.8A\n2024-09-24 14:22:11 SRV-Y1 E ALARM E-SRV-801 overcurrent at Y=851mm I=19.6A",
+      "root_cause_id": "RC-SRV-MECH-BIND",
+      "root_cause": "Linear guide carriage damaged causing the axis to bind.",
+      "resolution": "Replaced the guide carriage and relubricated.",
+      "downtime_min": 400,
+      "investigation_notes": ""
+    },
+    {
+      "incident_id": "INC-0029",
+      "synthetic": true,
+      "date": "2025-08-19",
+      "machine_id": "SRV-Z2",
+      "category": "SRV",
+      "error_code": "E-SRV-801",
+      "symptoms": [
+        "buzzing from the Z axis",
+        "overcurrent trips started after an autotune run",
+        "oscillating current on the scope"
+      ],
+      "log_excerpt": "2025-08-19 16:00:00 SRV-Z2 I autotune completed Kv=410\n2025-08-19 16:04:31 SRV-Z2 E ALARM E-SRV-801 overcurrent oscillation detected",
+      "root_cause_id": "RC-SRV-GAIN-TUNING",
+      "root_cause": "Autotune set the velocity loop gain too high.",
+      "resolution": "Restored parameters from backup and retuned manually.",
+      "downtime_min": 90,
+      "investigation_notes": ""
+    },
+    {
+      "incident_id": "INC-0030",
+      "synthetic": true,
+      "date": "2023-12-12",
+      "machine_id": "SRV-X1",
+      "category": "SRV",
+      "error_code": "E-SRV-805",
+      "symptoms": [
+        "overvoltage during deceleration from rapid traverse",
+        "braking resistor cold after stops",
+        "resistor measured open circuit"
+      ],
+      "log_excerpt": "2023-12-12 10:30:44 SRV-X1 I X decel from 40m/min\n2023-12-12 10:30:45 SRV-X1 E ALARM E-SRV-805 DC bus 812V",
+      "root_cause_id": "RC-SRV-BRAKE-RESISTOR",
+      "root_cause": "Braking resistor failed open.",
+      "resolution": "Replaced the braking resistor.",
+      "downtime_min": 130,
+      "investigation_notes": ""
+    },
+    {
+      "incident_id": "INC-0031",
+      "synthetic": true,
+      "date": "2024-12-03",
+      "machine_id": "SRV-Y1",
+      "category": "SRV",
+      "error_code": "E-SRV-805",
+      "symptoms": [
+        "several drives tripped at the same moment at standstill",
+        "power quality log shows 452 V spike",
+        "storm in the area that night"
+      ],
+      "log_excerpt": "2024-12-03 02:13:09 SRV-Y1 E ALARM E-SRV-805 DC bus 790V axis at standstill\n2024-12-03 02:13:09 SRV-Y1 E ALARM E-SRV-805 on drives SRV-X1 SRV-Z2",
+      "root_cause_id": "RC-SRV-MAINS-SURGE",
+      "root_cause": "Mains overvoltage transient during a storm.",
+      "resolution": "Reset drives; surge protection review raised with facilities.",
+      "downtime_min": 45,
+      "investigation_notes": ""
+    },
+    {
+      "incident_id": "INC-0032",
+      "synthetic": true,
+      "date": "2025-05-27",
+      "machine_id": "SRV-Z2",
+      "category": "SRV",
+      "error_code": "E-SRV-810",
+      "symptoms": [
+        "following error accumulating in one direction",
+        "motor encoder fine, load position lagging",
+        "witness mark on the coupling shifted 4 mm"
+      ],
+      "log_excerpt": "2025-05-27 11:18:00 SRV-Z2 W Z following error 0.08mm\n2025-05-27 11:26:00 SRV-Z2 E ALARM E-SRV-810 following error 0.31mm",
+      "root_cause_id": "RC-SRV-COUPLING-SLIP",
+      "root_cause": "Clamp coupling between motor and ballscrew slipping.",
+      "resolution": "Replaced the coupling and torqued the clamp screws.",
+      "downtime_min": 160,
+      "investigation_notes": ""
+    },
+    {
+      "incident_id": "INC-0033",
+      "synthetic": true,
+      "date": "2026-02-10",
+      "machine_id": "SRV-X1",
+      "category": "SRV",
+      "error_code": "E-SRV-820",
+      "symptoms": [
+        "encoder faults when coolant flood is switched on",
+        "green deposits on the connector pins",
+        "faults stop with coolant off"
+      ],
+      "log_excerpt": "2026-02-10 09:01:00 SRV-X1 I coolant flood ON\n2026-02-10 09:01:42 SRV-X1 E ALARM E-SRV-820 encoder signal amplitude low",
+      "root_cause_id": "RC-SRV-ENCODER-CONNECTOR",
+      "root_cause": "Coolant ingress into the encoder connector.",
+      "resolution": "Replaced the connector and added a protective boot.",
+      "downtime_min": 110,
+      "investigation_notes": ""
+    },
+    {
+      "incident_id": "INC-0034",
+      "synthetic": true,
+      "date": "2023-01-17",
+      "machine_id": "CNV-L1",
+      "category": "CNV",
+      "error_code": "E-CNV-301",
+      "symptoms": [
+        "belt drifting left at the same spot near station 4",
+        "idler roller seized",
+        "flat spot on the roller"
+      ],
+      "log_excerpt": "2023-01-17 08:44:00 CNV-L1 E ALARM E-CNV-301 tracking sensor left station 4",
+      "root_cause_id": "RC-CNV-ROLLER-WEAR",
+      "root_cause": "Idler roller bearing seized near station 4.",
+      "resolution": "Replaced the idler roller.",
+      "downtime_min": 55,
+      "investigation_notes": ""
+    },
+    {
+      "incident_id": "INC-0035",
+      "synthetic": true,
+      "date": "2024-10-08",
+      "machine_id": "CNV-L2",
+      "category": "CNV",
+      "error_code": "E-CNV-301",
+      "symptoms": [
+        "belt mistracking along the whole line",
+        "edge wear on the right side",
+        "belt replaced last week"
+      ],
+      "log_excerpt": "2024-10-08 10:10:00 CNV-L2 E ALARM E-CNV-301 tracking sensor right station 1\n2024-10-08 10:12:00 CNV-L2 E ALARM E-CNV-301 tracking sensor right station 6",
+      "root_cause_id": "RC-CNV-TENSION-UNEVEN",
+      "root_cause": "Take-up tension uneven after belt replacement.",
+      "resolution": "Adjusted take-up on both sides.",
+      "downtime_min": 70,
+      "investigation_notes": ""
+    },
+    {
+      "incident_id": "INC-0036",
+      "synthetic": true,
+      "date": "2023-09-05",
+      "machine_id": "CNV-L3",
+      "category": "CNV",
+      "error_code": "E-CNV-305",
+      "symptoms": [
+        "sudden overload trip",
+        "carton jammed at the transfer",
+        "after changeover to small cartons"
+      ],
+      "log_excerpt": "2023-09-05 13:30:21 CNV-L3 E ALARM E-CNV-305 motor overload I=14.2A spike",
+      "root_cause_id": "RC-CNV-JAM-DEBRIS",
+      "root_cause": "Product jam at the transfer plate.",
+      "resolution": "Cleared the jam and adjusted guide rails.",
+      "downtime_min": 20,
+      "investigation_notes": ""
+    },
+    {
+      "incident_id": "INC-0037",
+      "synthetic": true,
+      "date": "2025-07-15",
+      "machine_id": "CNV-L1",
+      "category": "CNV",
+      "error_code": "E-CNV-305",
+      "symptoms": [
+        "motor current creeping up over a week",
+        "gearbox housing 86 C",
+        "grinding sound from the gearbox"
+      ],
+      "log_excerpt": "2025-07-15 09:00:00 CNV-L1 I drive current avg=7.9A (last week 6.1A)\n2025-07-15 15:20:00 CNV-L1 E ALARM E-CNV-305 motor overload",
+      "root_cause_id": "RC-CNV-GEARBOX-LUBE",
+      "root_cause": "Gearbox oil degraded and low.",
+      "resolution": "Drained and refilled the gearbox; bearing inspection scheduled.",
+      "downtime_min": 200,
+      "investigation_notes": ""
+    },
+    {
+      "incident_id": "INC-0038",
+      "synthetic": true,
+      "date": "2024-02-06",
+      "machine_id": "CNV-L2",
+      "category": "CNV",
+      "error_code": "E-CNV-310",
+      "symptoms": [
+        "intermittent photoeye timeouts",
+        "signal margin 1.3",
+        "cleaning fixed it for a day"
+      ],
+      "log_excerpt": "2024-02-06 11:02:00 CNV-L2 W PE-07 margin=1.3\n2024-02-06 11:05:31 CNV-L2 E ALARM E-CNV-310 PE-07 timeout",
+      "root_cause_id": "RC-CNV-SENSOR-DIRTY",
+      "root_cause": "Dust film from cardboard on the photoeye lens.",
+      "resolution": "Cleaned the lens and installed an air purge.",
+      "downtime_min": 25,
+      "investigation_notes": ""
+    },
+    {
+      "incident_id": "INC-0039",
+      "synthetic": true,
+      "date": "2025-11-18",
+      "machine_id": "CNV-L3",
+      "category": "CNV",
+      "error_code": "E-CNV-310",
+      "symptoms": [
+        "photoeye permanently blocked",
+        "started after belt maintenance",
+        "reflector bracket bent"
+      ],
+      "log_excerpt": "2025-11-18 06:30:00 CNV-L3 E ALARM E-CNV-310 PE-02 blocked permanent",
+      "root_cause_id": "RC-CNV-SENSOR-MISALIGN",
+      "root_cause": "Reflector knocked out of alignment during maintenance.",
+      "resolution": "Straightened the bracket and re-aligned.",
+      "downtime_min": 30,
+      "investigation_notes": ""
+    },
+    {
+      "incident_id": "INC-0040",
+      "synthetic": true,
+      "date": "2026-03-03",
+      "machine_id": "CNV-L1",
+      "category": "CNV",
+      "error_code": "E-CNV-320",
+      "symptoms": [
+        "zone 2 runs 8 % faster than zone 3",
+        "constant offset regardless of load",
+        "VFD replaced on Monday"
+      ],
+      "log_excerpt": "2026-03-03 07:15:00 CNV-L1 E ALARM E-CNV-320 zone2=0.54m/s zone3=0.50m/s",
+      "root_cause_id": "RC-CNV-VFD-PARAM",
+      "root_cause": "Replacement VFD running default motor parameters.",
+      "resolution": "Loaded the parameter backup into the VFD.",
+      "downtime_min": 40,
+      "investigation_notes": ""
+    },
+    {
+      "incident_id": "INC-0041",
+      "synthetic": true,
+      "date": "2024-01-09",
+      "machine_id": "VIS-01",
+      "category": "VIS",
+      "error_code": "E-VIS-1001",
+      "symptoms": [
+        "images darker over the last month",
+        "exposure already at maximum",
+        "LED hours 23500"
+      ],
+      "log_excerpt": "2024-01-09 10:00:00 VIS-01 W mean gray=61 target=110 exposure=MAX\n2024-01-09 10:00:01 VIS-01 E ALARM E-VIS-1001 underexposed",
+      "root_cause_id": "RC-VIS-LED-DEGRADED",
+      "root_cause": "Ring light LEDs degraded.",
+      "resolution": "Replaced the ring light.",
+      "downtime_min": 60,
+      "investigation_notes": ""
+    },
+    {
+      "incident_id": "INC-0042",
+      "synthetic": true,
+      "date": "2025-03-25",
+      "machine_id": "VIS-02",
+      "category": "VIS",
+      "error_code": "E-VIS-1001",
+      "symptoms": [
+        "sudden dark images",
+        "halo around features",
+        "oil mist from the neighbouring press"
+      ],
+      "log_excerpt": "2025-03-25 14:12:00 VIS-02 E ALARM E-VIS-1001 underexposed mean gray=48",
+      "root_cause_id": "RC-VIS-LENS-DIRTY",
+      "root_cause": "Oil film on the protective window.",
+      "resolution": "Cleaned the window and added a splash shield.",
+      "downtime_min": 20,
+      "investigation_notes": ""
+    },
+    {
+      "incident_id": "INC-0043",
+      "synthetic": true,
+      "date": "2024-08-27",
+      "machine_id": "VIS-01",
+      "category": "VIS",
+      "error_code": "E-VIS-1005",
+      "symptoms": [
+        "random missed triggers",
+        "input LED flickers when the cable is moved",
+        "about 1 in 300 parts uninspected"
+      ],
+      "log_excerpt": "2024-08-27 16:40:00 VIS-01 E ALARM E-VIS-1005 trigger missed count=7/2000",
+      "root_cause_id": "RC-VIS-TRIGGER-WIRING",
+      "root_cause": "Loose trigger wire at the terminal block.",
+      "resolution": "Re-terminated with a ferrule.",
+      "downtime_min": 35,
+      "investigation_notes": ""
+    },
+    {
+      "incident_id": "INC-0044",
+      "synthetic": true,
+      "date": "2026-01-20",
+      "machine_id": "VIS-02",
+      "category": "VIS",
+      "error_code": "E-VIS-1010",
+      "symptoms": [
+        "false rejects jumped to 9 %",
+        "features shifted 0.6 mm against the reference",
+        "camera guard hit by a forklift last shift"
+      ],
+      "log_excerpt": "2026-01-20 06:10:00 VIS-02 E ALARM E-VIS-1010 reject rate 9.1% offset x=0.6mm",
+      "root_cause_id": "RC-VIS-CAMERA-MOUNT-LOOSE",
+      "root_cause": "Camera bracket loosened after the impact.",
+      "resolution": "Re-fixed the bracket and recalibrated.",
+      "downtime_min": 75,
+      "investigation_notes": ""
+    },
+    {
+      "incident_id": "INC-0045",
+      "synthetic": true,
+      "date": "2023-02-28",
+      "machine_id": "PNE-HDR-1",
+      "category": "PNE",
+      "error_code": "E-PNE-601",
+      "symptoms": [
+        "header pressure 5.4 bar",
+        "compressor duty 96 %",
+        "hissing in hall B"
+      ],
+      "log_excerpt": "2023-02-28 09:00:00 PNE-HDR-1 W header p=5.4bar compressor duty=96%\n2023-02-28 09:00:05 PNE-HDR-1 E ALARM E-PNE-601 low supply pressure",
+      "root_cause_id": "RC-PNE-LEAK",
+      "root_cause": "Multiple leaks in the hall B distribution network.",
+      "resolution": "Ultrasonic survey; 11 leaks repaired.",
+      "downtime_min": 180,
+      "investigation_notes": ""
+    },
+    {
+      "incident_id": "INC-0046",
+      "synthetic": true,
+      "date": "2024-04-30",
+      "machine_id": "PNE-D1",
+      "category": "PNE",
+      "error_code": "E-PNE-601",
+      "symptoms": [
+        "pressure downstream of the dryer 5.6 bar",
+        "dryer differential 1.1 bar",
+        "compressor outlet 7.2 bar"
+      ],
+      "log_excerpt": "2024-04-30 10:20:00 PNE-D1 W dryer dP=1.1bar outlet=5.6bar\n2024-04-30 10:20:02 PNE-D1 E ALARM E-PNE-601 low supply pressure",
+      "root_cause_id": "RC-PNE-DRYER-BLOCKED",
+      "root_cause": "Dryer prefilter blocked.",
+      "resolution": "Replaced the prefilter element.",
+      "downtime_min": 60,
+      "investigation_notes": ""
+    },
+    {
+      "incident_id": "INC-0047",
+      "synthetic": true,
+      "date": "2025-08-05",
+      "machine_id": "INJ-M2",
+      "category": "INJ",
+      "error_code": "E-PNE-601",
+      "symptoms": [
+        "low air pressure alarm on INJ-M2 only",
+        "header pressure normal at 6.9 bar",
+        "regulator output 4.6 bar"
+      ],
+      "log_excerpt": "2025-08-05 12:00:00 INJ-M2 E ALARM E-PNE-601 machine air supply 4.6bar",
+      "root_cause_id": "RC-PNE-REGULATOR-DRIFT",
+      "root_cause": "Point-of-use regulator drifted.",
+      "resolution": "Replaced the regulator diaphragm and set it to 6.0 bar.",
+      "downtime_min": 30,
+      "investigation_notes": ""
+    },
+    {
+      "incident_id": "INC-0048",
+      "synthetic": true,
+      "date": "2024-07-23",
+      "machine_id": "PNE-C1",
+      "category": "PNE",
+      "error_code": "E-PNE-610",
+      "symptoms": [
+        "discharge temperature 108 C at full load",
+        "cooler fins clogged with dust"
+      ],
+      "log_excerpt": "2024-07-23 15:45:00 PNE-C1 E ALARM E-PNE-610 discharge temp 108C",
+      "root_cause_id": "RC-PNE-OIL-COOLER",
+      "root_cause": "Compressor oil cooler fouled.",
+      "resolution": "Cleaned the cooler.",
+      "downtime_min": 90,
+      "investigation_notes": ""
+    },
+    {
+      "incident_id": "INC-0049",
+      "synthetic": true,
+      "date": "2025-01-28",
+      "machine_id": "PNE-D1",
+      "category": "PNE",
+      "error_code": "E-PNE-620",
+      "symptoms": [
+        "water in air lines in hall A",
+        "dew point alarms intermittent",
+        "drain did not open on test"
+      ],
+      "log_excerpt": "2025-01-28 07:30:00 PNE-D1 E ALARM E-PNE-620 dew point +14C\n2025-01-28 09:10:00 PNE-D1 I dew point +4C alarm cleared",
+      "root_cause_id": "RC-PNE-DRAIN-STUCK",
+      "root_cause": "Condensate drain valve stuck closed.",
+      "resolution": "Replaced the drain valve.",
+      "downtime_min": 45,
+      "investigation_notes": ""
+    },
+    {
+      "incident_id": "INC-0050",
+      "synthetic": true,
+      "date": "2023-07-11",
+      "machine_id": "CLR-01",
+      "category": "CLR",
+      "error_code": "E-CLR-901",
+      "symptoms": [
+        "condenser pressure high on hot afternoons",
+        "coil covered with lint"
+      ],
+      "log_excerpt": "2023-07-11 15:00:00 CLR-01 E ALARM E-CLR-901 condenser pressure 24.8bar ambient=33C",
+      "root_cause_id": "RC-CLR-CONDENSER-DIRTY",
+      "root_cause": "Condenser coil fouled.",
+      "resolution": "Cleaned the coil.",
+      "downtime_min": 80,
+      "investigation_notes": ""
+    },
+    {
+      "incident_id": "INC-0051",
+      "synthetic": true,
+      "date": "2023-10-03",
+      "machine_id": "CLR-02",
+      "category": "CLR",
+      "error_code": "E-CLR-905",
+      "symptoms": [
+        "low suction pressure alarm",
+        "manifold gauge 2.1 bar (low)",
+        "oily spot at a flare joint"
+      ],
+      "log_excerpt": "2023-10-03 08:00:00 CLR-02 I controller fw=3.9.2\n2023-10-03 08:12:00 CLR-02 E ALARM E-CLR-905 suction pressure 2.0bar",
+      "root_cause_id": "RC-CLR-REFRIGERANT-LEAK",
+      "root_cause": "Refrigerant leak at a flare joint.",
+      "resolution": "Repaired the joint, evacuated and recharged.",
+      "downtime_min": 300,
+      "investigation_notes": ""
+    },
+    {
+      "incident_id": "INC-0052",
+      "synthetic": true,
+      "date": "2024-09-10",
+      "machine_id": "CLR-01",
+      "category": "CLR",
+      "error_code": "E-CLR-905",
+      "symptoms": [
+        "suction pressure low and superheat high",
+        "capacity reduced, supply water warm",
+        "leak found at the evaporator header"
+      ],
+      "log_excerpt": "2024-09-10 13:00:00 CLR-01 I controller fw=3.9.2\n2024-09-10 13:20:00 CLR-01 E ALARM E-CLR-905 suction pressure 2.2bar superheat 14K",
+      "root_cause_id": "RC-CLR-REFRIGERANT-LEAK",
+      "root_cause": "Refrigerant leak at the evaporator header brazing.",
+      "resolution": "Brazed the header and recharged.",
+      "downtime_min": 480,
+      "investigation_notes": ""
+    },
+    {
+      "incident_id": "INC-0053",
+      "synthetic": true,
+      "date": "2026-08-25",
+      "machine_id": "CLR-02",
+      "category": "CLR",
+      "error_code": "E-CLR-905",
+      "symptoms": [
+        "E-CLR-905 after the firmware update to 4.1.2",
+        "manifold gauge normal 3.4 bar, controller showed 2.4 bar",
+        "cooling capacity normal"
+      ],
+      "log_excerpt": "2026-08-25 10:00:00 CLR-02 I controller fw=4.1.2\n2026-08-25 10:05:00 CLR-02 E ALARM E-CLR-905 suction pressure 2.4bar",
+      "root_cause_id": "RC-CLR-SUCTION-SENSOR",
+      "root_cause": "Firmware 4.1.2 suction transducer scaling error (see SB-2026-07).",
+      "resolution": "Updated firmware to 4.1.4; no refrigerant work needed.",
+      "downtime_min": 40,
+      "investigation_notes": ""
+    },
+    {
+      "incident_id": "INC-0054",
+      "synthetic": true,
+      "date": "2025-02-18",
+      "machine_id": "CLR-02",
+      "category": "CLR",
+      "error_code": "E-CLR-910",
+      "symptoms": [
+        "flow dropping over several weeks",
+        "strainer dP 0.7 bar"
+      ],
+      "log_excerpt": "2025-02-18 11:00:00 CLR-02 E ALARM E-CLR-910 flow 38l/min min=50",
+      "root_cause_id": "RC-CLR-STRAINER-CLOG",
+      "root_cause": "Water strainer clogged.",
+      "resolution": "Cleaned the strainer.",
+      "downtime_min": 60,
+      "investigation_notes": ""
+    },
+    {
+      "incident_id": "INC-0055",
+      "synthetic": true,
+      "date": "2025-07-29",
+      "machine_id": "CLR-01",
+      "category": "CLR",
+      "error_code": "E-CLR-920",
+      "symptoms": [
+        "supply temperature 19 C instead of 14 C in the afternoons",
+        "condenser pressure high",
+        "ambient 34 C"
+      ],
+      "log_excerpt": "2025-07-29 15:30:00 CLR-01 E ALARM E-CLR-920 supply 19.2C setpoint 14C",
+      "root_cause_id": "RC-CLR-CONDENSER-DIRTY",
+      "root_cause": "Condenser coil fouled.",
+      "resolution": "Cleaned the coil.",
+      "downtime_min": 90,
+      "investigation_notes": ""
+    },
+    {
+      "incident_id": "INC-0056",
+      "synthetic": true,
+      "date": "2023-05-23",
+      "machine_id": "PLC-A1",
+      "category": "PLC",
+      "error_code": "E-PLC-701",
+      "symptoms": [
+        "fieldbus timeouts when welding cell WLD-C1 is active",
+        "CRC errors increasing on port 3",
+        "shield bonded at one end only"
+      ],
+      "log_excerpt": "2023-05-23 10:05:11 PLC-A1 W port3 CRC errors=312\n2023-05-23 10:05:12 PLC-A1 E ALARM E-PLC-701 device IO-12 timeout",
+      "root_cause_id": "RC-PLC-CABLE-SHIELD",
+      "root_cause": "Cable shield not bonded at the cabinet end; EMI from the welder.",
+      "resolution": "Bonded the shield at both ends and rerouted the cable away from the welder supply.",
+      "downtime_min": 150,
+      "investigation_notes": ""
+    },
+    {
+      "incident_id": "INC-0057",
+      "synthetic": true,
+      "date": "2024-06-04",
+      "machine_id": "PLC-A2",
+      "category": "PLC",
+      "error_code": "E-PLC-701",
+      "symptoms": [
+        "intermittent IO device dropouts during welding",
+        "CRC counter high"
+      ],
+      "log_excerpt": "2024-06-04 14:31:00 PLC-A2 W port1 CRC errors=97\n2024-06-04 14:31:01 PLC-A2 E ALARM E-PLC-701 device IO-04 timeout",
+      "root_cause_id": "RC-PLC-CABLE-SHIELD",
+      "root_cause": "Shield clamp corroded.",
+      "resolution": "Replaced the shield clamps.",
+      "downtime_min": 100,
+      "investigation_notes": ""
+    },
+    {
+      "incident_id": "INC-0058",
+      "synthetic": true,
+      "date": "2025-04-08",
+      "machine_id": "PLC-B1",
+      "category": "PLC",
+      "error_code": "E-PLC-701",
+      "symptoms": [
+        "all 6 devices behind switch SW-3 dropped together",
+        "switch log shows a reboot",
+        "happened 3 times in one day"
+      ],
+      "log_excerpt": "2025-04-08 09:12:40 PLC-B1 E ALARM E-PLC-701 devices IO-20..IO-25 timeout\n2025-04-08 09:12:40 PLC-B1 I SW-3 link down",
+      "root_cause_id": "RC-PLC-SWITCH-PSU",
+      "root_cause": "Power supply of switch SW-3 failing.",
+      "resolution": "Replaced the switch power supply.",
+      "downtime_min": 60,
+      "investigation_notes": ""
+    },
+    {
+      "incident_id": "INC-0059",
+      "synthetic": true,
+      "date": "2026-05-12",
+      "machine_id": "PLC-A1",
+      "category": "PLC",
+      "error_code": "E-PLC-701",
+      "symptoms": [
+        "replaced IO module never comes online",
+        "diagnostic buffer shows module mismatch",
+        "fault permanent since the replacement"
+      ],
+      "log_excerpt": "2026-05-12 08:00:00 PLC-A1 E ALARM E-PLC-701 device IO-07 not reachable\n2026-05-12 08:00:00 PLC-A1 I diag: module mismatch IO-07",
+      "root_cause_id": "RC-PLC-FIRMWARE-MISMATCH",
+      "root_cause": "Spare module had older firmware than the project configuration.",
+      "resolution": "Updated the module firmware.",
+      "downtime_min": 85,
+      "investigation_notes": ""
+    },
+    {
+      "incident_id": "INC-0060",
+      "synthetic": true,
+      "date": "2024-11-26",
+      "machine_id": "PLC-A2",
+      "category": "PLC",
+      "error_code": "E-PLC-705",
+      "symptoms": [
+        "watchdog fault right after a program download",
+        "cycle time spikes in routine PalletCount"
+      ],
+      "log_excerpt": "2024-11-26 13:00:00 PLC-A2 I program download complete\n2024-11-26 13:00:09 PLC-A2 E ALARM E-PLC-705 cycle time 412ms > 150ms",
+      "root_cause_id": "RC-PLC-PROGRAM-LOOP",
+      "root_cause": "New loop in routine PalletCount without an exit condition.",
+      "resolution": "Rolled back the program and fixed the loop.",
+      "downtime_min": 70,
+      "investigation_notes": ""
+    },
+    {
+      "incident_id": "INC-0061",
+      "synthetic": true,
+      "date": "2025-10-21",
+      "machine_id": "PLC-B1",
+      "category": "PLC",
+      "error_code": "E-PLC-710",
+      "symptoms": [
+        "24 V rail sagging to 21.6 V under load",
+        "ripple 900 mV",
+        "power supply installed in 2014"
+      ],
+      "log_excerpt": "2025-10-21 10:40:00 PLC-B1 E ALARM E-PLC-710 24V rail 21.6V",
+      "root_cause_id": "RC-PLC-PSU-AGING",
+      "root_cause": "Power supply electrolytic capacitors aged.",
+      "resolution": "Replaced the power supply.",
+      "downtime_min": 50,
+      "investigation_notes": ""
+    },
+    {
+      "incident_id": "INC-0062",
+      "synthetic": true,
+      "date": "2026-04-14",
+      "machine_id": "PLC-A2",
+      "category": "PLC",
+      "error_code": "E-PLC-720",
+      "symptoms": [
+        "safety circuit trips when the guard door slams",
+        "single channel discrepancy",
+        "door switch actuator worn"
+      ],
+      "log_excerpt": "2026-04-14 11:22:00 PLC-A2 E ALARM E-PLC-720 safety circuit open ch2 discrepancy",
+      "root_cause_id": "RC-PLC-DOOR-SWITCH",
+      "root_cause": "Guard door switch actuator worn and misaligned.",
+      "resolution": "Replaced the switch actuator and aligned it.",
+      "downtime_min": 40,
+      "investigation_notes": ""
+    },
+    {
+      "incident_id": "INC-0063",
+      "synthetic": true,
+      "date": "2023-08-15",
+      "machine_id": "INJ-M1",
+      "category": "INJ",
+      "error_code": "E-INJ-501",
+      "symptoms": [
+        "zone 3 cannot reach setpoint",
+        "zone 3 current 0 A",
+        "band resistance open"
+      ],
+      "log_excerpt": "2023-08-15 06:40:00 INJ-M1 E ALARM E-INJ-501 zone3 actual=180C set=240C I=0.0A",
+      "root_cause_id": "RC-INJ-HEATER-BAND",
+      "root_cause": "Heater band zone 3 burned open.",
+      "resolution": "Replaced the heater band.",
+      "downtime_min": 75,
+      "investigation_notes": ""
+    },
+    {
+      "incident_id": "INC-0064",
+      "synthetic": true,
+      "date": "2024-03-26",
+      "machine_id": "INJ-M2",
+      "category": "INJ",
+      "error_code": "E-INJ-510",
+      "symptoms": [
+        "short shots and cushion dropping to 0",
+        "screw creeping forward in hold",
+        "part weight varying 3 %"
+      ],
+      "log_excerpt": "2024-03-26 09:00:00 INJ-M2 W cushion=0.0mm\n2024-03-26 09:00:01 INJ-M2 E ALARM E-INJ-510 short shot detected",
+      "root_cause_id": "RC-INJ-CHECK-RING",
+      "root_cause": "Check ring worn.",
+      "resolution": "Replaced the check ring assembly.",
+      "downtime_min": 360,
+      "investigation_notes": ""
+    },
+    {
+      "incident_id": "INC-0065",
+      "synthetic": true,
+      "date": "2025-06-10",
+      "machine_id": "INJ-M1",
+      "category": "INJ",
+      "error_code": "E-INJ-510",
+      "symptoms": [
+        "silver streaks on parts",
+        "nozzle drool",
+        "new PA6 lot, dryer dew point -10 C"
+      ],
+      "log_excerpt": "2025-06-10 10:30:00 INJ-M1 W dryer dew point -10C\n2025-06-10 10:45:00 INJ-M1 E ALARM E-INJ-510 injection pressure limit",
+      "root_cause_id": "RC-INJ-MATERIAL-MOISTURE",
+      "root_cause": "Resin not dried sufficiently.",
+      "resolution": "Repaired the dryer and dried the material for 4 h.",
+      "downtime_min": 180,
+      "investigation_notes": ""
+    },
+    {
+      "incident_id": "INC-0066",
+      "synthetic": true,
+      "date": "2026-06-02",
+      "machine_id": "INJ-M2",
+      "category": "INJ",
+      "error_code": "E-INJ-520",
+      "symptoms": [
+        "mould temperature deviating slowly",
+        "TCU flow 40 % lower than last year",
+        "delta T across mould 9 K"
+      ],
+      "log_excerpt": "2026-06-02 08:00:00 INJ-M2 E ALARM E-INJ-520 mould temp 72C set 60C",
+      "root_cause_id": "RC-INJ-TCU-SCALE",
+      "root_cause": "Scale in the TCU and mould channels.",
+      "resolution": "Descaled the TCU and the channels.",
+      "downtime_min": 240,
+      "investigation_notes": ""
+    },
+    {
+      "incident_id": "INC-0067",
+      "synthetic": true,
+      "date": "2023-12-05",
+      "machine_id": "WLD-C1",
+      "category": "WLD",
+      "error_code": "E-WLD-1101",
+      "symptoms": [
+        "feed motor current high",
+        "burnback to the tip",
+        "liner kinked"
+      ],
+      "log_excerpt": "2023-12-05 14:10:00 WLD-C1 E ALARM E-WLD-1101 wire feed fault motor I=4.8A",
+      "root_cause_id": "RC-WLD-LINER-WORN",
+      "root_cause": "Liner worn and kinked.",
+      "resolution": "Replaced the liner.",
+      "downtime_min": 45,
+      "investigation_notes": ""
+    },
+    {
+      "incident_id": "INC-0068",
+      "synthetic": true,
+      "date": "2024-10-29",
+      "machine_id": "WLD-C2",
+      "category": "WLD",
+      "error_code": "E-WLD-1105",
+      "symptoms": [
+        "porosity in welds",
+        "gas flow 8 L/min",
+        "gas hose cracked"
+      ],
+      "log_excerpt": "2024-10-29 10:00:00 WLD-C2 E ALARM E-WLD-1105 arc unstable gas=8l/min",
+      "root_cause_id": "RC-WLD-GAS-FLOW",
+      "root_cause": "Gas hose leak reduced shielding gas flow.",
+      "resolution": "Replaced the gas hose.",
+      "downtime_min": 35,
+      "investigation_notes": ""
+    },
+    {
+      "incident_id": "INC-0069",
+      "synthetic": true,
+      "date": "2025-09-16",
+      "machine_id": "WLD-C1",
+      "category": "WLD",
+      "error_code": "E-WLD-1105",
+      "symptoms": [
+        "erratic arc and spatter",
+        "tip bore oval",
+        "tip in use for 14 h"
+      ],
+      "log_excerpt": "2025-09-16 13:15:00 WLD-C1 E ALARM E-WLD-1105 arc unstable voltage ripple high",
+      "root_cause_id": "RC-WLD-CONTACT-TIP",
+      "root_cause": "Contact tip worn.",
+      "resolution": "Replaced the tip and set a tip change interval.",
+      "downtime_min": 15,
+      "investigation_notes": ""
+    },
+    {
+      "incident_id": "INC-0070",
+      "synthetic": true,
+      "date": "2026-09-08",
+      "machine_id": "WLD-C2",
+      "category": "WLD",
+      "error_code": "E-WLD-1110",
+      "symptoms": [
+        "collision sensor trips without contact",
+        "TCP check passed",
+        "breakaway spring weak"
+      ],
+      "log_excerpt": "2026-09-08 07:50:00 WLD-C2 E ALARM E-WLD-1110 torch collision sensor",
+      "root_cause_id": "RC-WLD-TORCH-SENSOR",
+      "root_cause": "Breakaway sensor spring fatigued.",
+      "resolution": "Replaced the breakaway sensor.",
+      "downtime_min": 50,
+      "investigation_notes": ""
+    }
+  ]
+}
