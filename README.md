@@ -10,8 +10,8 @@ relevant manual sections and past incidents, propose root causes with citations,
 claim is backed by the cited evidence, and abstain when the evidence is insufficient. A human
 approves, edits or rejects every suggestion; Rootline never executes machine commands.
 
-Status: synthetic dataset, retrieval (BM25, FAISS vector, hybrid RRF) and the diagnosis agent are in
-place. The API and UI are being built.
+Status: synthetic dataset, retrieval (BM25, FAISS vector, hybrid RRF), the diagnosis agent, the
+SQLite knowledge base with human review and the API are in place. The UI is being built.
 
 ## Dataset
 
@@ -63,3 +63,27 @@ print(result.outcome, result.report.status if result.report else result.follow_u
 ```
 
 Check: `pytest tests/test_agent.py`. See `DECISIONS.md` D8-D11.
+
+## Knowledge base and API
+
+SQLite (`var/rootline.db`, created on first start) stores incidents, documents, reports, feedback,
+an audit log and agent runs. Only a report a person approves or edits becomes a trusted incident
+that later diagnoses can cite; every write records its provenance and an audit entry.
+
+```bash
+.venv/bin/uvicorn rootline.api.app:app --port 8000   # docs at http://localhost:8000/docs
+curl -s -X POST localhost:8000/diagnose -H 'content-type: application/json' \
+  -d '{"machine_id": "CNC-SP-01", "error_code": "E-SPN-115", "symptoms": ["drawbar force gauge reads 15 kN", "tools pulling out during heavy cuts", "unclamping works normally"]}'
+curl -s -X POST localhost:8000/reports/<report id>/approve -H 'content-type: application/json' \
+  -d '{"reviewer": "j.doe", "resolution": "Replaced the disc spring stack"}'
+```
+
+| Endpoint | Purpose |
+|----------|---------|
+| `POST /diagnose` | JSON incident, or multipart form with up to 5 files (`.txt .log .md .csv .json .pdf`, 1 MB each) |
+| `POST /reports/{id}/approve` · `/edit` · `/reject` | human decision; approve/edit create a trusted incident |
+| `GET /incidents` | filter by text, machine, code, cause, category, trust |
+| `GET /runs/{id}` | agent run with its full execution trace |
+| `GET /reports`, `/documents`, `/search`, `/chunks/{id}`, `/audit`, `/health` | browsing |
+
+Check: `pytest tests/test_api.py`. See `DECISIONS.md` D12-D14.

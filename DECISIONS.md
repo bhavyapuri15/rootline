@@ -65,7 +65,13 @@ synthetic.
 - **Why (C8):** otherwise an uploaded file could pose as a manual section or declare that it
   supersedes an authoritative procedure.
 - **Eval guard (C2):** ingestion refuses paths under `eval/`, and every runtime addition (approved
-  incidents, `KnowledgeIndex.add`) is checked against eval case IDs and 10-word shingles of eval text.
+  incidents, `KnowledgeIndex.add`) is checked against eval case IDs, 10-word shingles of eval text
+  and, since Step 4, each eval field verbatim (a description, symptom, log or attachment line of at
+  least 20 characters and 4 words, compared after normalisation). A new incident is also refused if
+  it has the same machine and error code as an eval case and shares any symptom or log line with it,
+  whatever the length (log timestamps ignored). Both checks were added after reviews showed that
+  short eval cases, once formatted as an incident, formed no 10-word sequence and could be approved
+  into the KB. Limits: see K2.
 
 ## D6. Three retrievers behind one interface, fused with RRF (k = 60)
 
@@ -185,6 +191,57 @@ synthetic.
   set (the agent cannot write or run anything; a test asserts no module under `rootline/` uses
   process execution) and schema rules that keep the confirmed status for humans.
 
+## D12. SQLite store with provenance on every row and an audit entry for every write
+
+- **Choice:** SQLAlchemy 2.0 over SQLite (`var/rootline.db`, git-ignored) with six tables:
+  `incidents`, `documents`, `reports`, `feedback`, `audit_log`, `agent_runs`. Every row carries a
+  `provenance` (`seed:synthetic`, `agent:<run>`, `upload:<file>`, `human:<reviewer> via report <id>`),
+  and every write adds an `audit_log` row in the same transaction. Refused reviews (validation
+  errors, eval-leakage blocks, a second or concurrent review) are audited too, as is a failed index
+  update. The curated seed (70 incidents; 7 manuals and 1 bulletin) is recorded once at start-up.
+- **Alternatives:** Postgres (more setup than a single-user prototype needs); JSON files (no
+  transactions, so a crash could leave a report confirmed without its incident).
+- **Why:** one file, transactional, and the brief's stack.
+
+## D13. Human review gate: only approved or edited reports become trusted incidents
+
+- **Choice:** `approve` confirms the agent's top suggestion, `edit` confirms a cause chosen by the
+  reviewer (a taxonomy ID, checked against the catalog, or free text), `reject` records a reason and
+  adds nothing. Approve and edit need a reviewer name and a resolution; they create a trusted
+  incident `INC-H<8 hex>` (random, so processes sharing the database cannot mint the same ID) and
+  add it to the live index. An edit with only a taxonomy ID takes the cause description from the
+  catalog. A report can be reviewed once: the status
+  update is conditional on the report still being SUGGESTED or ABSTAINED, so a second or concurrent
+  review gets 409. An ABSTAINED report can only be edited (there is no suggestion to approve).
+- **Guards on the new incident:** instruction-like lines are dropped from its log and symptoms, and
+  it is checked against the eval cases (C2) before anything is written; a match returns 409, leaves
+  the report pending and is audited.
+- **Source of truth:** the database. At start-up the index is built from the seed KB, then the
+  trusted approved incidents are added, so approvals survive a restart. The index lives in each process; before
+  every diagnosis and search the service adds any trusted incidents another process (API or UI)
+  approved in the shared database, one incident at a time. If adding one fails (after a review
+  committed, or at start-up), the review stands, the failure is audited and that incident is
+  skipped, so one bad record cannot block start-up, diagnosis or search.
+- **Feedback:** each review stores the suggested and the confirmed cause and whether they agree.
+
+## D14. API shape and upload validation
+
+- **Choice:** FastAPI with `POST /diagnose` (JSON, or multipart with up to 5 files),
+  `POST /reports/{id}/approve|edit|reject`, `GET /incidents` (filters: text, machine, code, cause,
+  category, trust), `GET /runs/{id}` (full trace), plus `GET /reports`, `/documents`, `/search`,
+  `/chunks/{id}`, `/audit`, `/health`. The API and the UI share one service layer
+  (`rootline/service.py`).
+- **Uploads:** allowed types `.txt .log .md .csv .json .pdf`; the declared content type must fit
+  the extension; at most 1 MB per file and 5 files; empty, binary (NUL bytes), non-UTF-8, invalid
+  JSON and non-PDF `.pdf` files are refused (413/415/422) before the agent runs. Attachments sent
+  inline in a JSON body go through the same validation and recording. The request body is capped
+  by counting the bytes actually received (not by trusting `Content-Length`), so chunked requests
+  cannot bypass the limit. Accepted files become
+  untrusted attachments of that incident only; they are recorded in `documents` with
+  `in_knowledge_base = false` and never indexed.
+- **Why:** uploads are the main way untrusted content enters, so they are checked before anything
+  is stored or run.
+
 ## Known issues
 
 - **K1. Test-split overlap found and removed in Step 3 (C1).** The Step 3 review found that an
@@ -196,3 +253,8 @@ synthetic.
   examples, against eval text (shared 10-word sequences, eval IDs and verbatim lines). The person who rewrote them had seen the reviewer's
   quotes from the test split, so test-split results for the `prompt_injection` category should be
   read with that caveat.
+- **K2. The eval guard catches copies, not paraphrases (C2).** Approving a new incident is refused
+  when it contains an eval ID, a 10-word sequence, a long eval field verbatim, or the same machine
+  and code plus any shared symptom or log line. A reviewer who rewords an eval case by hand can
+  still get it into the KB; a conservative side effect is that a genuine incident on the same
+  machine with the same code and an identical short symptom is refused (409, audited).
