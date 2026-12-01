@@ -284,6 +284,9 @@ def test_chunk_lookup(client):
     assert client.get("/chunks/NOPE%231").status_code == 404
 
 
+def test_evaluations_endpoint(client):
+    runs = client.get("/evaluations").json()
+    assert isinstance(runs, list) and all("metrics" in r and r["split"] in ("dev", "test") for r in runs)
 
 
 # --- review fixes ----------------------------------------------------------------------------------

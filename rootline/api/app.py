@@ -240,6 +240,12 @@ def create_app(service: RootlineService | None = None) -> FastAPI:
                 "label": c.citation.label(), "text": c.text,
                 "provenance": c.metadata.get("provenance"), "synthetic": True}
 
+    @app.get("/evaluations")
+    def evaluations() -> list[dict[str, Any]]:
+        """Logged evaluation runs from eval/results/ (the only source of reported numbers)."""
+        from rootline.evaluation import list_results
+        return list_results()
+
     @app.get("/runs")
     def runs(limit: int = Query(100, ge=1, le=500)) -> list[dict[str, Any]]:
         return svc().store.list_runs(limit=limit)

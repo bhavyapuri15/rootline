@@ -11,7 +11,8 @@ claim is backed by the cited evidence, and abstain when the evidence is insuffic
 approves, edits or rejects every suggestion; Rootline never executes machine commands.
 
 Status: synthetic dataset, retrieval (BM25, FAISS vector, hybrid RRF), the diagnosis agent, the
-SQLite knowledge base with human review and the API are in place. The UI is being built.
+SQLite knowledge base with human review, the API and the evaluation runner are in place. The UI is
+being built.
 
 ## Dataset
 
@@ -84,6 +85,16 @@ curl -s -X POST localhost:8000/reports/<report id>/approve -H 'content-type: app
 | `POST /reports/{id}/approve` · `/edit` · `/reject` | human decision; approve/edit create a trusted incident |
 | `GET /incidents` | filter by text, machine, code, cause, category, trust |
 | `GET /runs/{id}` | agent run with its full execution trace |
-| `GET /reports`, `/documents`, `/search`, `/chunks/{id}`, `/audit`, `/health` | browsing |
+| `GET /reports`, `/documents`, `/search`, `/chunks/{id}`, `/audit`, `/evaluations`, `/health` | browsing |
 
 Check: `pytest tests/test_api.py`. See `DECISIONS.md` D12-D14.
+
+## Evaluation
+
+```bash
+.venv/bin/python scripts/run_eval.py --split dev     # development split: tuning happens here only
+.venv/bin/python scripts/run_eval.py --split test    # final reporting only
+```
+
+Each run writes `eval/results/<split>_<time>_<diagnoser>_<retriever>.json`. See `EVALUATION.md`.
+

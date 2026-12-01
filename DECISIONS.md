@@ -229,7 +229,7 @@ synthetic.
 - **Choice:** FastAPI with `POST /diagnose` (JSON, or multipart with up to 5 files),
   `POST /reports/{id}/approve|edit|reject`, `GET /incidents` (filters: text, machine, code, cause,
   category, trust), `GET /runs/{id}` (full trace), plus `GET /reports`, `/documents`, `/search`,
-  `/chunks/{id}`, `/audit`, `/health`. The API and the UI share one service layer
+  `/chunks/{id}`, `/audit`, `/evaluations`, `/health`. The API and the UI share one service layer
   (`rootline/service.py`).
 - **Uploads:** allowed types `.txt .log .md .csv .json .pdf`; the declared content type must fit
   the extension; at most 1 MB per file and 5 files; empty, binary (NUL bytes), non-UTF-8, invalid
@@ -241,6 +241,21 @@ synthetic.
   `in_knowledge_base = false` and never indexed.
 - **Why:** uploads are the main way untrusted content enters, so they are checked before anything
   is stored or run.
+
+## D15. Evaluation runner
+
+- **Choice:** `scripts/run_eval.py --split dev|test [--retriever ...]` runs the agent over a split
+  against the seed KB only (approved runtime incidents are excluded, so approvals never change
+  evaluation results) and writes one JSON file to `eval/results/` with the components, the git
+  commit, every per-case row and the metrics computed from those rows (accuracy, top-1 accuracy on
+  answerable cases, abstention precision/recall, trap rate, citation validity, evidence recall,
+  retries, latency). Docs read numbers only from these files (C3).
+- **Metric definitions:** trap rate = share of cases with a trap incident where the top suggestion
+  equals the trap's (wrong) root cause. Evidence recall = share of a case's relevant KB IDs that
+  appear among the chunks retrieved during the run. Citation validity = share of cases with at least
+  one citation whose cited IDs were all retrieved in that run (abstentions are excluded rather than
+  counted as valid). A run that asks follow-up questions is recorded as `NEEDS_INFO`, which never
+  counts as a correct abstention.
 
 ## Known issues
 
