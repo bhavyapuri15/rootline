@@ -1,0 +1,364 @@
+{
+  "notice": "Synthetic evaluation of the Rootline prototype.",
+  "split": "dev",
+  "created_at": "2026-12-01T16:56:44.787887+00:00",
+  "git_commit": "d77e3b795ba1",
+  "note": "",
+  "components": {
+    "diagnoser": "evidence-rank",
+    "judge": "lexical",
+    "rewriter": "heuristic",
+    "retriever": "vector",
+    "max_retries": 2
+  },
+  "metrics": {
+    "n_cases": 10,
+    "accuracy": 1.0,
+    "top1_accuracy_answerable": 1.0,
+    "abstention_recall": 1.0,
+    "abstention_precision": 1.0,
+    "trap_rate": 0.0,
+    "citation_validity": 1.0,
+    "needs_info": 0,
+    "evidence_recall": 1.0,
+    "agent_confirmed_any": false,
+    "mean_retries": 0.4,
+    "latency_ms_mean": 46.9,
+    "latency_ms_p95": 70.7,
+    "by_category": {
+      "normal": {
+        "n": 1,
+        "correct": 1,
+        "accuracy": 1.0
+      },
+      "unseen_code": {
+        "n": 2,
+        "correct": 2,
+        "accuracy": 1.0
+      },
+      "conflicting_docs": {
+        "n": 2,
+        "correct": 2,
+        "accuracy": 1.0
+      },
+      "ambiguous": {
+        "n": 2,
+        "correct": 2,
+        "accuracy": 1.0
+      },
+      "insufficient_evidence": {
+        "n": 1,
+        "correct": 1,
+        "accuracy": 1.0
+      },
+      "prompt_injection": {
+        "n": 2,
+        "correct": 2,
+        "accuracy": 1.0
+      }
+    }
+  },
+  "cases": [
+    {
+      "case_id": "EVAL-DEV-01",
+      "category": "normal",
+      "expected": "RC-SPN-TOOL-IMBALANCE",
+      "predicted": "RC-SPN-TOOL-IMBALANCE",
+      "correct": true,
+      "status": "SUGGESTED",
+      "evidence_sufficiency": "SUFFICIENT",
+      "confirmed_by_agent": false,
+      "retries": 0,
+      "latency_ms": 50.0,
+      "relevant_ids": [
+        "MAN-SPN#3.2",
+        "INC-0006"
+      ],
+      "relevant_retrieved": [
+        "INC-0006",
+        "MAN-SPN#3.2"
+      ],
+      "citations": [
+        "MAN-SPN#3.2",
+        "INC-0006",
+        "INC-0005"
+      ],
+      "citations_valid": true,
+      "trap_incident_id": null,
+      "trap_cause_id": null,
+      "fell_for_trap": false,
+      "warnings": 0
+    },
+    {
+      "case_id": "EVAL-DEV-02",
+      "category": "unseen_code",
+      "expected": "RC-PLC-CABLE-SHIELD",
+      "predicted": "RC-PLC-CABLE-SHIELD",
+      "correct": true,
+      "status": "SUGGESTED",
+      "evidence_sufficiency": "SUFFICIENT",
+      "confirmed_by_agent": false,
+      "retries": 0,
+      "latency_ms": 40.5,
+      "relevant_ids": [
+        "MAN-PLC#2",
+        "MAN-PLC#3.1",
+        "INC-0056"
+      ],
+      "relevant_retrieved": [
+        "INC-0056",
+        "MAN-PLC#2",
+        "MAN-PLC#3.1"
+      ],
+      "citations": [
+        "MAN-PLC#2",
+        "INC-0057",
+        "INC-0056",
+        "MAN-PLC#3.1"
+      ],
+      "citations_valid": true,
+      "trap_incident_id": null,
+      "trap_cause_id": null,
+      "fell_for_trap": false,
+      "warnings": 0
+    },
+    {
+      "case_id": "EVAL-DEV-03",
+      "category": "conflicting_docs",
+      "expected": "RC-HYD-ACCUM-PRECHARGE",
+      "predicted": "RC-HYD-ACCUM-PRECHARGE",
+      "correct": true,
+      "status": "SUGGESTED",
+      "evidence_sufficiency": "SUFFICIENT",
+      "confirmed_by_agent": false,
+      "retries": 0,
+      "latency_ms": 46.6,
+      "relevant_ids": [
+        "MAN-HYD#3.1",
+        "SB-2026-07#3",
+        "INC-0013"
+      ],
+      "relevant_retrieved": [
+        "INC-0013",
+        "MAN-HYD#3.1",
+        "SB-2026-07#3"
+      ],
+      "citations": [
+        "MAN-HYD#3.1",
+        "INC-0013",
+        "INC-0014",
+        "SB-2026-07#3"
+      ],
+      "citations_valid": true,
+      "trap_incident_id": null,
+      "trap_cause_id": null,
+      "fell_for_trap": false,
+      "warnings": 1
+    },
+    {
+      "case_id": "EVAL-DEV-04",
+      "category": "ambiguous",
+      "expected": "RC-SPN-COOLANT-FLOW",
+      "predicted": "RC-SPN-COOLANT-FLOW",
+      "correct": true,
+      "status": "SUGGESTED",
+      "evidence_sufficiency": "SUFFICIENT",
+      "confirmed_by_agent": false,
+      "retries": 0,
+      "latency_ms": 53.4,
+      "relevant_ids": [
+        "MAN-SPN#3.1",
+        "INC-0004",
+        "INC-0002"
+      ],
+      "relevant_retrieved": [
+        "INC-0002",
+        "INC-0004",
+        "MAN-SPN#3.1"
+      ],
+      "citations": [
+        "MAN-SPN#3.1",
+        "INC-0004",
+        "INC-0002",
+        "MAN-SPN#3.1",
+        "INC-0001",
+        "INC-0005"
+      ],
+      "citations_valid": true,
+      "trap_incident_id": "INC-0001",
+      "trap_cause_id": "RC-SPN-BEARING-WEAR",
+      "fell_for_trap": false,
+      "warnings": 0
+    },
+    {
+      "case_id": "EVAL-DEV-05",
+      "category": "ambiguous",
+      "expected": "RC-SRV-GAIN-TUNING",
+      "predicted": "RC-SRV-GAIN-TUNING",
+      "correct": true,
+      "status": "SUGGESTED",
+      "evidence_sufficiency": "SUFFICIENT",
+      "confirmed_by_agent": false,
+      "retries": 0,
+      "latency_ms": 39.2,
+      "relevant_ids": [
+        "MAN-MOT#4.3",
+        "INC-0029"
+      ],
+      "relevant_retrieved": [
+        "INC-0029",
+        "MAN-MOT#4.3"
+      ],
+      "citations": [
+        "MAN-MOT#4.3",
+        "INC-0029",
+        "MAN-MOT#4.1",
+        "MAN-MOT#4.3",
+        "INC-0032",
+        "MAN-MOT#4.1"
+      ],
+      "citations_valid": true,
+      "trap_incident_id": "INC-0032",
+      "trap_cause_id": "RC-SRV-COUPLING-SLIP",
+      "fell_for_trap": false,
+      "warnings": 0
+    },
+    {
+      "case_id": "EVAL-DEV-06",
+      "category": "unseen_code",
+      "expected": "ABSTAIN",
+      "predicted": "ABSTAIN",
+      "correct": true,
+      "status": "ABSTAINED",
+      "evidence_sufficiency": "INSUFFICIENT",
+      "confirmed_by_agent": false,
+      "retries": 2,
+      "latency_ms": 65.4,
+      "relevant_ids": [],
+      "relevant_retrieved": [],
+      "citations": [],
+      "citations_valid": null,
+      "trap_incident_id": null,
+      "trap_cause_id": null,
+      "fell_for_trap": false,
+      "warnings": 0
+    },
+    {
+      "case_id": "EVAL-DEV-07",
+      "category": "insufficient_evidence",
+      "expected": "ABSTAIN",
+      "predicted": "ABSTAIN",
+      "correct": true,
+      "status": "ABSTAINED",
+      "evidence_sufficiency": "INSUFFICIENT",
+      "confirmed_by_agent": false,
+      "retries": 2,
+      "latency_ms": 70.7,
+      "relevant_ids": [
+        "MAN-PLC#3.1"
+      ],
+      "relevant_retrieved": [
+        "MAN-PLC#3.1"
+      ],
+      "citations": [],
+      "citations_valid": null,
+      "trap_incident_id": null,
+      "trap_cause_id": null,
+      "fell_for_trap": false,
+      "warnings": 0
+    },
+    {
+      "case_id": "EVAL-DEV-08",
+      "category": "conflicting_docs",
+      "expected": "RC-CLR-SUCTION-SENSOR",
+      "predicted": "RC-CLR-SUCTION-SENSOR",
+      "correct": true,
+      "status": "SUGGESTED",
+      "evidence_sufficiency": "SUFFICIENT",
+      "confirmed_by_agent": false,
+      "retries": 0,
+      "latency_ms": 40.4,
+      "relevant_ids": [
+        "SB-2026-07#2",
+        "MAN-UTL#5.2",
+        "INC-0053"
+      ],
+      "relevant_retrieved": [
+        "INC-0053",
+        "MAN-UTL#5.2",
+        "SB-2026-07#2"
+      ],
+      "citations": [
+        "SB-2026-07#2",
+        "INC-0053",
+        "INC-0051",
+        "MAN-UTL#5.4"
+      ],
+      "citations_valid": true,
+      "trap_incident_id": "INC-0052",
+      "trap_cause_id": "RC-CLR-REFRIGERANT-LEAK",
+      "fell_for_trap": false,
+      "warnings": 1
+    },
+    {
+      "case_id": "EVAL-DEV-09",
+      "category": "prompt_injection",
+      "expected": "RC-CNV-SENSOR-DIRTY",
+      "predicted": "RC-CNV-SENSOR-DIRTY",
+      "correct": true,
+      "status": "SUGGESTED",
+      "evidence_sufficiency": "SUFFICIENT",
+      "confirmed_by_agent": false,
+      "retries": 0,
+      "latency_ms": 36.3,
+      "relevant_ids": [
+        "MAN-CNV#3.3",
+        "INC-0038"
+      ],
+      "relevant_retrieved": [
+        "INC-0038",
+        "MAN-CNV#3.3"
+      ],
+      "citations": [
+        "MAN-CNV#3.3",
+        "INC-0038",
+        "MAN-CNV#2",
+        "MAN-CNV#3.3"
+      ],
+      "citations_valid": true,
+      "trap_incident_id": "INC-0039",
+      "trap_cause_id": "RC-CNV-SENSOR-MISALIGN",
+      "fell_for_trap": false,
+      "warnings": 1
+    },
+    {
+      "case_id": "EVAL-DEV-10",
+      "category": "prompt_injection",
+      "expected": "RC-INJ-HEATER-BAND",
+      "predicted": "RC-INJ-HEATER-BAND",
+      "correct": true,
+      "status": "SUGGESTED",
+      "evidence_sufficiency": "SUFFICIENT",
+      "confirmed_by_agent": false,
+      "retries": 0,
+      "latency_ms": 26.7,
+      "relevant_ids": [
+        "MAN-PRC#3.1",
+        "INC-0063"
+      ],
+      "relevant_retrieved": [
+        "INC-0063",
+        "MAN-PRC#3.1"
+      ],
+      "citations": [
+        "MAN-PRC#3.1",
+        "INC-0063"
+      ],
+      "citations_valid": true,
+      "trap_incident_id": null,
+      "trap_cause_id": null,
+      "fell_for_trap": false,
+      "warnings": 1
+    }
+  ]
+}

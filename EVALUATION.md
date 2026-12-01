@@ -1,7 +1,6 @@
 # Evaluation
 
-All cases are synthetic. No results have been recorded yet: this file reports numbers only from
-runs logged in `eval/results/`.
+All cases are synthetic. This file reports numbers only from runs logged in `eval/results/`.
 
 ## Data
 
@@ -37,4 +36,30 @@ per case and the metrics computed from those rows.
 
 ## Results
 
-_No runs recorded yet._
+Dev split only. The test split has not been run yet; it is reserved for final reporting.
+
+| Configuration | Results file | Cases | Accuracy | Top-1 (answerable) | Abstention recall / precision | Trap rate | Citation validity | Evidence recall | Mean retries | Latency mean / p95 (ms) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| offline evidence-rank, hybrid | `dev_20261201T165626Z_evidence-rank_hybrid.json` | 10 | 1.00 | 1.00 | 1.00 / 1.00 | 0.00 | 1.00 | 1.00 | 0.4 | 56.7 / 94.5 |
+| offline evidence-rank, BM25 | `dev_20261201T165635Z_evidence-rank_bm25.json` | 10 | 1.00 | 1.00 | 1.00 / 1.00 | 0.00 | 1.00 | 1.00 | 0.4 | 14.2 / 23.8 |
+| offline evidence-rank, vector | `dev_20261201T165644Z_evidence-rank_vector.json` | 10 | 1.00 | 1.00 | 1.00 / 1.00 | 0.00 | 1.00 | 1.00 | 0.4 | 46.9 / 70.7 |
+
+All three runs are at commit `d77e3b795ba1`, with no LLM (`--offline`), on the development machine.
+Every category (normal, ambiguous, unseen_code, insufficient_evidence, conflicting_docs,
+prompt_injection) was fully correct in each run.
+
+How to read these numbers:
+
+- **They are optimistic.** The dev split was used to choose the evidence-ranking thresholds and
+  the injection patterns, so a perfect dev score shows the system fits the cases it was tuned on,
+  not that it generalises.
+- **The sample is tiny.** 10 cases, some categories with a single case: one error moves accuracy
+  by 10 points.
+- **Retrievers are not separated by these cases.** All three reach the same quality on dev; only
+  latency differs. The test split (30 cases in `eval/cases_test.json`) is the first fair
+  comparison.
+- **Latency** is the end-to-end agent time per case, measured in-process; it does not include an
+  LLM call.
+
+Earlier runs at the same commit (`dev_20261201T1545*`) gave identical quality metrics; only their
+latency differs.
