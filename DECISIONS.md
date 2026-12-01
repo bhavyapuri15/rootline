@@ -95,6 +95,104 @@ synthetic.
 - The embedding model is loaded from the local cache first (`local_files_only`) and downloaded
   only if it is missing.
 
+## D8. Bounded LangGraph state machine for the agent
+
+- **Choice:** `parse_incident -> check_missing_info -> retrieve -> generate_diagnosis -> verify`,
+  then `finalize`, or `rewrite_query -> retrieve` (at most `MAX_RETRIES = 2`), or `abstain`. Missing
+  machine ID, error code or symptoms end the run with follow-up questions instead of a report; a
+  supplied ID that does not look like an ID (pattern check) is ignored with a warning and recovered
+  from the log text if possible. The graph's recursion limit is derived from the retry bound, so a
+  routing bug cannot loop forever. Each retry widens retrieval by two results per document type and
+  searches with a rewritten query: the LLM rewriter proposes one from the failure reason; the offline
+  `HeuristicRewriter` searches code + symptoms on retry 1 and drops the code on retry 2 (helps when
+  the code is undocumented).
+- **Alternatives:** a free-running tool-calling agent loop (unbounded, harder to audit); a single
+  retrieve-then-generate pass (no chance to recover from an unsupported citation).
+- **Why:** every path is enumerable and testable (`tests/test_agent.py` asserts the node
+  sequences), and abstention is an explicit terminal state rather than a model's free choice. An
+  exception anywhere in the run also ends in an ABSTAINED report, with the error in the trace.
+- **Verification:** deterministic first (every cited ID must be among the chunks retrieved *in
+  this run*, so a real KB ID that was not retrieved is also invalid), then a support check per
+  (cause, cited chunk). A cause keeps only the citations that support it; a cause with none is
+  dropped. A troubleshooting step is dropped if it has no citation or cites anything not retrieved.
+  Generated cause descriptions and steps are screened with the same instruction-like patterns as
+  inputs; a flagged cause or step is dropped with a warning. Verification
+  fails, and the agent retries or abstains, if any citation is invalid, the top draft cause itself is
+  dropped, the generator output is unusable or the evidence is INSUFFICIENT. An abstained report
+  shows only the documented checks of retrieved manual sections for the alarm code, never steps
+  from the draft that failed.
+- **Trace:** every node, retrieval call (query, k, retrieved IDs), generator / judge / rewriter
+  call (with provider, model, latency and token usage of each LLM call), verification result,
+  retry and latency is logged to a JSON-serialisable trace (`rootline/agent/trace.py`).
+
+## D9. Report schema: suggestions and human decisions are separate fields
+
+- **Choice:** `IncidentReport` holds `suggested_causes` (each with citations and confidence) and,
+  separately, `confirmed_cause_id` / `confirmed_cause` / `human_resolution` / `reviewed_by`. A
+  validator rejects a SUGGESTED or ABSTAINED report that carries a confirmed cause, a SUGGESTED
+  report without causes and an ABSTAINED report without a reason. Cause IDs must match the taxonomy
+  pattern `RC-...`.
+- **Why:** the agent can never produce a CONFIRMED report; only the human review step sets it.
+
+## D10. Two interchangeable component sets: deterministic and LLM-backed
+
+- **Choice:** the generator, support judge and query rewriter are small protocols. With an LLM
+  configured (`LLM_API_KEY`, `LLM_BASE_URL`, `LLM_MODEL` in `.env`), `build_agent` uses
+  `LLMDiagnoser`, `LLMSupportJudge` and `LLMRewriter`. Without one, the agent uses
+  `EvidenceRankDiagnoser`, `LexicalSupportJudge` and `HeuristicRewriter`, which run offline and
+  deterministically.
+- **Evidence ranking (deterministic):** candidate causes are the `RC-...` IDs stated in retrieved
+  chunks. Each cause statement is scored by token overlap with the observations (cosine over
+  content-word sets), weighted by retrieval rank, down-weighted to 0.35 when the chunk does not
+  mention the alarm code and to 0.8 for past incidents (they corroborate, manuals define causes).
+  Tokens that every cause of the alarm shares carry no signal and are removed from the
+  observations first: the code, the machine ID, the words of the documented alarm title and a
+  short list of generic log words (alarm, error, warning, fault, ...). A
+  statement must share at least 2 remaining terms. Chunks that neither mention the code nor belong
+  to the code's equipment family are ignored. A section that names a single cause in running text
+  (the bulletin) uses its whole body, minus the Actions/Checks list, as that cause's statement.
+  Evidence is PARTIAL when the top cause leads the second by less than 15 % (relative).
+- **Support check:** the LLM judge decides whether the cited chunk supports the claimed cause. The
+  offline judge is narrower: a manual chunk supports a cause only if it names that exact cause ID
+  (whole-ID match), an incident only if its confirmed root cause is that ID; free-text claims need
+  60 % of their content words in the chunk (for an incident: in its confirmed root-cause text, not
+  its symptoms). It does not judge the claim's wording.
+- **Thresholds** (`EvidenceRankConfig`: `min_overlap = 0.08`, `min_shared = 2`,
+  `partial_margin = 0.15`) and all prompts were set by looking at the dev split only. The dev split
+  has 10 cases, so these choices may not generalise; the test split measures that.
+- **LLM interface:** `rootline/llm/client.py` exposes `complete(system, user)`. One implementation
+  speaks the common chat-completions HTTP format (any compatible provider); `ScriptedLLM` gives
+  deterministic responses for tests. The API key comes from `.env` only and is never printed.
+- **Why:** the system is fully testable and usable offline, and the LLM path is held to exactly
+  the same verification and abstention rules.
+
+## D11. Untrusted content handling (C8)
+
+- **Choice:** all incident text, logs, attachments, retrieved chunks and model-written text fed
+  back into a prompt (claims, previous queries, failure reasons) are wrapped in nonce-tagged
+  `<<<UNTRUSTED nonce ...>>> ... <<<END nonce>>>` blocks; delimiter sequences inside the content are
+  neutralised so it cannot close the block. Evidence header values that can come from uploads
+  (chunk id, file name, revision, dates), including the delimiter labels, are reduced to a plain
+  identifier character set (no spaces, colons or angle brackets). Lines matching instruction-like patterns are
+  quarantined: removed from queries, evidence scoring and prompts, and surfaced as warnings. The
+  pattern categories (`rootline/agent/safety.py`): text addressed to the assistant or role markers,
+  attempts to override rules or evidence, attempts to set the outcome or status, requests to run
+  commands, prompt extraction, spoofed delimiters. They were written from first principles and the
+  two dev-split injection cases.
+- **Alternatives:** relying on the prompt alone (models can still follow embedded instructions);
+  rejecting any incident containing such text (would lose real evidence on the same log).
+- **Why:** pattern matching alone is bypassable, so it is layered with delimiting, a read-only tool
+  set (the agent cannot write or run anything; a test asserts no module under `rootline/` uses
+  process execution) and schema rules that keep the confirmed status for humans.
+
 ## Known issues
 
-_None yet._
+- **K1. Test-split overlap found and removed in Step 3 (C1).** The Step 3 review found that an
+  earlier draft of the injection patterns and several agent test fixtures matched wording from
+  `eval/cases_test.json`. Before the first commit of the agent, the patterns were rewritten from
+  first principles and the dev split, and the fixtures were rewritten from the KB manuals. A second
+  review found one remaining pattern alternative with no dev-split basis (an `evidence` tag), which
+  was removed. A test now checks every string literal in the agent and API tests, and the README
+  examples, against eval text (shared 10-word sequences, eval IDs and verbatim lines). The person who rewrote them had seen the reviewer's
+  quotes from the test split, so test-split results for the `prompt_injection` category should be
+  read with that caveat.

@@ -10,8 +10,8 @@ relevant manual sections and past incidents, propose root causes with citations,
 claim is backed by the cited evidence, and abstain when the evidence is insufficient. A human
 approves, edits or rejects every suggestion; Rootline never executes machine commands.
 
-Status: synthetic dataset and retrieval (BM25, FAISS vector, hybrid RRF) are in place. The agent, API
-and UI are being built.
+Status: synthetic dataset, retrieval (BM25, FAISS vector, hybrid RRF) and the diagnosis agent are in
+place. The API and UI are being built.
 
 ## Dataset
 
@@ -42,3 +42,24 @@ for hit in index.hybrid.search("E-HYD-201 pressure dips at start of hold", k=5, 
 
 Supported inputs: `.md`, `.txt`, `.pdf`, `.csv`, `.json`. Check: `pytest tests/test_retrieval.py`.
 
+## Agent
+
+A bounded LangGraph state machine: parse the incident, ask follow-up questions if the machine ID,
+error code or symptoms are missing, retrieve manual sections and past incidents, generate a
+diagnosis, verify every citation and claimed cause, retry with a rewritten query (at most twice),
+and abstain if the evidence stays insufficient. The output is a `SUGGESTED` or `ABSTAINED` report;
+only a human can confirm or reject it. Without an LLM configured, deterministic offline components
+are used.
+
+```python
+from rootline.agent import build_agent
+from rootline.llm import get_llm
+
+agent = build_agent(index, llm=get_llm())   # get_llm() is None when no endpoint is configured
+result = agent.run({"machine_id": "CNC-SP-01", "error_code": "E-SPN-115",
+                    "symptoms": ["drawbar force gauge reads 15 kN", "tools pulling out during heavy cuts",
+                                 "unclamping works normally"]})
+print(result.outcome, result.report.status if result.report else result.follow_up_questions)
+```
+
+Check: `pytest tests/test_agent.py`. See `DECISIONS.md` D8-D11.
