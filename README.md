@@ -1,8 +1,10 @@
 # Rootline
 
-> **Synthetic data — prototype.** Every machine, manual, incident and evaluation case in this
-> repository is synthetic and was written for this prototype. Nothing here comes from, or
-> describes, any real company's equipment, data or systems.
+> **Prototype — decision support only.** Every machine, manual, incident and evaluation case in
+> `data/manuals/`, `data/incidents.json`, `data/catalog.json` and `eval/` is synthetic and was
+> written for this prototype; nothing there comes from, or describes, any real company's equipment,
+> data or systems. The public real-world datasets D1-D4 are downloaded separately (`make data`) and
+> are not redistributed; `data/splits/` holds only their split ids and hashes.
 
 Rootline is an evidence-grounded decision-support assistant for industrial fault diagnosis (work in
 progress). The goal: given an incident (machine, error code, symptoms, log excerpt), retrieve
@@ -14,7 +16,32 @@ Status: synthetic dataset, retrieval (BM25, FAISS vector, hybrid RRF), the diagn
 SQLite knowledge base with human review, the API, the evaluation runner and the Streamlit UI are in
 place. The system comparison on the test split is reported in `EVALUATION.md`.
 
-## Dataset
+## Real-world datasets
+
+| ID | Dataset | Used for | Licence |
+|---|---|---|---|
+| D1 | MaintNet aviation maintenance logbook + problem-type annotation (6,169 records) | incident KB, retrieval and diagnosis eval | MaintNet: no licence stated, attribution requested; annotation: CC-BY-4.0 |
+| D2 | MaintIE work orders (1,076 gold, 7,000 silver) | structured-extraction eval | MIT |
+| D3 | Loghub HDFS_v1 (575,061 labelled log sessions) | log-anomaly detector | research or academic use only |
+| D4 | FailureSensorIQ (2,667 single-correct questions) | failure-mode reasoning, abstention | Apache-2.0 |
+
+**Loghub (D3) is licensed for research or academic work only** (the repository licence; Rootline
+follows it although the Zenodo record is tagged CC-BY-4.0). Rootline uses it for research;
+any use or distribution must refer to https://github.com/logpai/loghub and cite the Loghub paper.
+MaintNet (D1) publishes no licence and asks to be acknowledged, so it is used for research only and
+not redistributed.
+
+```bash
+make data          # download every pinned file (URL + SHA-256) into var/datasets/raw/
+make data-check    # verify pins, rebuild the splits, run the leakage checks
+```
+
+Train/dev/test splits (seed 0; time-based with a purge for D3, grouped for D1, D2 and D4) are
+committed as ids and hashes under `data/splits/`; the 575k HDFS ids are rebuilt by `make data` and
+pinned by hash. Datasheets with sources, citations, fields, split
+method, biases and limitations: [docs/DATASETS.md](docs/DATASETS.md).
+
+## Synthetic dataset (demo and adversarial set D5)
 
 - `data/manuals/` – 7 troubleshooting manuals and 1 service bulletin (Markdown, numbered sections)
 - `data/incidents.json` – 70 historical incidents across 11 machine categories and 40 error codes
@@ -28,7 +55,8 @@ Regenerate: `python scripts/build_dataset.py && python scripts/build_eval_cases.
 ```bash
 python3.11 -m venv .venv && .venv/bin/pip install -r requirements.txt
 cp .env.example .env   # optional: LLM settings; leave empty to run offline
-.venv/bin/pytest
+make data   # real-world datasets; the dataset tests need them
+make test   # ruff, mypy, pytest
 ```
 
 ## Retrieval
@@ -63,7 +91,7 @@ result = agent.run({"machine_id": "CNC-SP-01", "error_code": "E-SPN-115",
 print(result.outcome, result.report.status if result.report else result.follow_up_questions)
 ```
 
-Check: `pytest tests/test_agent.py`. See `DECISIONS.md` D8-D11.
+Check: `pytest tests/test_agent.py`. See `docs/DECISIONS.md` D8-D11.
 
 ## Knowledge base and API
 
@@ -87,7 +115,7 @@ curl -s -X POST localhost:8000/reports/<report id>/approve -H 'content-type: app
 | `GET /runs/{id}` | agent run with its full execution trace |
 | `GET /reports`, `/documents`, `/search`, `/chunks/{id}`, `/audit`, `/evaluations`, `/health` | browsing |
 
-Check: `pytest tests/test_api.py`. See `DECISIONS.md` D12-D14.
+Check: `pytest tests/test_api.py`. See `docs/DECISIONS.md` D12-D14.
 
 ## UI
 
@@ -107,7 +135,7 @@ Three pages, each with the "Synthetic data — prototype" banner:
   table view.
 
 The UI calls the API in-process by default; set `ROOTLINE_API_URL=http://localhost:8000` to use a
-separately started API. Check: `pytest tests/test_app.py`. See `DECISIONS.md` D16.
+separately started API. Check: `pytest tests/test_app.py`. See `docs/DECISIONS.md` D16.
 
 ## Evaluation
 
@@ -124,7 +152,7 @@ ollama pull qwen2.5:3b && ollama create rootline-qwen2.5-3b -f eval/ollama/Model
 
 Each run writes `eval/results/<UTC time>/` (`config.json`, `outputs/<system>.jsonl`,
 `metrics.json`); the Trace & Evaluation page charts it. `scripts/run_eval.py` still runs a single
-agent configuration. See `EVALUATION.md` and `DECISIONS.md` D17.
+agent configuration. See `EVALUATION.md` and `docs/DECISIONS.md` D17.
 
 Test-split result (run `eval/results/20261202T113307Z`, Qwen2.5-3B, re-run identical): retrieval
 lifts accuracy from 20% (direct LLM) to 50–57%; the full agent (53%) does not beat single-pass

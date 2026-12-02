@@ -296,7 +296,7 @@ synthetic.
   unwrapped and counted (`repaired_citations`); any other string is left as is and fails the check. The direct LLM gets the root-cause label list (IDs and one-line
   names, no manual text) so its answers can be scored against the same IDs.
 - **No LLM judge in scoring:** every metric is computed by code from IDs and text (definitions in
-  `rootline/benchmark/metrics.py` and EVALUATION.md). The agent itself uses the model as its support
+  `rootline/benchmark/metrics.py` and `EVALUATION.md` at the repository root). The agent itself uses the model as its support
   judge during verification; that judge is part of the system under test, not of the scoring.
 - **Repeatable runs:** temperature 0, a fixed seed and per-case fixed prompt nonces mean a re-run
   sends byte-identical prompts; `python -m eval.compare A B` checks that every deterministic metric
@@ -307,6 +307,83 @@ synthetic.
 - **Alternatives considered:** a hosted model (stronger, but not bit-repeatable at temperature 0 and
   it costs money per run); an LLM judge for unsupported claims (would add a second unverified model
   to the measurement).
+
+## D18. Real datasets pinned by hash, raw data outside the repository
+
+- **Choice:** `rootline/datasets/registry.py` pins every raw file by URL (a git commit for MaintIE, a
+  Hugging Face revision for FailureSensorIQ, a Zenodo record for HDFS and the D1 annotation) and
+  SHA-256. `make data` downloads into the git-ignored `var/datasets/raw/` and rejects any file whose
+  hash differs. The MaintNet site has no versioning, so D1 is pinned by hash alone.
+- **Alternatives:** committing the raw data (licences of D1 and D3 do not allow redistribution, and
+  HDFS is 1.5 GB); `datasets.load_dataset` without a revision (silently changes when upstream does).
+- **Why (C5, C6):** every number can be traced to exact bytes, and nothing licence-restricted is
+  redistributed.
+
+## D19. Splits: time-based for logs, grouped for repeated text, committed as ids and hashes
+
+- **Choice:** HDFS is split 70/10/20 by each session's first timestamp, then purged: a train (dev)
+  session with any line at or after the first dev (test) session start is dropped, so no line from a
+  later period reaches an earlier split. MaintNet (70/10/20) and MaintIE gold (60/20/20) use a group
+  split: records whose normalised text matches (lower-case, digits mapped to 0, punctuation removed)
+  share a split. FailureSensorIQ (60/20/20) groups by (asset, subject): the failure mode or sensor a
+  question asks about, so every paraphrase of a question shares a split. Seed 0,
+  `random.Random` (stable across Python versions). `data/splits/<key>/` stores a manifest and, per
+  split, `id, group hash, content fingerprint` - no text. HDFS id lists (575k ids) are git-ignored
+  and rebuilt locally; the manifest pins their SHA-256.
+- **Alternatives:** an HDFS split by first timestamp without the purge (45,407 train sessions have
+  lines logged after dev starts; manifest `purged`); truncating sessions at the boundary instead of dropping them (labels
+  are per block, so a truncated anomalous session may no longer show the anomaly); grouping
+  FailureSensorIQ by question text (1,879 distinct texts ask about 227 subjects, so paraphrases of
+  one subject sat on both sides) or by whole asset (removes the remaining cross-direction fact overlap but leaves 10
+  groups, one of them 20% of the data); random record-level splits (MaintNet logs one fault with several actions, and
+  FailureSensorIQ repeats a question with different options, so the same text would sit in train and
+  test); clustering near-duplicates into groups (at Jaccard 0.8 the formulaic "X leaking" entries
+  chain into one giant group and the split stops being meaningful); committing the HDFS id lists
+  (about 14 MB).
+- **Why:** exact repeats cannot leak, the leakage tests run without the raw data, and a fresh build
+  must reproduce the committed files byte for byte. Remaining similarity is measured and reported,
+  not hidden: manifest `near_duplicates` (all text datasets) and `cross_direction_overlap`
+  (FailureSensorIQ answer facts that also appear in train).
+
+## D20. D1 issue-type labels derived from a third-party annotation
+
+- **Choice:** the public MaintNet file has no labels or dates. Labels come from "Annotated
+  Maintenance Logbook" (Zenodo 17815628, CC-BY-4.0), joined on `IDENT`: its problem-type tag (339
+  distinct after normalising case and spaces) is mapped to 14 issue types plus `other` by ordered rules
+  (`rootline/datasets/maintnet.py::ISSUE_RULES`). The rules were written from, and reviewed against,
+  the tags of all 6,169 records, dev and test included, before any model or result existed (the
+  review fixed substring matches such as `PRESS` in "COMPRESSOR"); they are now frozen and split
+  assignment does not use labels. 299 untagged records stay unlabelled.
+- **Consequence (C1):** some rule alternatives match tags that occur only in test records, and the
+  tags are spans of the problem text, so the rules are in effect fitted to every split. They define
+  ground truth only: nothing outside `rootline/datasets/` may use `ISSUE_RULES`, `issue_type()` or
+  the tag fields as a predictor, baseline, feature or prompt text (enforced by
+  `tests/test_datasets.py::test_issue_rules_are_ground_truth_only`).
+- **Alternatives:** component labels from the annotated `PART` field (more, sparser classes);
+  keyword rules over the problem and action text (noisy, and they reward the same words BM25 matches);
+  replacing D1 with another dataset.
+- **Why:** it is the only human annotation of these records; the choice was confirmed by the project
+  owner. The label describes the reported symptom, not a confirmed root cause (see K5).
+
+## D21. MaintIE silver corpus is training-only
+
+- **Choice:** gold is split train/dev/test; the 7,000 silver texts (model-annotated, reviewed by one
+  expert) go to train only, minus the 24 whose normalised text equals a gold dev/test text.
+- **Why (C2):** silver and gold come from the same work-order pool, so without the exclusion test
+  text could reach training through silver.
+
+## D22. Dataset tests fail, not skip, without the raw data
+
+- **Choice:** tests that need raw files (reproducible rebuild, text-level leakage, label join) fail
+  with "run `make data`" when the files are missing. Tests on the committed split files need nothing.
+- **Why (C4):** a skipped leakage test looks like a passing one.
+
+## D23. Lint and type checks
+
+- **Choice:** `make test` runs ruff (rules E, F, W, I, B, UP; line length 120), mypy on `rootline`,
+  `eval`, `scripts` and `app`, and pytest. UP042 (`str, Enum` to `StrEnum`) is not applied because it
+  changes `str()` of status values that reach the API; E501 is not applied to the two scripts whose
+  bodies are hand-written synthetic records; FastAPI `Query()` defaults are declared immutable for B008.
 
 ## Known issues
 
@@ -335,3 +412,11 @@ synthetic.
   chunk that lists the claimed cause as one possibility. A sufficiency check that compares the
   incident's observations with each cause's indicators (as the offline components do) is the
   most direct fix; it has not been built or tuned, because that would need new dev cases.
+- **K5. D1 labels are not expert-validated issue types.** The plan assumed MaintNet ships
+  expert-validated issue-type labels; the public file has none. The labels used (D20) come from one
+  annotator's problem-type tags mapped by rules, so they are noisier, describe symptoms rather than
+  root causes, and are dominated by `leak` (50.4% of records). D1 results must be read as
+  symptom-type classification and retrieval, not root-cause accuracy.
+- **K6. MaintNet licence is unstated.** The MaintNet pages ask for acknowledgement but publish no
+  licence. The data is used for research only and never redistributed; if a licence appears that
+  forbids this use, D1 must be replaced.

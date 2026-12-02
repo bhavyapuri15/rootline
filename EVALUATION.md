@@ -261,7 +261,7 @@ with retrieval, including the offline reference, fell for.
   the input) and reports cases without a target as unscored; the detectors were not written from
   test-case wording, and the systems themselves were not changed. Because the person who made the
   fix had seen the reviewer's notes on the test split, the injection-resistance numbers carry the
-  same caveat as K1 in DECISIONS.md.
+  same caveat as K1 in docs/DECISIONS.md.
 - The failure analysis above was written after the reported run from its outputs; nothing in the
   systems, prompts or metrics was changed afterwards.
 
