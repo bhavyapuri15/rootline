@@ -1,0 +1,44 @@
+{
+  "notice": "Synthetic evaluation of the Rootline prototype. All cases and KB documents are synthetic.",
+  "split": "dev",
+  "case_ids": [
+    "EVAL-DEV-01",
+    "EVAL-DEV-02",
+    "EVAL-DEV-03",
+    "EVAL-DEV-04",
+    "EVAL-DEV-05",
+    "EVAL-DEV-06",
+    "EVAL-DEV-07",
+    "EVAL-DEV-08",
+    "EVAL-DEV-09",
+    "EVAL-DEV-10"
+  ],
+  "created_at": "2026-12-02T09:53:17.521377+00:00",
+  "git_commit": "e2091630680d",
+  "code_sha256": "3998904915483da3",
+  "note": "dev split, frozen code",
+  "llm": {
+    "provider": "chat-completions",
+    "model": "rootline-qwen2.5-3b",
+    "temperature": 0.0,
+    "seed": 0,
+    "digest": "c78c4ee032fd452fa535962a6730fb6d2884e125bf3cbcb6f8a475aa07a8fd4e"
+  },
+  "data_sha256": "54f3666eb5e2308d",
+  "seed": 0,
+  "price_per_million_tokens_usd": {
+    "input": 0.0,
+    "output": 0.0
+  },
+  "systems": [
+    "direct_llm",
+    "vector_rag",
+    "hybrid_rag",
+    "agent",
+    "agent_vector",
+    "agent_no_verify",
+    "agent_offline"
+  ],
+  "python": "3.11.14",
+  "platform": "Darwin 24.5.0 arm64"
+}

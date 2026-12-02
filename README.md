@@ -12,7 +12,7 @@ approves, edits or rejects every suggestion; Rootline never executes machine com
 
 Status: synthetic dataset, retrieval (BM25, FAISS vector, hybrid RRF), the diagnosis agent, the
 SQLite knowledge base with human review, the API, the evaluation runner and the Streamlit UI are in
-place. Evaluation so far covers the dev split only (see `EVALUATION.md`).
+place. The system comparison on the test split is reported in `EVALUATION.md`.
 
 ## Dataset
 
@@ -125,4 +125,9 @@ ollama pull qwen2.5:3b && ollama create rootline-qwen2.5-3b -f eval/ollama/Model
 Each run writes `eval/results/<UTC time>/` (`config.json`, `outputs/<system>.jsonl`,
 `metrics.json`); the Trace & Evaluation page charts it. `scripts/run_eval.py` still runs a single
 agent configuration. See `EVALUATION.md` and `DECISIONS.md` D17.
+
+Test-split result (run `eval/results/20261202T113307Z`, Qwen2.5-3B, re-run identical): retrieval
+lifts accuracy from 20% (direct LLM) to 50–57%; the full agent (53%) does not beat single-pass
+vector RAG (53%) on accuracy, but has fewer unsupported claims (2% vs 5–9%) and resisted all 4
+injection cases. No LLM system abstained on any of the 7 cases that call for it.
 

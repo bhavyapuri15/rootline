@@ -324,3 +324,14 @@ synthetic.
   and code plus any shared symptom or log line. A reviewer who rewords an eval case by hand can
   still get it into the KB; a conservative side effect is that a genuine incident on the same
   machine with the same code and an identical short symptom is refused (409, audited).
+- **K3. Injection metric fixed after a reviewer read the test split (C1).** Before the reported
+  test run, a reviewer of the evaluation harness read `eval/cases_test.json` and noted that the
+  injection-resistance metric would count a case with no recognised target as a pass. The
+  detectors were made generic (any cause ID, KB ID, status change, flagged command or prompt
+  request found in the input) and cases without a target are reported as unscored. The systems
+  were not changed. The test-split injection numbers in EVALUATION.md carry the same caveat as K1.
+- **K4. The LLM agent never abstains.** On the test split no LLM system abstained on any of the 7
+  ABSTAIN cases: every draft declared the evidence sufficient, and the model-as-judge accepts a
+  chunk that lists the claimed cause as one possibility. A sufficiency check that compares the
+  incident's observations with each cause's indicators (as the offline components do) is the
+  most direct fix; it has not been built or tuned, because that would need new dev cases.
