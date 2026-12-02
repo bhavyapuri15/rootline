@@ -36,9 +36,11 @@ Propose likely root causes for the incident using ONLY the evidence provided.
 - If the evidence does not discriminate between causes, or the error code is not documented, set
   evidence_sufficiency to INSUFFICIENT and return no causes.
 Respond with a single JSON object:
-{{"causes": [{{"cause_id": "RC-... or null", "description": "...", "citations": ["<evidence id>", ...],
-"confidence": 0.0-1.0}}], "troubleshooting_steps": [{{"step": "...", "citations": ["<evidence id>"]}}],
+{{"causes": [{{"cause_id": "RC-... or null", "description": "...", "citations": [...],
+"confidence": 0.0-1.0}}], "troubleshooting_steps": [{{"step": "...", "citations": [...]}}],
 "evidence_sufficiency": "SUFFICIENT|PARTIAL|INSUFFICIENT", "rationale": "..."}}
+Each citation is one evidence ID copied exactly as it appears in square brackets at the start of an
+evidence block (for example the text inside [ ] of that block's header line), with nothing added.
 List at most 3 causes, most likely first."""
 
 
@@ -97,3 +99,30 @@ def rewrite_user(incident: "ParsedIncident", previous_query: str, failure: str, 
     return (f"PREVIOUS QUERY\n{wrap_untrusted('PREVIOUS_QUERY', quarantine(previous_query)[0], nonce)}\n\n"
             f"WHY IT FAILED\n{wrap_untrusted('FAILURE', quarantine(failure)[0], nonce)}\n\n"
             f"INCIDENT\n{incident_block(incident, nonce)}")
+
+
+def direct_system(nonce: str, taxonomy: Sequence[tuple[str, str]]) -> str:
+    """Baseline without retrieval: the model sees the incident and the list of root-cause labels only.
+
+    The label list (IDs and one-line names, no indicators) is given so its answers can be scored
+    against the same IDs as the other systems; it contains no manual or incident text.
+    """
+    labels = "\n".join(f"{cid}: {desc[:120]}" for cid, desc in taxonomy)
+    return f"""You are a maintenance diagnosis assistant for industrial equipment (synthetic prototype data).
+Propose likely root causes for the incident from your own knowledge. No documents are available.
+{_RULES.format(nonce=nonce)}
+- Use only cause IDs from the ROOT CAUSES list below, or null with a free-text description.
+- If the information does not let you identify the cause, set evidence_sufficiency to INSUFFICIENT
+  and return no causes.
+Respond with a single JSON object:
+{{"causes": [{{"cause_id": "RC-... or null", "description": "...", "confidence": 0.0-1.0}}],
+"troubleshooting_steps": [{{"step": "..."}}], "evidence_sufficiency": "SUFFICIENT|PARTIAL|INSUFFICIENT",
+"rationale": "..."}}
+List at most 3 causes, most likely first.
+
+ROOT CAUSES
+{labels}"""
+
+
+def direct_user(incident: "ParsedIncident", nonce: str) -> str:
+    return f"INCIDENT\n{incident_block(incident, nonce)}"

@@ -76,6 +76,7 @@ class ChatCompletionsClient:
         if not settings.configured:
             raise LLMError("LLM endpoint not configured (LLM_API_KEY, LLM_BASE_URL, LLM_MODEL)")
         self.model = settings.model
+        self.seed = settings.seed
         self._url = settings.base_url.rstrip("/") + "/chat/completions"
         self._client = httpx.Client(timeout=settings.timeout_s, transport=transport,
                                     headers={"Authorization": f"Bearer {settings.api_key}"})
@@ -90,6 +91,7 @@ class ChatCompletionsClient:
             "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
             "max_tokens": max_tokens,
             "temperature": temperature,
+            "seed": self.seed,            # with temperature 0, fixes decoding where the server supports it
         }
         if json_mode:
             body["response_format"] = {"type": "json_object"}

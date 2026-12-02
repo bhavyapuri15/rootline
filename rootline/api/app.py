@@ -246,6 +246,12 @@ def create_app(service: RootlineService | None = None) -> FastAPI:
         from rootline.evaluation import list_results
         return list_results()
 
+    @app.get("/evaluations/suites")
+    def evaluation_suites() -> list[dict[str, Any]]:
+        """System-comparison runs written by `python -m eval.run` (eval/results/<timestamp>/)."""
+        from rootline.benchmark.runner import list_suites
+        return list_suites()
+
     @app.get("/runs")
     def runs(limit: int = Query(100, ge=1, le=500)) -> list[dict[str, Any]]:
         return svc().store.list_runs(limit=limit)

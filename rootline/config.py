@@ -28,6 +28,7 @@ class LLMSettings:
     base_url: str = field(default_factory=lambda: os.getenv("LLM_BASE_URL", ""))
     model: str = field(default_factory=lambda: os.getenv("LLM_MODEL", ""))
     timeout_s: float = field(default_factory=lambda: float(os.getenv("LLM_TIMEOUT_S", "60")))
+    seed: int = field(default_factory=lambda: int(os.getenv("LLM_SEED", "0")))
 
     @property
     def configured(self) -> bool:

@@ -108,7 +108,7 @@ class DraftCause(BaseModel):
     cause_id: str | None = None
     description: str
     citations: list[str] = Field(default_factory=list)
-    confidence: float = Field(ge=0.0, le=1.0)
+    confidence: float = Field(default=0.0, ge=0.0, le=1.0)  # small models often omit it
 
 
 class DraftStep(BaseModel):
@@ -122,3 +122,5 @@ class DiagnosisDraft(BaseModel):
     evidence_sufficiency: EvidenceSufficiency = EvidenceSufficiency.INSUFFICIENT
     rationale: str = ""
     error: str | None = None  # set when the generator output could not be parsed
+    repaired_citations: int = 0          # citations unwrapped by normalise_citations (format repair)
+    raw_response: str | None = None      # the model's text, kept for evaluation outputs

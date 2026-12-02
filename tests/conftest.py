@@ -5,6 +5,14 @@ import pytest
 from rootline.retrieval import KnowledgeIndex, load_knowledge_base
 
 
+@pytest.fixture(autouse=True)
+def no_configured_llm(monkeypatch):
+    """Tests never call a model configured in a developer's .env; they use ScriptedLLM or the offline
+    components explicitly."""
+    for var in ("LLM_API_KEY", "LLM_BASE_URL", "LLM_MODEL"):
+        monkeypatch.delenv(var, raising=False)
+
+
 @pytest.fixture(scope="session")
 def kb_chunks():
     return load_knowledge_base()

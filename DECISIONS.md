@@ -278,6 +278,36 @@ synthetic.
 - **Alternative considered:** calling `RootlineService` directly from Streamlit. Rejected because it
   would create a second path to the store that could drift from the API's checks.
 
+## D17. System comparison: baselines, ablations and deterministic scoring
+
+- **Choice:** `python -m eval.run` scores seven systems on the test split with the same local model
+  (Qwen2.5-3B via Ollama, `eval/ollama/Modelfile`: temperature 0, seed 0, 16k context): a direct
+  LLM without retrieval, single-pass vector RAG and hybrid RAG, the full agent, two ablations
+  (vector-only retrieval; verification disabled) and the offline agent as a non-LLM reference.
+  Results go to `eval/results/<UTC time>/` (config, raw outputs per system, metrics).
+- **Same prompt, different machinery:** both RAG baselines and the agent use the same diagnosis
+  prompt and the same first-pass evidence sizes (5 manual sections + 5 incidents; the agent also
+  adds any document that declares it supersedes a retrieved section). The baselines use the incident
+  text as given; the agent also removes instruction-like lines, verifies citations and support,
+  retries and abstains. Unusable model output or a failed run is scored as an error for every
+  system, never as an abstention.
+- **Citation format repair:** the small model often wraps an evidence ID in template text
+  (`<evidence id=INC-0001>`). A citation that is exactly one retrieved ID inside wrapper text only is
+  unwrapped and counted (`repaired_citations`); any other string is left as is and fails the check. The direct LLM gets the root-cause label list (IDs and one-line
+  names, no manual text) so its answers can be scored against the same IDs.
+- **No LLM judge in scoring:** every metric is computed by code from IDs and text (definitions in
+  `rootline/benchmark/metrics.py` and EVALUATION.md). The agent itself uses the model as its support
+  judge during verification; that judge is part of the system under test, not of the scoring.
+- **Repeatable runs:** temperature 0, a fixed seed and per-case fixed prompt nonces mean a re-run
+  sends byte-identical prompts; `python -m eval.compare A B` checks that every deterministic metric
+  and per-case prediction matches. Latency is wall-clock and is not compared.
+- **Cost:** a local model has no per-token price, so the default price is 0; `--price-in` and
+  `--price-out` (USD per million tokens) estimate the cost for a hosted model from the same token
+  counts.
+- **Alternatives considered:** a hosted model (stronger, but not bit-repeatable at temperature 0 and
+  it costs money per run); an LLM judge for unsupported claims (would add a second unverified model
+  to the measurement).
+
 ## Known issues
 
 - **K1. Test-split overlap found and removed in Step 3 (C1).** The Step 3 review found that an

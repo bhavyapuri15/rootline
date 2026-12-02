@@ -86,30 +86,35 @@ def _short(text: str, n: int = 160) -> str:
 class DiagnosisAgent:
     def __init__(self, index: KnowledgeIndex, diagnoser: Diagnoser | None = None, judge: SupportJudge | None = None,
                  rewriter: QueryRewriter | None = None, retriever: str = "hybrid", k_manuals: int = 5,
-                 k_incidents: int = 5, max_retries: int = MAX_RETRIES):
+                 k_incidents: int = 5, max_retries: int = MAX_RETRIES, verification: bool = True):
         self.index = index
         self.diagnoser = diagnoser or EvidenceRankDiagnoser()
         self.judge = judge or LexicalSupportJudge()
         self.rewriter = rewriter or HeuristicRewriter()
         self.retriever_name = retriever
         self.k_manuals, self.k_incidents = k_manuals, k_incidents
-        self.max_retries = max_retries
+        self.max_retries = max_retries if verification else 0
+        # verification=False is an evaluation ablation: the first draft is reported unchecked
+        self.verification = verification
         self.graph = self._build()
 
     # ---- graph ---------------------------------------------------------------------------
 
     def _build(self):
         g = StateGraph(AgentState)
-        for name in ("parse_incident", "check_missing_info", "retrieve", "generate_diagnosis", "verify",
-                     "rewrite_query", "abstain", "finalize"):
+        nodes = ["parse_incident", "check_missing_info", "retrieve", "generate_diagnosis", "rewrite_query",
+                 "abstain", "finalize"]
+        nodes.insert(4, "verify" if self.verification else "accept_unverified")
+        for name in nodes:
             g.add_node(name, self._wrap(name, getattr(self, f"_{name}")))
         g.add_edge(START, "parse_incident")
         g.add_edge("parse_incident", "check_missing_info")
         g.add_conditional_edges("check_missing_info", lambda s: "ask" if s.get("missing") else "go",
                                 {"ask": END, "go": "retrieve"})
         g.add_edge("retrieve", "generate_diagnosis")
-        g.add_edge("generate_diagnosis", "verify")
-        g.add_conditional_edges("verify", self._route_after_verify,
+        check = "verify" if self.verification else "accept_unverified"
+        g.add_edge("generate_diagnosis", check)
+        g.add_conditional_edges(check, self._route_after_verify,
                                 {"ok": "finalize", "retry": "rewrite_query", "abstain": "abstain"})
         g.add_edge("rewrite_query", "retrieve")
         g.add_edge("finalize", END)
@@ -132,18 +137,20 @@ class DiagnosisAgent:
 
     # ---- public ----------------------------------------------------------------------------
 
-    def run(self, incident: IncidentInput | dict, run_id: str | None = None) -> AgentResult:
+    def run(self, incident: IncidentInput | dict, run_id: str | None = None, nonce: str | None = None) -> AgentResult:
+        """`nonce` is random by default; evaluation passes a per-case fixed value so runs repeat exactly."""
         incident = incident if isinstance(incident, IncidentInput) else IncidentInput.model_validate(incident)
         run_id = run_id or f"RUN-{uuid.uuid4().hex[:12]}"
         trace = Trace(run_id)
         start = time.perf_counter()
         trace.log("decision", "start", diagnoser=self.diagnoser.name, judge=self.judge.name,
-                  rewriter=self.rewriter.name, retriever=self.retriever_name, max_retries=self.max_retries)
+                  rewriter=self.rewriter.name, retriever=self.retriever_name, max_retries=self.max_retries,
+                  verification=self.verification)
         # every node visit is at most: 2 + (retrieve, generate, verify, rewrite) * (retries + 1) + 1
         limit = 4 + 4 * (self.max_retries + 1) + 2
         try:
             state = self.graph.invoke({"incident": incident, "retries": 0, "warnings": []},
-                                      config={"configurable": {"trace": trace, "nonce": new_nonce(),
+                                      config={"configurable": {"trace": trace, "nonce": nonce or new_nonce(),
                                                                "run_id": run_id},
                                               "recursion_limit": limit})
         except Exception as exc:  # any failure becomes an abstention with the trace kept
@@ -226,11 +233,11 @@ class DiagnosisAgent:
         attempt = state.get("retries", 0)
         k_m, k_i = self.k_manuals + 2 * attempt, self.k_incidents + 2 * attempt
         with trace.span("tool", f"{self.retriever_name}.search", doc_types=["manual", "bulletin"], k=k_m,
-                        query=_short(query, 300)) as d:
+                        query=query) as d:
             manuals = self.index.search(query, k=k_m, doc_types=["manual", "bulletin"], retriever=self.retriever_name)
             d["retrieved_ids"] = [h.chunk_id for h in manuals]
         with trace.span("tool", f"{self.retriever_name}.search", doc_types=["incident"], k=k_i,
-                        query=_short(query, 300)) as d:
+                        query=query) as d:
             incidents = self.index.search(query, k=k_i, doc_types=["incident"], retriever=self.retriever_name)
             d["retrieved_ids"] = [h.chunk_id for h in incidents]
         evidence = manuals + incidents
@@ -277,7 +284,10 @@ class DiagnosisAgent:
             draft = self.diagnoser.diagnose(state["parsed"], state["evidence"], ctx["nonce"])
             d["llm_calls"] = calls
             d.update(causes=[c.cause_id or c.description[:60] for c in draft.causes],
-                     sufficiency=draft.evidence_sufficiency.value, error=draft.error)
+                     sufficiency=draft.evidence_sufficiency.value, error=draft.error,
+                     draft=draft.model_dump(mode="json", include={"causes", "troubleshooting_steps",
+                                                                  "evidence_sufficiency", "rationale", "error",
+                                                                  "repaired_citations", "raw_response"}))
         details.update(n_causes=len(draft.causes), sufficiency=draft.evidence_sufficiency.value)
         return {"draft": draft}
 
@@ -343,6 +353,35 @@ class DiagnosisAgent:
         trace.log("verify", "result", verified=verified, problems=problems, kept=[c.cause_id for c in causes])
         details.update(verified=verified)
         return {"causes": causes, "steps": steps, "verified": verified, "failure": failure, "warnings": warnings}
+
+    def _accept_unverified(self, state: AgentState, ctx: dict, details: dict) -> dict:
+        """Ablation only: report the draft as generated, without citation, support or injection checks.
+        A citation can only be shown if its ID exists somewhere in the KB; unknown IDs are left out of
+        the report (evaluation scores the raw draft, recorded in the trace, instead)."""
+        draft = state["draft"]
+        evidence = {h.chunk_id: h.chunk for h in state["evidence"]}
+
+        def cite(cid: str):
+            chunk = evidence.get(cid) or self.index.get(cid)
+            return chunk.citation if chunk else None
+
+        causes = []
+        for dc in draft.causes:
+            cites = [c for c in (cite(cid) for cid in dc.citations) if c is not None]
+            try:
+                causes.append(SuggestedCause(cause_id=dc.cause_id, description=dc.description, citations=cites,
+                                             confidence=dc.confidence, supported=False,
+                                             support_notes="not verified (verification disabled)"))
+            except ValueError:
+                continue  # no resolvable citation or an invalid cause id: cannot be shown as a report row
+        steps = [TroubleshootingStep(step=s.step[:600], citations=[c for c in (cite(x) for x in s.citations) if c])
+                 for s in draft.troubleshooting_steps if s.step.strip()]
+        verified = (bool(causes) and not draft.error
+                    and draft.evidence_sufficiency != EvidenceSufficiency.INSUFFICIENT)
+        failure = "" if verified else (draft.error or "generator returned no usable cause")
+        ctx["trace"].log("verify", "skipped", verified=verified)
+        details.update(verified=verified, skipped=True)
+        return {"causes": causes, "steps": steps, "verified": verified, "failure": failure}
 
     def _rewrite_query(self, state: AgentState, ctx: dict, details: dict) -> dict:
         trace: Trace = ctx["trace"]

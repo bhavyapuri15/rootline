@@ -1,0 +1,7 @@
+# Local model for the evaluation: `ollama create rootline-qwen2.5-3b -f eval/ollama/Modelfile`
+# Base: qwen2.5:3b from the Ollama library. Greedy decoding and a fixed seed; the context is
+# large enough for the longest agent prompt (evidence k grows by 2 per retry).
+FROM qwen2.5:3b
+PARAMETER num_ctx 16384
+PARAMETER temperature 0
+PARAMETER seed 0

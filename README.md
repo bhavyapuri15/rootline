@@ -111,10 +111,18 @@ separately started API. Check: `pytest tests/test_app.py`. See `DECISIONS.md` D1
 
 ## Evaluation
 
+The comparison uses a local model through Ollama (any chat-completions endpoint works):
+
 ```bash
-.venv/bin/python scripts/run_eval.py --split dev     # development split: tuning happens here only
-.venv/bin/python scripts/run_eval.py --split test    # final reporting only
+brew install ollama && ollama serve &                 # or install Ollama from ollama.com
+ollama pull qwen2.5:3b && ollama create rootline-qwen2.5-3b -f eval/ollama/Modelfile
+# .env: LLM_API_KEY=local-ollama  LLM_BASE_URL=http://127.0.0.1:11434/v1  LLM_MODEL=rootline-qwen2.5-3b
+.venv/bin/python -m eval.run                          # all systems on the test split
+.venv/bin/python -m eval.run --split dev              # development split: tuning happens here only
+.venv/bin/python -m eval.compare eval/results/<a> eval/results/<b>   # re-run check
 ```
 
-Each run writes `eval/results/<split>_<time>_<diagnoser>_<retriever>.json`. See `EVALUATION.md`.
+Each run writes `eval/results/<UTC time>/` (`config.json`, `outputs/<system>.jsonl`,
+`metrics.json`); the Trace & Evaluation page charts it. `scripts/run_eval.py` still runs a single
+agent configuration. See `EVALUATION.md` and `DECISIONS.md` D17.
 

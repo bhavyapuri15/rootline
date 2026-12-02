@@ -286,11 +286,45 @@ class LLMDiagnoser:
     def diagnose(self, incident: ParsedIncident, evidence: Sequence[RetrievedChunk], nonce: str) -> DiagnosisDraft:
         system = prompts.diagnosis_system(nonce)
         user = prompts.diagnosis_user(incident, evidence, nonce)
+        text = None
         try:
-            raw = extract_json(self.llm.complete(system, user, json_mode=True).text)
-            return DiagnosisDraft.model_validate({k: v for k, v in raw.items() if k != "error"})
+            text = self.llm.complete(system, user, json_mode=True).text
+            raw = extract_json(text)
+            draft = DiagnosisDraft.model_validate({k: v for k, v in raw.items()
+                                                   if k not in ("error", "repaired_citations", "raw_response")})
         except (LLMError, ValidationError) as exc:
-            return DiagnosisDraft(error=f"unusable model output: {type(exc).__name__}")
+            return DiagnosisDraft(error=f"unusable model output: {type(exc).__name__}", raw_response=text)
+        draft.raw_response = text
+        return normalise_citations(draft, [h.chunk_id for h in evidence])
+
+
+_WRAPPER_ONLY = re.compile(r"^(?:[\s\[\]<>(){}\"'`=:,;]|\b(?:evidence|id|chunk|source|ref)\b)*$", re.I)
+
+
+def normalise_citations(draft: DiagnosisDraft, evidence_ids: Sequence[str]) -> DiagnosisDraft:
+    """Format repair: a citation that is one evidence ID inside wrapper text only (brackets, quotes,
+    "id=", "evidence", e.g. "<evidence id=INC-0001>") becomes that ID. Anything else, including a
+    string that also contains other text or another ID, is kept unchanged, so an invented or
+    unretrieved ID still fails the citation check. Repairs are counted on the draft."""
+    repaired = 0
+
+    def fix(c: str) -> str:
+        nonlocal repaired
+        if c in evidence_ids:
+            return c
+        for i in evidence_ids:
+            m = re.search(rf"(?<![A-Za-z0-9#._/\-]){re.escape(i)}(?![A-Za-z0-9#._/\-])", c)
+            if m and _WRAPPER_ONLY.fullmatch(c[:m.start()] + " " + c[m.end():]):
+                repaired += 1
+                return i
+        return c
+
+    for cause in draft.causes:
+        cause.citations = list(dict.fromkeys(fix(c) for c in cause.citations))
+    for step in draft.troubleshooting_steps:
+        step.citations = list(dict.fromkeys(fix(c) for c in step.citations))
+    draft.repaired_citations = repaired
+    return draft
 
 
 class LLMSupportJudge:
