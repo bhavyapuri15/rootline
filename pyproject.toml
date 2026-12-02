@@ -11,3 +11,28 @@ filterwarnings = ["ignore::DeprecationWarning"]
 
 [tool.setuptools.packages.find]
 include = ["rootline*"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+extend-exclude = ["var", ".venv"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+# str+Enum -> StrEnum would change str() of status values that reach API output
+ignore = ["UP042"]
+
+[tool.ruff.lint.per-file-ignores]
+# hand-written synthetic records; wrapping them would only obscure the data
+"scripts/build_dataset.py" = ["E501"]
+"scripts/build_eval_cases.py" = ["E501"]
+
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = ["fastapi.Query"]
+
+[tool.mypy]
+python_version = "3.11"
+ignore_missing_imports = true
+check_untyped_defs = true
+warn_unused_ignores = true
+exclude = ["^var/", "^\\.venv/"]

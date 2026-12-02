@@ -7,7 +7,6 @@ import json
 import altair as alt
 import pandas as pd
 import streamlit as st
-
 import suite_view
 from common import STATUS_ICON, banner, code, fetch, md, series
 
@@ -28,7 +27,7 @@ with tab_trace:
                                f"{(r['incident_input'] or {}).get('machine_id') or '?'} "
                                f"{(r['incident_input'] or {}).get('error_code') or ''}" for r in runs}
         run_id = st.selectbox("Run", ids, index=ids.index(wanted) if wanted in ids else 0,
-                              format_func=labels.get)
+                              format_func=lambda r: labels.get(r, r))
         run = fetch(f"/runs/{run_id}")
         c1, c2, c3, c4 = st.columns(4)
         c1.metric("Outcome", run["outcome"])
@@ -146,7 +145,8 @@ with tab_eval:
             st.dataframe(lat, hide_index=True, width="stretch")
 
             st.subheader("Per-case results")
-            pick = st.selectbox("Run file", [r["file"] for r in sorted(rs, key=lambda r: r["created_at"], reverse=True)])
+            newest_first = sorted(rs, key=lambda r: r["created_at"], reverse=True)
+            pick = st.selectbox("Run file", [r["file"] for r in newest_first])
             run = next(r for r in rs if r["file"] == pick)
             cat = pd.DataFrame([{"category": k, **v} for k, v in run["metrics"]["by_category"].items()])
             st.altair_chart(alt.Chart(cat).mark_bar(color=SERIES[0], cornerRadiusEnd=4, size=14).encode(

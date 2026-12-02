@@ -3,9 +3,10 @@
 from __future__ import annotations
 
 import time
+from collections.abc import Iterator
 from contextlib import contextmanager
-from datetime import datetime, timezone
-from typing import Any, Iterator
+from datetime import UTC, datetime
+from typing import Any
 
 from pydantic import BaseModel, Field
 
@@ -26,7 +27,7 @@ class Trace:
         self._t0 = time.perf_counter()
 
     def log(self, kind: str, name: str, latency_ms: float = 0.0, **data: Any) -> TraceEvent:
-        ev = TraceEvent(seq=len(self.events) + 1, ts=datetime.now(timezone.utc).isoformat(), kind=kind,
+        ev = TraceEvent(seq=len(self.events) + 1, ts=datetime.now(UTC).isoformat(), kind=kind,
                         name=name, latency_ms=round(latency_ms, 3), data=data)
         self.events.append(ev)
         return ev

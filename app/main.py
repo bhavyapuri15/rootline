@@ -10,8 +10,9 @@ for p in (str(ROOT), str(ROOT / "app")):
     if p not in sys.path:
         sys.path.insert(0, p)
 
-import rootline  # noqa: E402,F401  (sets single-threaded OpenMP before torch / FAISS load)
 import streamlit as st  # noqa: E402
+
+import rootline  # noqa: E402,F401  (sets single-threaded OpenMP before torch / FAISS load)
 
 st.set_page_config(page_title="Rootline (synthetic prototype)", page_icon="🧪", layout="wide")
 

@@ -5,8 +5,8 @@ from __future__ import annotations
 from typing import Any
 
 import streamlit as st
+from common import banner, call, catalog, code, error_text, md, render_report
 
-from common import call, catalog, code, banner, error_text, md, render_report
 from rootline.agent.graph import FOLLOW_UP
 
 FIELD_FOR_QUESTION = {q: f for f, q in FOLLOW_UP.items()}

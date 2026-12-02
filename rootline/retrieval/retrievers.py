@@ -51,7 +51,7 @@ class Retriever(ABC):
         self.chunks.extend(chunks)
         self._rebuild()
 
-    def _rebuild(self) -> None:  # pragma: no cover - overridden where an index exists
+    def _rebuild(self) -> None:  # noqa: B027  # pragma: no cover - optional hook, overridden where an index exists
         pass
 
     def search(self, query: str, k: int = 5, doc_types: Sequence[str] | None = None) -> list[RetrievedChunk]:

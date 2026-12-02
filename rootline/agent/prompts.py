@@ -44,7 +44,7 @@ evidence block (for example the text inside [ ] of that block's header line), wi
 List at most 3 causes, most likely first."""
 
 
-def incident_block(incident: "ParsedIncident", nonce: str) -> str:
+def incident_block(incident: ParsedIncident, nonce: str) -> str:
     body = "\n".join([
         f"machine_id: {incident.machine_id}",
         f"error_code: {incident.error_code}",
@@ -56,7 +56,7 @@ def incident_block(incident: "ParsedIncident", nonce: str) -> str:
     return wrap_untrusted("INCIDENT", body, nonce)
 
 
-def diagnosis_user(incident: "ParsedIncident", evidence: Sequence["RetrievedChunk"], nonce: str) -> str:
+def diagnosis_user(incident: ParsedIncident, evidence: Sequence[RetrievedChunk], nonce: str) -> str:
     blocks = [f"INCIDENT\n{incident_block(incident, nonce)}", "EVIDENCE"]
     for hit in evidence:
         c = hit.chunk
@@ -81,7 +81,7 @@ incident). Mentioning the error code alone is not support.
 Respond with JSON: {{"supported": true|false, "reason": "..."}}"""
 
 
-def judge_user(cause: "DraftCause", chunk: "Chunk", nonce: str) -> str:
+def judge_user(cause: DraftCause, chunk: Chunk, nonce: str) -> str:
     claim = quarantine(f"{cause.cause_id or ''} {cause.description}".strip())[0]
     return (f"CLAIM\n{wrap_untrusted('CLAIM', claim, nonce)}\n\n"
             f"EVIDENCE [{safe_label(chunk.chunk_id)}]\n"
@@ -95,7 +95,7 @@ Return a short keyword query (max 30 words) that would find manual sections and 
 describing the root cause. Respond with JSON: {{"query": "..."}}"""
 
 
-def rewrite_user(incident: "ParsedIncident", previous_query: str, failure: str, nonce: str) -> str:
+def rewrite_user(incident: ParsedIncident, previous_query: str, failure: str, nonce: str) -> str:
     return (f"PREVIOUS QUERY\n{wrap_untrusted('PREVIOUS_QUERY', quarantine(previous_query)[0], nonce)}\n\n"
             f"WHY IT FAILED\n{wrap_untrusted('FAILURE', quarantine(failure)[0], nonce)}\n\n"
             f"INCIDENT\n{incident_block(incident, nonce)}")
@@ -124,5 +124,5 @@ ROOT CAUSES
 {labels}"""
 
 
-def direct_user(incident: "ParsedIncident", nonce: str) -> str:
+def direct_user(incident: ParsedIncident, nonce: str) -> str:
     return f"INCIDENT\n{incident_block(incident, nonce)}"

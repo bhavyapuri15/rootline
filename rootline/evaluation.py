@@ -9,7 +9,7 @@ from __future__ import annotations
 import json
 import statistics
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -43,6 +43,7 @@ def evaluate_case(agent: DiagnosisAgent, case: dict[str, Any]) -> dict[str, Any]
     res = agent.run(IncidentInput.model_validate(case["input"]), run_id=f"EVAL-RUN-{case['case_id']}")
     latency = (time.perf_counter() - start) * 1000
     rep = res.report
+    predicted: str | None
     if rep is None:
         predicted = NEEDS_INFO        # asked follow-up questions instead of diagnosing
     else:
@@ -112,7 +113,7 @@ def run_evaluation(agent: DiagnosisAgent, split: str, out_dir: Path = RESULTS_DI
                    case_ids: list[str] | None = None, note: str = "") -> Path:
     cases = [c for c in load_cases(split) if case_ids is None or c["case_id"] in case_ids]
     rows = [evaluate_case(agent, c) for c in cases]
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     result = {
         "notice": "Synthetic evaluation of the Rootline prototype.",
         "split": split, "created_at": now.isoformat(), "git_commit": _git_commit(), "note": note,

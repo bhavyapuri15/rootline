@@ -12,9 +12,9 @@ from typing import Any, Literal
 
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.responses import JSONResponse
+from pydantic import BaseModel, Field, ValidationError
 from starlette.concurrency import run_in_threadpool
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
-from pydantic import BaseModel, Field, ValidationError
 
 from rootline.agent import IncidentInput
 from rootline.db.store import NotFoundError, ReviewConflictError

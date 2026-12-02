@@ -15,13 +15,12 @@ from pathlib import Path
 from typing import Any, Literal
 
 from sqlalchemy import Text, cast, create_engine, event, func, or_, select, update
-from sqlalchemy.engine import Engine
+from sqlalchemy.engine import CursorResult, Engine
 from sqlalchemy.orm import Session, sessionmaker
 
 from rootline.agent.safety import quarantine
 from rootline.agent.schema import IncidentInput, IncidentReport, Status
-from rootline.db.models import (AgentRunRow, AuditRow, Base, DocumentRow, FeedbackRow, IncidentRow, ReportRow,
-                                utcnow)
+from rootline.db.models import AgentRunRow, AuditRow, Base, DocumentRow, FeedbackRow, IncidentRow, ReportRow, utcnow
 from rootline.retrieval.guard import EvalLeakageError, incident_leakage_problems, leakage_problems
 from rootline.retrieval.ingest import incident_chunk, parse_front_matter
 from rootline.retrieval.models import Chunk
@@ -300,6 +299,7 @@ class Store:
                                                         ReportRow.status.in_(PENDING))
                                 .values(status=updated.status.value, report=updated.model_dump(mode="json"),
                                         updated_at=utcnow()))
+                assert isinstance(res, CursorResult)
                 if res.rowcount != 1:
                     raise ReviewConflictError(f"report {report_id} was reviewed concurrently")
                 agreed = None if top is None or action == "reject" else (updated.confirmed_cause_id == top.cause_id)

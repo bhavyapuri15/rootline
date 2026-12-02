@@ -24,12 +24,30 @@ from langchain_core.runnables import RunnableConfig
 from langgraph.graph import END, START, StateGraph
 from pydantic import BaseModel, Field
 
-from rootline.agent.components import (CODE_RE, Diagnoser, EvidenceRankDiagnoser, HeuristicRewriter,
-                                       LexicalSupportJudge, LLMDiagnoser, LLMRewriter, LLMSupportJudge,
-                                       ParsedIncident, QueryRewriter, SupportJudge, check_steps)
+from rootline.agent.components import (
+    CODE_RE,
+    Diagnoser,
+    EvidenceRankDiagnoser,
+    HeuristicRewriter,
+    LexicalSupportJudge,
+    LLMDiagnoser,
+    LLMRewriter,
+    LLMSupportJudge,
+    ParsedIncident,
+    QueryRewriter,
+    SupportJudge,
+    check_steps,
+)
 from rootline.agent.safety import flag_injection, new_nonce, quarantine
-from rootline.agent.schema import (DiagnosisDraft, EvidenceSufficiency, IncidentInput, IncidentReport, Status,
-                                   SuggestedCause, TroubleshootingStep)
+from rootline.agent.schema import (
+    DiagnosisDraft,
+    EvidenceSufficiency,
+    IncidentInput,
+    IncidentReport,
+    Status,
+    SuggestedCause,
+    TroubleshootingStep,
+)
 from rootline.agent.trace import Trace
 from rootline.config import CATALOG_FILE
 from rootline.llm.client import LLMClient, recording_llm_calls
@@ -161,7 +179,7 @@ class DiagnosisAgent:
         report = state.get("report")
         if report is not None:
             report = report.model_copy(update={"run_id": run_id})
-        outcome = "REPORT" if report is not None else "NEEDS_INFO"
+        outcome: Literal["NEEDS_INFO", "REPORT"] = "REPORT" if report is not None else "NEEDS_INFO"
         questions = [FOLLOW_UP[m] for m in state.get("missing", [])]
         trace.log("decision", "end", latency_ms=latency, outcome=outcome,
                   status=report.status.value if report else None, retries=state.get("retries", 0))
@@ -186,7 +204,8 @@ class DiagnosisAgent:
         inc = state["incident"]
         description, flagged_desc = quarantine(inc.description)
         log_text, flagged_log = quarantine(inc.log_excerpt)
-        symptoms, flagged_sym = [], []
+        symptoms: list[str] = []
+        flagged_sym: list[str] = []
         for s in inc.symptoms:
             (flagged_sym if flag_injection(s) else symptoms).append(s)
         att_parts, flagged_att = [], []
@@ -310,7 +329,8 @@ class DiagnosisAgent:
         for i, dc in enumerate(draft.causes):
             if flag_injection(dc.description):
                 problems.append(f"instruction-like text in a generated cause: {dc.cause_id or '?'}")
-                warnings.append(f"Dropped a generated cause containing instruction-like text: {_short(dc.description)!r}")
+                warnings.append("Dropped a generated cause containing instruction-like text: "
+                                f"{_short(dc.description)!r}")
                 continue
             if not dc.citations:
                 problems.append(f"cause without citation: {dc.cause_id or dc.description[:40]}")

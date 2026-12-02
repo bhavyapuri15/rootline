@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import pandas as pd
 import streamlit as st
-
 from common import STATUS_ICON, banner, catalog, code, fetch, md
 
 banner()
@@ -20,8 +19,9 @@ with tab_inc:
     q = c1.text_input("Search text", placeholder="symptom, cause or resolution words")
     machine = c2.selectbox("Machine", ["", *[m["machine_id"] for m in cat["machines"]]])
     err_code = c3.selectbox("Error code", ["", *[e["code"] for e in cat["error_codes"]]])
+    cat_names = {x["code"]: x["name"] for x in cat["categories"]}
     category = c4.selectbox("Category", ["", *[c["code"] for c in cat["categories"]]],
-                            format_func=lambda c: c and f"{c} — {next(x['name'] for x in cat['categories'] if x['code'] == c)}")
+                            format_func=lambda c: c and f"{c} — {cat_names[c]}")
     trust = c5.selectbox("Trust", ["all", "trusted only", "untrusted only"])
     cause = st.selectbox("Root cause", ["", *[rc["root_cause_id"] for rc in cat["root_causes"]]])
     rows = fetch("/incidents", q=q, machine_id=machine, error_code=err_code, category=category,

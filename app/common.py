@@ -126,7 +126,7 @@ def catalog() -> dict[str, Any]:
 
 def citation_list(citations: list[dict[str, Any]], key: str) -> None:
     """Citations with the cited KB text one click away."""
-    for i, c in enumerate(citations):
+    for c in citations:
         label = c["source"] + (f" § {c['section']}" if c.get("section") else "") + \
             (f", p. {c['page']}" if c.get("page") else "")
         with st.expander(f"📎 {code(c['chunk_id'])} — {md(label)}", expanded=False):

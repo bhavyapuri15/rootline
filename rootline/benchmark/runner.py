@@ -14,7 +14,7 @@ import platform
 import sys
 import time
 from dataclasses import asdict
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -92,7 +92,7 @@ def run_suite(split: str = "test", systems: list[str] | None = None, limit: int 
     if llm is not None and not offline:
         llm.complete("Reply with {}.", "{}", max_tokens=5)   # load the model before anything is timed
 
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     out = out_root / now.strftime("%Y%m%dT%H%M%SZ")
     (out / "outputs").mkdir(parents=True, exist_ok=False)
     config = {

@@ -181,7 +181,7 @@ def rank_similar_incidents(case: dict, incidents: list[dict]) -> list[str]:
         return num / den if den else 0.0
 
     q = vec(Counter(_tokens(_case_query(case))))
-    scored = [(cos(q, vec(d)), i["incident_id"]) for d, i in zip(docs, incidents)]
+    scored = [(cos(q, vec(d)), i["incident_id"]) for d, i in zip(docs, incidents, strict=True)]
     return [iid for _, iid in sorted(scored, key=lambda x: (-x[0], x[1]))]
 
 

@@ -8,8 +8,17 @@ import re
 import pytest
 
 from rootline.config import EVAL_DIR, MANUALS_DIR
-from rootline.retrieval import (BM25Retriever, Chunk, HybridRetriever, KnowledgeIndex, Retriever, RetrievedChunk,
-                                ingest_file, load_knowledge_base, tokenize)
+from rootline.retrieval import (
+    BM25Retriever,
+    Chunk,
+    HybridRetriever,
+    KnowledgeIndex,
+    RetrievedChunk,
+    Retriever,
+    ingest_file,
+    load_knowledge_base,
+    tokenize,
+)
 from rootline.retrieval.guard import EvalLeakageError, leakage_problems
 from rootline.retrieval.ingest import IngestError
 from tests.helpers import write_simple_pdf
@@ -84,7 +93,8 @@ def test_ingest_pdf_pages_and_sections(tmp_path):
     assert by_section["2.2"].citation.label() == "manual.pdf (section 2.2, page 2)"
 
 
-INCIDENT_CSV = ("incident_id,machine_id,error_code,symptoms,root_cause_id,root_cause,resolution,downtime_min,provenance\n"
+INCIDENT_CSV = ("incident_id,machine_id,error_code,symptoms,root_cause_id,root_cause,resolution,"
+                "downtime_min,provenance\n"
                 "X-1,HYD-PR-01,E-HYD-210,whine;foam,RC-HYD-SUCTION-FILTER,strainer clogged,cleaned,30,seed:synthetic\n")
 
 
@@ -131,8 +141,9 @@ def test_ingest_json_variants(tmp_path):
     assert all(x.citation.section for x in chunks)
 
     wrapped = tmp_path / "inc.json"
-    wrapped.write_text(json.dumps({"notice": "x", "incidents": [{"incident_id": "Y-1", "error_code": "E-CNV-305",
-                                                                 "symptoms": ["jam"], "root_cause_id": "RC-CNV-JAM-DEBRIS"}]}))
+    record = {"incident_id": "Y-1", "error_code": "E-CNV-305", "symptoms": ["jam"],
+              "root_cause_id": "RC-CNV-JAM-DEBRIS"}
+    wrapped.write_text(json.dumps({"notice": "x", "incidents": [record]}))
     c = ingest_file(wrapped, trusted=True)[0]
     assert c.chunk_id == "Y-1" and c.doc_type == "incident"
 

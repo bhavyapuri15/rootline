@@ -7,7 +7,6 @@ from typing import Any
 import altair as alt
 import pandas as pd
 import streamlit as st
-
 from common import code, md
 
 SYSTEM_LABELS = {
@@ -84,7 +83,7 @@ def render(suites: list[dict[str, Any]], series: list[str]) -> None:
                                              ("Baselines, ablations and reference", series[1]))),
                 unsafe_allow_html=True)
     cols = st.columns(2)
-    for i, (key, lbl, _) in enumerate(QUALITY):
+    for i, (_key, lbl, _) in enumerate(QUALITY):
         sub = long[long["metric"] == lbl]
         y = alt.Y("system:N", sort=labels, title=None, axis=alt.Axis(labelLimit=260, labelOverlap=False))
         bars = alt.Chart(sub).mark_bar(cornerRadiusEnd=4, size=12).encode(

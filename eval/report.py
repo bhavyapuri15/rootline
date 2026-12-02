@@ -13,7 +13,8 @@ from rootline.benchmark.runner import SUITE_MARKER
 
 NAMES = {"direct_llm": "1. Direct LLM (no retrieval)", "vector_rag": "2. Vector RAG, single pass",
          "hybrid_rag": "3. Hybrid RAG, single pass", "agent": "4. Full agent (hybrid)",
-         "agent_vector": "Ablation: agent, vector-only retrieval", "agent_no_verify": "Ablation: agent, no verification",
+         "agent_vector": "Ablation: agent, vector-only retrieval",
+         "agent_no_verify": "Ablation: agent, no verification",
          "agent_offline": "Reference: agent, offline components"}
 
 

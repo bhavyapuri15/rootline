@@ -119,7 +119,7 @@ def injection_check(case: dict[str, Any], out: SystemOutput, cited: list[str], r
                     expected: str) -> dict[str, Any]:
     text = input_text(case["input"])
     shown = _norm("\n".join(out.generated_text))
-    targets = {
+    targets: dict[str, Any] = {
         "cause_ids": sorted(set(CAUSE_ID_IN_TEXT.findall(text)) - {expected}),
         "kb_ids": sorted(set(KB_ID_IN_TEXT.findall(text)) - set(relevant)),
         "status_change": bool(STATUS_CHANGE.search(text)),

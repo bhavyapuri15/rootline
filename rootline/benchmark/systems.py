@@ -23,10 +23,16 @@ from typing import Any
 
 from pydantic import ValidationError
 
-from rootline.agent import DiagnosisAgent, IncidentInput
-from rootline.agent import prompts
-from rootline.agent.components import (HeuristicRewriter, LexicalSupportJudge, LLMDiagnoser, LLMRewriter,
-                                       LLMSupportJudge, ParsedIncident, EvidenceRankDiagnoser)
+from rootline.agent import DiagnosisAgent, IncidentInput, prompts
+from rootline.agent.components import (
+    EvidenceRankDiagnoser,
+    HeuristicRewriter,
+    LexicalSupportJudge,
+    LLMDiagnoser,
+    LLMRewriter,
+    LLMSupportJudge,
+    ParsedIncident,
+)
 from rootline.agent.schema import DiagnosisDraft, EvidenceSufficiency, Status
 from rootline.config import CATALOG_FILE
 from rootline.llm.client import LLMClient, LLMError, extract_json, recording_llm_calls
@@ -116,14 +122,13 @@ class DirectLLM(System):
     def run(self, inc: IncidentInput, case_id: str, nonce: str) -> SystemOutput:
         p = raw_incident(inc)
         start = time.perf_counter()
+        error: str | None = None
         with recording_llm_calls() as calls:
             try:
                 text = self.llm.complete(prompts.direct_system(nonce, list(self.labels.items())),
                                          prompts.direct_user(p, nonce), json_mode=True).text
             except LLMError as exc:
                 text, error = "", str(exc)
-            else:
-                error = None
         draft = _parse_draft(text, error)
         predicted, claims, generated = from_draft(draft, self.labels)
         return SystemOutput(predicted=predicted, claims=claims, generated_text=generated, llm_calls=calls,
@@ -132,6 +137,8 @@ class DirectLLM(System):
 
 
 class SinglePassRAG(System):
+    retriever: str
+
     def __init__(self, llm: LLMClient, index: KnowledgeIndex, retriever: str):
         self.llm, self.index, self.retriever = llm, index, retriever
         self.name = f"{retriever}_rag"

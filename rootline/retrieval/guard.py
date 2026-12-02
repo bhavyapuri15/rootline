@@ -3,8 +3,8 @@
 Chunks added at runtime (e.g. human-approved incidents) are checked against the eval case IDs and
 text. A write is blocked if it contains an eval ID, shares a 10-word sequence with an eval case, or
 contains any single eval field verbatim after normalisation (a description, symptom, log line or
-attachment line of at least FIELD_MIN_CHARS characters and FIELD_MIN_TOKENS words). The field check catches short cases whose
-fields are too short, or too far apart once formatted, to form a 10-word sequence.
+attachment line of at least FIELD_MIN_CHARS characters and FIELD_MIN_TOKENS words). The field check catches
+short cases whose fields are too short, or too far apart once formatted, to form a 10-word sequence.
 """
 
 from __future__ import annotations

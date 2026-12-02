@@ -230,8 +230,8 @@ class EvidenceRankDiagnoser:
             for hit in evidence:
                 c = hit.chunk
                 if c.doc_type == "incident" and c.metadata.get("root_cause_id") == top.cause_id:
-                    steps.append(DraftStep(step=f"Compare with past fix: {c.text.split('Resolution: ')[-1].splitlines()[0]}",
-                                           citations=[c.chunk_id]))
+                    past_fix = c.text.split("Resolution: ")[-1].splitlines()[0]
+                    steps.append(DraftStep(step=f"Compare with past fix: {past_fix}", citations=[c.chunk_id]))
                     break
         return steps[:6]
 
@@ -359,4 +359,6 @@ class LLMRewriter:
         except LLMError:
             query = ""
         query, _ = quarantine(query)
-        return query[:500] if query.strip() else self.fallback.rewrite(incident, attempt, previous_query, failure, nonce)
+        if query.strip():
+            return query[:500]
+        return self.fallback.rewrite(incident, attempt, previous_query, failure, nonce)

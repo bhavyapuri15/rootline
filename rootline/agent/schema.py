@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from enum import Enum
 
 from pydantic import BaseModel, Field, field_validator, model_validator
@@ -87,10 +87,10 @@ class IncidentReport(BaseModel):
     human_resolution: str | None = None
     reviewed_by: str | None = None
     synthetic_data: bool = True
-    timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    timestamp: datetime = Field(default_factory=lambda: datetime.now(UTC))
 
     @model_validator(mode="after")
-    def _status_rules(self) -> "IncidentReport":
+    def _status_rules(self) -> IncidentReport:
         if self.status == Status.SUGGESTED and not self.suggested_causes:
             raise ValueError("a SUGGESTED report needs at least one suggested cause")
         if self.status == Status.ABSTAINED and not self.abstention_reason:
