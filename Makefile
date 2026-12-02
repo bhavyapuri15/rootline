@@ -12,3 +12,15 @@ typecheck:
 
 pytest:
 	$(PY) -m pytest
+
+.PHONY: data data-check splits
+
+data:
+	$(PY) -m rootline.datasets download
+	$(PY) -m rootline.datasets check
+
+data-check:
+	$(PY) -m rootline.datasets check
+
+splits:
+	$(PY) -m rootline.datasets split

@@ -9,7 +9,7 @@ from pathlib import Path
 from dotenv import load_dotenv
 
 ROOT = Path(__file__).resolve().parents[1]
-DATA_DIR = ROOT / "data"          # knowledge-base sources (everything here may be ingested)
+DATA_DIR = ROOT / "data"          # knowledge-base sources; data/splits/ holds split ids and hashes only
 MANUALS_DIR = DATA_DIR / "manuals"
 INCIDENTS_FILE = DATA_DIR / "incidents.json"
 CATALOG_FILE = DATA_DIR / "catalog.json"

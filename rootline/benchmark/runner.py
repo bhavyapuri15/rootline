@@ -47,10 +47,11 @@ def code_fingerprint() -> str:
 
 
 def data_fingerprint() -> str:
-    """SHA-256 over the KB sources (data/) and the eval case files."""
+    """SHA-256 over the KB sources (data/, without the dataset split files) and the eval case files."""
     h = hashlib.sha256()
+    splits = ROOT / "data" / "splits"
     for f in sorted([*(ROOT / "data").rglob("*"), *EVAL_DIR.glob("cases_*.json")]):
-        if f.is_file():
+        if f.is_file() and splits not in f.parents:
             h.update(str(f.relative_to(ROOT)).encode() + b"\0" + f.read_bytes() + b"\0")
     return h.hexdigest()[:16]
 

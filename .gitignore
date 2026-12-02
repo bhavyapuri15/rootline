@@ -25,3 +25,6 @@ var/
 .DS_Store
 .vscode/
 .idea/
+
+# HDFS split id lists (575k ids): rebuilt by `python -m rootline.datasets split hdfs_v1`, pinned by manifest hashes
+data/splits/hdfs_v1/*.txt
