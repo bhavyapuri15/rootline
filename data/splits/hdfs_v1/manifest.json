@@ -1,0 +1,92 @@
+{
+  "dataset": "D3",
+  "key": "hdfs_v1",
+  "title": "Loghub HDFS_v1 (labelled block sessions)",
+  "source_version": "Zenodo record 8196385 (DOI 10.5281/zenodo.8196385), file HDFS_v1.zip",
+  "source_files": {
+    "HDFS_v1.zip": "04f919f2185821f23f045dca611a7586429bdabc601bd7b43f30005f8e289b01"
+  },
+  "method": "time split by first timestamp of each block session, then purge",
+  "seed": 0,
+  "ratios": {
+    "train": 0.7,
+    "dev": 0.1,
+    "test": 0.2
+  },
+  "records": 500631,
+  "splits": {
+    "train": {
+      "records": 357136,
+      "groups": 357136,
+      "labels": {
+        "Normal": 345462,
+        "Anomaly": 11674
+      }
+    },
+    "dev": {
+      "records": 28483,
+      "groups": 28483,
+      "labels": {
+        "Normal": 27845,
+        "Anomaly": 638
+      }
+    },
+    "test": {
+      "records": 115012,
+      "groups": 115012,
+      "labels": {
+        "Normal": 113332,
+        "Anomaly": 1680
+      }
+    }
+  },
+  "files": {
+    "dev.txt": "d847c1ae25cd061a4d0b1e6fc38d39bf3c7de1a1ad23e3b5c056cd3b12e05c18",
+    "purged.txt": "86e736e7af349468102aa1ad2ebf56978c252d2f086bac9d7256c6448146e344",
+    "test.txt": "5c6d276f6b5f511bdd98987c8bccfbe37e198e49a2387d786980e6b3b09db250",
+    "train.txt": "f23d1f56bc65a496aa6439feadddec980e8b5ce0133808b6bd41e1c7890a87dc"
+  },
+  "notes": [
+    "one record per block session; labels from preprocessed/anomaly_label.csv",
+    "ratios apply before the purge: train/dev sessions with a line at or after the next split's first session start are dropped (purged.txt)",
+    "split files list block ids only and are git-ignored (575k ids); the manifest pins their SHA-256",
+    "preprocessed/HDFS.log_templates.csv was mined from the whole log and is not used"
+  ],
+  "labelled_sessions": 575061,
+  "purged": {
+    "train": {
+      "sessions": 45407,
+      "anomalies": 1441
+    },
+    "dev": {
+      "sessions": 29023,
+      "anomalies": 1405
+    }
+  },
+  "split_starts": {
+    "train": "081109 203518",
+    "dev": "081111 060046",
+    "test": "081111 074233"
+  },
+  "kept_time_range": {
+    "train": [
+      "081109 203518",
+      "081111 060042"
+    ],
+    "dev": [
+      "081111 060046",
+      "081111 074213"
+    ],
+    "test": [
+      "081111 074233",
+      "081111 111615"
+    ]
+  },
+  "source_stats": {
+    "log_lines": 11175629,
+    "log_bytes": 1577982906,
+    "first_timestamp": "081109 203518",
+    "last_timestamp": "081111 111628",
+    "anomalies": 16838
+  }
+}

@@ -1,0 +1,132 @@
+{
+  "dataset": "D4",
+  "key": "failuresensoriq",
+  "title": "FailureSensorIQ single-correct multiple-choice QA",
+  "source_version": "Hugging Face dataset revision 5f9a736201916597345285bb6e712e3b8f4f0cfe",
+  "source_files": {
+    "all.jsonl": "bdc032ab8d73d136372c9ae69276360eb3d85af4d8bfd72ac43bd40d05267898"
+  },
+  "method": "group split by (asset, subject failure mode or sensor)",
+  "seed": 0,
+  "ratios": {
+    "train": 0.6,
+    "dev": 0.2,
+    "test": 0.2
+  },
+  "records": 2667,
+  "splits": {
+    "train": {
+      "records": 1598,
+      "groups": 136,
+      "labels": {
+        "power transformer": 348,
+        "aero gas turbine": 206,
+        "electric motor": 182,
+        "reciprocating internal combustion engine": 168,
+        "industrial gas turbine": 164,
+        "electric generator": 154,
+        "steam turbine": 142,
+        "compressor": 92,
+        "pump": 72,
+        "fan": 70
+      }
+    },
+    "dev": {
+      "records": 537,
+      "groups": 45,
+      "labels": {
+        "aero gas turbine": 118,
+        "reciprocating internal combustion engine": 88,
+        "power transformer": 67,
+        "compressor": 66,
+        "fan": 50,
+        "electric motor": 39,
+        "industrial gas turbine": 34,
+        "pump": 34,
+        "electric generator": 31,
+        "steam turbine": 10
+      }
+    },
+    "test": {
+      "records": 532,
+      "groups": 46,
+      "labels": {
+        "power transformer": 129,
+        "fan": 80,
+        "reciprocating internal combustion engine": 80,
+        "compressor": 62,
+        "electric generator": 49,
+        "pump": 46,
+        "industrial gas turbine": 42,
+        "steam turbine": 19,
+        "electric motor": 13,
+        "aero gas turbine": 12
+      }
+    }
+  },
+  "files": {
+    "dev.csv": "b5b394022f8eeb6cbe8ae6befe15e52d75cfd4f6f7c3a408fb73246692a35187",
+    "test.csv": "837b52cdc4692d58f494a18d5643509713b21520edd2c9d740f9ea2f918841e1",
+    "train.csv": "990d9062e3525d75133625a8e71ae076a560787d24d47a2007953114a55d7cd0"
+  },
+  "notes": [
+    "single-correct subset (failuresensoriq_standard/all.jsonl)",
+    "every paraphrase of a question about one asset's failure mode or sensor shares a split",
+    "cross_direction_overlap: held-out questions whose answer fact is also a train answer, asked from the other direction; reported, not removed",
+    "label column in the manifest = asset name"
+  ],
+  "cross_direction_overlap": {
+    "dev": {
+      "records": 537,
+      "answer_fact_in_train": 321
+    },
+    "test": {
+      "records": 532,
+      "answer_fact_in_train": 308
+    }
+  },
+  "source_stats": {
+    "questions": 2667,
+    "distinct_question_texts": 1879,
+    "subjects": 227,
+    "assets": {
+      "power transformer": 544,
+      "aero gas turbine": 336,
+      "reciprocating internal combustion engine": 336,
+      "industrial gas turbine": 240,
+      "electric generator": 234,
+      "electric motor": 234,
+      "compressor": 220,
+      "fan": 200,
+      "steam turbine": 171,
+      "pump": 152
+    },
+    "options_per_question": {
+      "2": 487,
+      "3": 266,
+      "4": 389,
+      "5": 1525
+    },
+    "question_type": {
+      "mcp1_negative": 1744,
+      "mcp1_positive": 923
+    },
+    "relevancy": {
+      "irrelevant_failure_modes_for_sensor": 872,
+      "irrelevant_sensors_for_failure_mode": 872,
+      "relevant_failure_modes_for_sensor": 453,
+      "relevant_sensors_for_failure_mode": 470
+    }
+  },
+  "near_duplicates": {
+    "threshold": 0.8,
+    "dev": {
+      "records": 537,
+      "with_train_near_duplicate": 460
+    },
+    "test": {
+      "records": 532,
+      "with_train_near_duplicate": 425
+    }
+  }
+}

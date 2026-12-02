@@ -1,0 +1,132 @@
+{
+  "dataset": "D1",
+  "key": "maintnet",
+  "title": "MaintNet aviation maintenance logbook (deidentified) with problem-type annotation",
+  "source_version": "MaintNet site file as of 2026-12-03 (no versioning upstream; pinned by SHA-256); annotation: Zenodo record 17815628 published 2025-12-04 (DOI 10.5281/zenodo.17815628)",
+  "source_files": {
+    "maintnet_aviation_dataset_deidentified.csv": "a70daa27ba9c44a68617d69be1352be7fde003145ca142cbe0b7b51e197c6c3a",
+    "annotated_maintenance_logbook.csv": "36f0611aa5a244b6be3000da460d4b4e48327a8692a50c1dd40126d659c5ab81"
+  },
+  "method": "group split by normalised problem text",
+  "seed": 0,
+  "ratios": {
+    "train": 0.7,
+    "dev": 0.1,
+    "test": 0.2
+  },
+  "records": 6169,
+  "splits": {
+    "train": {
+      "records": 4317,
+      "groups": 2221,
+      "labels": {
+        "leak": 2089,
+        "loose_or_unsecured": 356,
+        "crack": 312,
+        "broken_or_damaged": 290,
+        "<unlabelled>": 207,
+        "wear_or_chafing": 197,
+        "missing": 194,
+        "rough_running": 148,
+        "compression": 137,
+        "service_due": 128,
+        "abnormal_indication": 88,
+        "no_start_or_shutdown": 78,
+        "contamination": 49,
+        "installation_error": 20,
+        "noise_smell_smoke": 12,
+        "other": 12
+      }
+    },
+    "dev": {
+      "records": 618,
+      "groups": 222,
+      "labels": {
+        "leak": 392,
+        "loose_or_unsecured": 41,
+        "broken_or_damaged": 27,
+        "crack": 25,
+        "<unlabelled>": 22,
+        "no_start_or_shutdown": 19,
+        "missing": 16,
+        "rough_running": 15,
+        "wear_or_chafing": 15,
+        "abnormal_indication": 14,
+        "service_due": 14,
+        "compression": 8,
+        "other": 7,
+        "installation_error": 2,
+        "contamination": 1
+      }
+    },
+    "test": {
+      "records": 1234,
+      "groups": 574,
+      "labels": {
+        "leak": 631,
+        "loose_or_unsecured": 83,
+        "broken_or_damaged": 76,
+        "crack": 75,
+        "<unlabelled>": 70,
+        "compression": 67,
+        "wear_or_chafing": 49,
+        "rough_running": 44,
+        "missing": 43,
+        "service_due": 33,
+        "abnormal_indication": 24,
+        "no_start_or_shutdown": 10,
+        "contamination": 9,
+        "other": 8,
+        "installation_error": 7,
+        "noise_smell_smoke": 5
+      }
+    }
+  },
+  "files": {
+    "dev.csv": "8fb58f59631488f63ea477d20177bc3a17c82fa0e98db78760a9baf4172375d2",
+    "test.csv": "2069b821d4c9fc3c740466ad483a4dd26531b9209e7e4dc270a741a8704cb057",
+    "train.csv": "ec04d9f3516fb2159a03f1d6d055cb72c04def7442dde28a86ae2cd280661888"
+  },
+  "notes": [
+    "no timestamps in the source, so no time-based split is possible",
+    "label = issue type mapped from the annotated problem-type tag (ISSUE_RULES); the rules were written from the tags of all records, test included, and define ground truth only"
+  ],
+  "source_stats": {
+    "records": 6169,
+    "distinct_problem_texts": 3591,
+    "distinct_problem_tags": 339,
+    "labelled": 5870,
+    "unlabelled": 299,
+    "issue_types": {
+      "leak": 3112,
+      "loose_or_unsecured": 480,
+      "crack": 412,
+      "broken_or_damaged": 393,
+      "wear_or_chafing": 261,
+      "missing": 253,
+      "compression": 212,
+      "rough_running": 207,
+      "service_due": 175,
+      "abnormal_indication": 126,
+      "no_start_or_shutdown": 107,
+      "contamination": 59,
+      "installation_error": 29,
+      "other": 27,
+      "noise_smell_smoke": 17
+    },
+    "max_problem_chars": 60,
+    "max_action_chars": 55,
+    "problems_at_max_length": 405
+  },
+  "near_duplicates": {
+    "threshold": 0.8,
+    "dev": {
+      "records": 618,
+      "with_train_near_duplicate": 421
+    },
+    "test": {
+      "records": 1234,
+      "with_train_near_duplicate": 699
+    }
+  }
+}

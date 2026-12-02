@@ -1,0 +1,148 @@
+{
+  "dataset": "D2",
+  "key": "maintie",
+  "title": "MaintIE gold and silver maintenance work-order corpora",
+  "source_version": "git commit 825e7710e4129598da997276a38b3cb40b200bc2",
+  "source_files": {
+    "gold_release.json": "ef811cf4ffd0c90e6a13b1369e24e9d1d08f9a294d873ab4fb1a580096d7d6e0",
+    "silver_release.json": "af8f785e5c03fdaefeb9b94dad7d24cbd030c2fa4b53ee452069d035f4bf4877",
+    "scheme.json": "0352bd240953829105d3017caf72dbf008e9c2ceee201add1ade22d818b582c0"
+  },
+  "method": "group split of gold by normalised text; silver is train only",
+  "seed": 0,
+  "ratios": {
+    "train": 0.6,
+    "dev": 0.2,
+    "test": 0.2
+  },
+  "records": 8052,
+  "splits": {
+    "train": {
+      "records": 7622,
+      "groups": 7412,
+      "labels": {
+        "silver": 6976,
+        "PhysicalObject": 444,
+        "Activity": 184,
+        "State": 18
+      }
+    },
+    "dev": {
+      "records": 215,
+      "groups": 210,
+      "labels": {
+        "PhysicalObject": 143,
+        "Activity": 62,
+        "State": 10
+      }
+    },
+    "test": {
+      "records": 215,
+      "groups": 212,
+      "labels": {
+        "PhysicalObject": 157,
+        "Activity": 51,
+        "State": 7
+      }
+    }
+  },
+  "files": {
+    "dev.csv": "67303c4d3e33afadb767067098e1aba3835dc627de968387f0b085788223c6a7",
+    "test.csv": "92c82fae9231c7cc9989406a8918dc3b411a706892acf18e26c7c8b3ca23191d",
+    "train.csv": "b1a0034ec121258bffc6aa973f674e2065fb03e29cfca3b58f344547034033aa"
+  },
+  "notes": [
+    "ratios apply to gold; silver adds to train",
+    "silver texts equal to a gold dev/test text are excluded (excluded_silver)",
+    "label column in the manifest = dominant top-level entity class (gold) or 'silver'"
+  ],
+  "gold_records": 1076,
+  "silver_records": 6976,
+  "excluded_silver": [
+    "silver-0035",
+    "silver-0308",
+    "silver-0644",
+    "silver-0710",
+    "silver-1548",
+    "silver-1725",
+    "silver-1947",
+    "silver-2020",
+    "silver-2282",
+    "silver-2337",
+    "silver-2432",
+    "silver-2530",
+    "silver-2547",
+    "silver-2782",
+    "silver-2863",
+    "silver-4120",
+    "silver-4403",
+    "silver-5119",
+    "silver-5370",
+    "silver-5746",
+    "silver-5998",
+    "silver-6220",
+    "silver-6577",
+    "silver-6615"
+  ],
+  "source_stats": {
+    "scheme_entity_nodes": 224,
+    "scheme_leaf_entity_types": 196,
+    "gold": {
+      "texts": 1076,
+      "distinct_texts": 1075,
+      "entities": 3397,
+      "relations": 2341,
+      "entity_types_used": 155,
+      "relation_types": [
+        "contains",
+        "hasPart",
+        "hasParticipant/hasAgent",
+        "hasParticipant/hasPatient",
+        "hasProperty",
+        "isA"
+      ],
+      "mean_tokens_without_id": 4.99,
+      "top_level_entities": {
+        "Activity": 784,
+        "PhysicalObject": 1994,
+        "Process": 146,
+        "Property": 35,
+        "State": 438
+      }
+    },
+    "silver": {
+      "texts": 7000,
+      "distinct_texts": 6884,
+      "entities": 22122,
+      "relations": 15200,
+      "entity_types_used": 5,
+      "relation_types": [
+        "contains",
+        "hasAgent",
+        "hasPart",
+        "hasPatient",
+        "hasProperty",
+        "isA"
+      ],
+      "mean_tokens_without_id": 4.78,
+      "top_level_entities": {
+        "Activity": 5045,
+        "PhysicalObject": 13472,
+        "Process": 728,
+        "Property": 130,
+        "State": 2747
+      }
+    }
+  },
+  "near_duplicates": {
+    "threshold": 0.8,
+    "dev": {
+      "records": 215,
+      "with_train_near_duplicate": 31
+    },
+    "test": {
+      "records": 215,
+      "with_train_near_duplicate": 24
+    }
+  }
+}
