@@ -57,7 +57,7 @@ def render(suites: list[dict[str, Any]], series: list[str]) -> None:
     systems = suite["systems"]
     names = list(systems)
     labels = [_label(n) for n in names]
-    role = {n: "Full agent" if n == "agent" else "Baseline / ablation / reference" for n in names}
+    role = {n: "Full agent" if n == "agent" else "Baselines, ablations and reference" for n in names}
 
     # results table
     table = pd.DataFrame([{"system": _label(n), **{lbl: _fmt(systems[n]["metrics"].get(k)) for k, lbl, _ in QUALITY},
@@ -73,22 +73,31 @@ def render(suites: list[dict[str, Any]], series: list[str]) -> None:
 
     # one small chart per metric, systems in a fixed order, the full agent highlighted
     st.subheader("Quality metrics")
-    long = pd.DataFrame([{"system": _label(n), "role": role[n], "metric": lbl, "value": systems[n]["metrics"].get(k)}
+    long = pd.DataFrame([{"system": _label(n), "role": role[n], "metric": lbl, "value": systems[n]["metrics"].get(k),
+                          "na": "n/a" if systems[n]["metrics"].get(k) is None else ""}
                          for n in names for k, lbl, _ in QUALITY])
-    colors = alt.Scale(domain=["Full agent", "Baseline / ablation / reference"], range=[series[0], series[1]])
+    colors = alt.Scale(domain=["Full agent", "Baselines, ablations and reference"], range=[series[0], series[1]])
+    # one shared legend above the grid, so every chart keeps the same height and all its labels
+    st.markdown(" &nbsp; ".join(f'<span style="display:inline-block;width:10px;height:10px;border-radius:2px;'
+                                f'background:{c};margin-right:4px"></span>{t}'
+                                for t, c in (("Full agent", series[0]),
+                                             ("Baselines, ablations and reference", series[1]))),
+                unsafe_allow_html=True)
     cols = st.columns(2)
     for i, (key, lbl, _) in enumerate(QUALITY):
         sub = long[long["metric"] == lbl]
-        chart = alt.Chart(sub).mark_bar(cornerRadiusEnd=4, size=12).encode(
-            y=alt.Y("system:N", sort=labels, title=None, axis=alt.Axis(labelLimit=260)),
+        y = alt.Y("system:N", sort=labels, title=None, axis=alt.Axis(labelLimit=260, labelOverlap=False))
+        bars = alt.Chart(sub).mark_bar(cornerRadiusEnd=4, size=12).encode(
+            y=y,
             x=alt.X("value:Q", title=None, scale=alt.Scale(domain=[0, 1]),
                     axis=alt.Axis(format="%", tickCount=5, grid=True, gridOpacity=0.3)),
-            color=alt.Color("role:N", scale=colors, legend=alt.Legend(orient="top", title=None) if i == 0 else None),
+            color=alt.Color("role:N", scale=colors, legend=None),
             tooltip=["system:N", alt.Tooltip("value:Q", format=".1%")],
-        ).properties(title=lbl)
+        )
+        na = alt.Chart(sub).mark_text(align="left", dx=4, color="gray").encode(
+            y=y, x=alt.datum(0), text="na:N")
         with cols[i % 2]:
-            st.altair_chart(chart, width="stretch", height=24 * len(names) + 70)
-    st.caption("Bars missing = n/a for that system.")
+            st.altair_chart((bars + na).properties(title=lbl), width="stretch", height=30 * len(names) + 70)
 
     st.subheader("Latency and tokens per query")
     lat = pd.DataFrame([{"system": _label(n), "measure": m, "ms": systems[n]["metrics"].get(k)}
