@@ -217,6 +217,7 @@ def test_analyze_logs_never_echoes_input_text():
     dumped = out.model_dump_json()
     assert "IGNORE" not in dumped and "CONFIRMED" not in dumped
     assert out.unmatched_lines >= 1 and out.anomalous_templates
+    assert out.lines_analysed == 3          # distinct lines with a block id, each counted once
     assert analyze_logs("   ", detector=det) is None
 
 
@@ -299,12 +300,14 @@ def test_agent_calls_analyze_logs_once_and_attaches_the_result(kb_index):
 
 # --- M4 calibration ---------------------------------------------------------------------------------------
 
-def test_group_folds_keep_groups_together():
-    groups = [f"g{i % 7}" for i in range(50)]
-    folds = group_folds(groups)
+def test_group_folds_keep_groups_together_and_spread_errors():
+    groups = [f"g{i % 25}" for i in range(100)]
+    y = np.asarray([0.0 if i % 25 < 5 else 1.0 for i in range(100)])     # 5 groups hold every error
+    folds = group_folds(groups, y)
     for g in set(groups):
         assert len({f for f, gg in zip(folds, groups, strict=True) if gg == g}) == 1
     assert set(folds.tolist()) == set(range(5))
+    assert all((y[folds == f] == 0).any() for f in range(5))                # stratified: errors in every fold
 
 
 def test_cross_fitting_never_uses_the_scored_fold():
@@ -312,11 +315,11 @@ def test_cross_fitting_never_uses_the_scored_fold():
     x = rng.normal(size=(100, 3))
     y = (x[:, 0] + rng.normal(scale=0.5, size=100) > 0).astype(float)
     groups = [f"g{i}" for i in range(100)]
-    folds = group_folds(groups)
-    base = cross_fitted(x, y, groups)
+    folds = group_folds(groups, y)
+    base = cross_fitted(x, y, groups, folds=folds)
     flipped = y.copy()
     flipped[folds == 0] = 1 - flipped[folds == 0]
-    assert np.allclose(cross_fitted(x, flipped, groups)[folds == 0], base[folds == 0])
+    assert np.allclose(cross_fitted(x, flipped, groups, folds=folds)[folds == 0], base[folds == 0])
 
 
 def test_calibrator_is_monotone_in_a_useful_signal():
@@ -331,8 +334,10 @@ def test_calibrator_is_monotone_in_a_useful_signal():
 def test_analyse_reports_subsets_and_out_of_fold_confidence():
     rows = [{"verification_pass_rate": float(i % 2), "retrieval_margin": 0.01 * i, "self_consistency": (i % 3) / 2,
              "correct": i % 2 == 0, "group": f"g{i}", "answer": "A", "retries": 0, "tokens": 10, "latency_ms": 1.0,
-             "extra": {"answer_fact_in_train": i < 20}} for i in range(40)]
+             "extra": {"answer_fact_in_train": i < 20, "n_options": 4 if i % 2 else 5}} for i in range(40)]
     metrics, _ = analyse(rows)
+    assert metrics["chance_accuracy"] == pytest.approx((0.25 + 0.2) / 2)
+    assert len(metrics["cross_fitted_auroc_per_fold"]) == 5
     assert metrics["items"] == 40 and set(metrics["calibrated_cross_fitted"]["accuracy_at"]) == {"100%", "80%", "60%"}
     assert metrics["subset_novel"]["items"] == 20
     assert all("confidence_cross_fitted" in r for r in rows)

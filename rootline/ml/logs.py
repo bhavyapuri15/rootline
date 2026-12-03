@@ -4,9 +4,9 @@
    addresses, numbers) and every block id on the line gets one event. Cached under
    var/datasets/processed/, tied to the SHA-256 of the pinned zip.
 2. Drain3 (depth 4, similarity 0.5, the Loghub benchmark setting for HDFS) mines templates from the
-   masked contents of train-session lines only. Contents seen only in dev or test lines never reach
-   the miner (C1/C2); at prediction time they either match a learned template or count as
-   "unmatched".
+   masked contents of train-session lines only, fed in order of first appearance in a train line.
+   Contents seen only in dev or test lines never reach the miner (C1/C2); at prediction time they
+   either match a learned template or count as "unmatched".
 3. Event-count vector per session: one column per template plus the unmatched count.
 4. Logistic regression (log1p counts, standardised) and LightGBM (raw counts) trained on train;
    hyper-parameters chosen by dev average precision, then the decision threshold that maximises dev
@@ -343,7 +343,10 @@ def prepare(progress: Callable[[str], None] = print) -> Prepared:
     assert_train_only("hdfs_v1", ids["train"])
     train_rows = np.zeros(len(events.block_ids), dtype=bool)
     train_rows[[row[b] for b in ids["train"]]] = True
-    train_contents = np.unique(events.pair_content[train_rows[events.pair_block]])  # sorted = first-seen order
+    # contents of train-session lines, in order of their first appearance in a train line
+    train_seq = events.pair_content[train_rows[events.pair_block]]
+    _, first = np.unique(train_seq, return_index=True)
+    train_contents = train_seq[np.sort(first)]
     templates = mine_templates([events.contents[i] for i in train_contents])
     matcher = TemplateMatcher(templates)
     content_template = np.asarray([matcher.match(c) for c in events.contents], dtype=np.int64)

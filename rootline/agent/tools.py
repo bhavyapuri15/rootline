@@ -48,13 +48,22 @@ def analyze_logs(log_text: str, detector: LogAnomalyDetector | None = None) -> L
     top = sorted(merged.values(), key=lambda h: (-h.contribution, h.template_id))[:MAX_TEMPLATES]
     return LogAnalysis(
         model=detector.model_name, threshold=detector.threshold, score=ranked[0].score,
-        anomalous=any(s.anomalous for s in ranked), lines_analysed=sum(s.lines for s in sessions),
+        anomalous=any(s.anomalous for s in ranked), lines_analysed=_lines_in_sessions(log_text),
         unmatched_lines=sum(s.unmatched_lines for s in sessions),
         sessions=[SessionAnalysis(session_id=s.session_id, lines=s.lines, score=s.score, anomalous=s.anomalous,
                                   unmatched_lines=s.unmatched_lines,
                                   top_templates=[TemplateHit(**t) for t in s.top_templates])
                   for s in ranked[:MAX_SESSIONS]],
         anomalous_templates=top)
+
+
+def _lines_in_sessions(log_text: str) -> int:
+    """Distinct input lines that belong to a session (each counted once, even with several block ids)."""
+    from rootline.ml.logs import BLOCK, MAX_LINES
+
+    lines = [ln for ln in log_text.splitlines() if ln.strip()][:MAX_LINES]
+    with_block = sum(1 for ln in lines if BLOCK.search(ln))
+    return with_block if with_block else len(lines)
 
 
 @lru_cache(maxsize=1)

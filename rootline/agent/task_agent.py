@@ -236,7 +236,7 @@ the answer; empty if none apply>"]}}"""
     def extra(self, item: Item) -> dict[str, Any]:
         q = self._questions[item.id]
         return {"answer_fact_in_train": fsiq_fact(q) in self._train_facts, "question_type": q.question_type,
-                "asset": q.asset}
+                "asset": q.asset, "n_options": len(q.options)}
 
 
 # --- the agent loop ---------------------------------------------------------------------------------

@@ -275,6 +275,7 @@ def run_rerank_ablation(model_dir: Path = FINETUNED_RETRIEVER_DIR, rerank_top: i
         systems = ["vector", "hybrid", "hybrid_rerank"] + (["bm25"] if emb_name == "base" else [])
         for retr in systems:
             name = retr if retr == "bm25" else f"{retr}_{emb_name}"
+            index.search(data.queries[0].problem, k=10, retriever=retr)   # warm-up: load models before timing
             start = time.perf_counter()
             rankings = [[pos[h.chunk_id] for h in index.search(q.problem, k=10, retriever=retr)]
                         for q in data.queries]
