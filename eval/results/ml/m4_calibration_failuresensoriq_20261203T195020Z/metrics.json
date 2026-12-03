@@ -1,0 +1,360 @@
+{
+  "accuracy": {
+    "ci_high": 0.6990867075946747,
+    "ci_low": 0.5959683164856435,
+    "mean": 0.6480446927374302
+  },
+  "auroc_all_dev_calibrator_in_sample": 0.8780332056194124,
+  "calibrated_cross_fitted": {
+    "accuracy_at": {
+      "100%": 0.6480446927374302,
+      "60%": 0.8637770897832817,
+      "80%": 0.7348837209302326
+    },
+    "auroc": 0.8704311865231404,
+    "brier": 0.12711888236275515,
+    "ece": 0.02633224792812931,
+    "risk_coverage": [
+      {
+        "accuracy": 0.6480446927374302,
+        "answered": 537,
+        "coverage": 1.0,
+        "threshold": 0.04085230505148492
+      },
+      {
+        "accuracy": 0.6921487603305785,
+        "answered": 484,
+        "coverage": 0.9,
+        "threshold": 0.27686522777997175
+      },
+      {
+        "accuracy": 0.7348837209302326,
+        "answered": 430,
+        "coverage": 0.8,
+        "threshold": 0.38603814215829857
+      },
+      {
+        "accuracy": 0.7819148936170213,
+        "answered": 376,
+        "coverage": 0.7,
+        "threshold": 0.39988966028686107
+      },
+      {
+        "accuracy": 0.8637770897832817,
+        "answered": 323,
+        "coverage": 0.6,
+        "threshold": 0.4218181742004551
+      },
+      {
+        "accuracy": 0.9405204460966543,
+        "answered": 269,
+        "coverage": 0.5,
+        "threshold": 0.4670316237593816
+      },
+      {
+        "accuracy": 1.0,
+        "answered": 215,
+        "coverage": 0.4,
+        "threshold": 0.9370618842957192
+      },
+      {
+        "accuracy": 1.0,
+        "answered": 162,
+        "coverage": 0.3,
+        "threshold": 0.9870222480999964
+      },
+      {
+        "accuracy": 1.0,
+        "answered": 108,
+        "coverage": 0.2,
+        "threshold": 0.9929863987047235
+      },
+      {
+        "accuracy": 1.0,
+        "answered": 54,
+        "coverage": 0.1,
+        "threshold": 0.9999170046891173
+      }
+    ]
+  },
+  "calibrator_all_dev": {
+    "coef": [
+      3.9348567399941965,
+      0.1935861828628835,
+      0.3283600586914836
+    ],
+    "features": [
+      "verification_pass_rate",
+      "retrieval_margin",
+      "self_consistency"
+    ],
+    "intercept": 2.605685180330633,
+    "mean": [
+      0.29964825160355885,
+      0.030185659393473934,
+      0.9366852886405977
+    ],
+    "scale": [
+      0.3856991236908609,
+      0.028247401198960503,
+      0.14572016861321035
+    ]
+  },
+  "chance_accuracy": 0.24612042209807578,
+  "cross_fitted_auroc_per_fold": [
+    0.8794178794178795,
+    0.872280701754386,
+    0.8723832528180354,
+    0.9228358793576185,
+    0.8339638503572929
+  ],
+  "errors_per_fold": [
+    39,
+    38,
+    36,
+    37,
+    39
+  ],
+  "groups": 45,
+  "items": 537,
+  "mean_latency_ms_per_item": 7874.960427962892,
+  "mean_tokens_per_item": 4771.070763500931,
+  "retries": {
+    "0": 203,
+    "1": 30,
+    "2": 304
+  },
+  "signal_auroc": {
+    "retrieval_margin": 0.5452168095846257,
+    "self_consistency": 0.5973514565468588,
+    "verification_pass_rate": 0.8462643678160919
+  },
+  "split": "dev",
+  "subset_novel": {
+    "accuracy": 0.38425925925925924,
+    "calibrated_cross_fitted": {
+      "accuracy_at": {
+        "100%": 0.38425925925925924,
+        "60%": 0.4230769230769231,
+        "80%": 0.4161849710982659
+      },
+      "auroc": 0.5861944016668176,
+      "brier": 0.2334295292328904,
+      "ece": 0.04133723375048764,
+      "risk_coverage": [
+        {
+          "accuracy": 0.38425925925925924,
+          "answered": 216,
+          "coverage": 1.0,
+          "threshold": 0.04085230505148492
+        },
+        {
+          "accuracy": 0.40512820512820513,
+          "answered": 195,
+          "coverage": 0.9,
+          "threshold": 0.2337414687632228
+        },
+        {
+          "accuracy": 0.4161849710982659,
+          "answered": 173,
+          "coverage": 0.8,
+          "threshold": 0.31171541063111385
+        },
+        {
+          "accuracy": 0.4276315789473684,
+          "answered": 152,
+          "coverage": 0.7,
+          "threshold": 0.37619722914488096
+        },
+        {
+          "accuracy": 0.4230769230769231,
+          "answered": 130,
+          "coverage": 0.6,
+          "threshold": 0.39202170787989804
+        },
+        {
+          "accuracy": 0.4074074074074074,
+          "answered": 108,
+          "coverage": 0.5,
+          "threshold": 0.39776575161263855
+        },
+        {
+          "accuracy": 0.4367816091954023,
+          "answered": 87,
+          "coverage": 0.4,
+          "threshold": 0.40550826517359573
+        },
+        {
+          "accuracy": 0.47692307692307695,
+          "answered": 65,
+          "coverage": 0.3,
+          "threshold": 0.4218181742004551
+        },
+        {
+          "accuracy": 0.5227272727272727,
+          "answered": 44,
+          "coverage": 0.2,
+          "threshold": 0.4451951324896619
+        },
+        {
+          "accuracy": 0.5,
+          "answered": 22,
+          "coverage": 0.1,
+          "threshold": 0.46915047417862654
+        }
+      ]
+    },
+    "chance_accuracy": 0.2405092592592593,
+    "items": 216
+  },
+  "subset_seen_fact": {
+    "accuracy": 0.8255451713395638,
+    "calibrated_cross_fitted": {
+      "accuracy_at": {
+        "100%": 0.8255451713395638,
+        "60%": 1.0,
+        "80%": 0.9610894941634242
+      },
+      "auroc": 0.9588948787061995,
+      "brier": 0.05558274615107534,
+      "ece": 0.03552244185379115,
+      "risk_coverage": [
+        {
+          "accuracy": 0.8255451713395638,
+          "answered": 321,
+          "coverage": 1.0,
+          "threshold": 0.1951082409435164
+        },
+        {
+          "accuracy": 0.8858131487889274,
+          "answered": 289,
+          "coverage": 0.9,
+          "threshold": 0.3823734333909505
+        },
+        {
+          "accuracy": 0.9610894941634242,
+          "answered": 257,
+          "coverage": 0.8,
+          "threshold": 0.4232957566081259
+        },
+        {
+          "accuracy": 1.0,
+          "answered": 225,
+          "coverage": 0.7,
+          "threshold": 0.9013734235695915
+        },
+        {
+          "accuracy": 1.0,
+          "answered": 193,
+          "coverage": 0.6,
+          "threshold": 0.9641855176015929
+        },
+        {
+          "accuracy": 1.0,
+          "answered": 161,
+          "coverage": 0.5,
+          "threshold": 0.9874593971560928
+        },
+        {
+          "accuracy": 1.0,
+          "answered": 129,
+          "coverage": 0.4,
+          "threshold": 0.9908490963315129
+        },
+        {
+          "accuracy": 1.0,
+          "answered": 97,
+          "coverage": 0.3,
+          "threshold": 0.9998460345274974
+        },
+        {
+          "accuracy": 1.0,
+          "answered": 65,
+          "coverage": 0.2,
+          "threshold": 0.9999026935564757
+        },
+        {
+          "accuracy": 1.0,
+          "answered": 33,
+          "coverage": 0.1,
+          "threshold": 0.9999259623535192
+        }
+      ]
+    },
+    "chance_accuracy": 0.24989615784008307,
+    "items": 321
+  },
+  "uncalibrated_self_consistency": {
+    "accuracy_at": {
+      "100%": 0.6480446927374302,
+      "60%": 0.7013574660633484,
+      "80%": 0.7013574660633484
+    },
+    "auroc": 0.5973514565468588,
+    "brier": 0.297744672046348,
+    "ece": 0.28864059590316576,
+    "risk_coverage": [
+      {
+        "accuracy": 0.6480446927374302,
+        "answered": 537,
+        "coverage": 1.0,
+        "threshold": 0.0
+      },
+      {
+        "accuracy": 0.6767323585505404,
+        "answered": 484,
+        "coverage": 0.9,
+        "threshold": 0.6666666666666666
+      },
+      {
+        "accuracy": 0.7013574660633484,
+        "answered": 430,
+        "coverage": 0.8,
+        "threshold": 1.0
+      },
+      {
+        "accuracy": 0.7013574660633484,
+        "answered": 376,
+        "coverage": 0.7,
+        "threshold": 1.0
+      },
+      {
+        "accuracy": 0.7013574660633484,
+        "answered": 323,
+        "coverage": 0.6,
+        "threshold": 1.0
+      },
+      {
+        "accuracy": 0.7013574660633484,
+        "answered": 269,
+        "coverage": 0.5,
+        "threshold": 1.0
+      },
+      {
+        "accuracy": 0.7013574660633484,
+        "answered": 215,
+        "coverage": 0.4,
+        "threshold": 1.0
+      },
+      {
+        "accuracy": 0.7013574660633484,
+        "answered": 162,
+        "coverage": 0.3,
+        "threshold": 1.0
+      },
+      {
+        "accuracy": 0.7013574660633485,
+        "answered": 108,
+        "coverage": 0.2,
+        "threshold": 1.0
+      },
+      {
+        "accuracy": 0.7013574660633485,
+        "answered": 54,
+        "coverage": 0.1,
+        "threshold": 1.0
+      }
+    ]
+  },
+  "unparsable_answers": 3
+}

@@ -162,13 +162,13 @@
     }
   },
   "mean_query_ms": {
-    "bm25": 2.22,
-    "hybrid_base": 9.81,
-    "hybrid_finetuned": 11.29,
-    "hybrid_rerank_base": 81.29,
-    "hybrid_rerank_finetuned": 99.7,
-    "vector_base": 11.95,
-    "vector_finetuned": 6.24
+    "bm25": 1.37,
+    "hybrid_base": 8.18,
+    "hybrid_finetuned": 7.16,
+    "hybrid_rerank_base": 53.59,
+    "hybrid_rerank_finetuned": 53.84,
+    "vector_base": 5.46,
+    "vector_finetuned": 4.64
   },
   "queries": 589,
   "split": "dev",

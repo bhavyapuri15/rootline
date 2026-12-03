@@ -1,13 +1,13 @@
 {
-  "code_sha256": "20113c732110732c",
+  "code_sha256": "1755cef11bd1335b",
   "component": "m3_log_anomaly",
-  "created_at": "2026-12-03T13:56:46.702546+00:00",
+  "created_at": "2026-12-03T19:50:18.764095+00:00",
   "dataset": "hdfs_v1",
   "drain": {
     "depth": 4,
     "sim_th": 0.5
   },
-  "git_commit": "6c7c542ffe59",
+  "git_commit": "e5878146e367",
   "hdfs_manifest_sha256": "1195bea01730d2f3",
   "lgbm_fixed": {
     "learning_rate": 0.05,
@@ -74,6 +74,11 @@
   "notice": "Real-world public datasets (see docs/DATASETS.md); dev split only - test-split results are produced by the evaluation suite.",
   "platform": "macOS-15.5-arm64-arm-64bit",
   "python": "3.11.14",
+  "saved_files_sha256": {
+    "lightgbm.json": "b682795f6f51503674c7ae70b5b2105c508007b2a268e4076f9263ef8b8fd496",
+    "logistic_regression.json": "40ea1fd79b7de2cf4d155dd5fa7a5404821b17aa0e5fa28366843abd783eaec3",
+    "meta.json": "a47bcc174e03ab0b210f2974ba0618457d7976392798b65a73ccf03137820000"
+  },
   "seed": 0,
   "selection": "dev average precision, then the threshold with the highest dev F1",
   "selection_split": "dev",

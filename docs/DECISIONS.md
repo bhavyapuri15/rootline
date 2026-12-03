@@ -414,7 +414,7 @@ synthetic.
 
 - **Choice:** `KnowledgeIndex(..., reranker=CrossEncoderReranker())` adds a `hybrid_rerank`
   retriever that re-orders the hybrid top 20 with the pretrained `ms-marco-MiniLM-L6-v2`. It is
-  not used by the agent by default because on D1 dev it lowered MRR@10 and cost 9-14x the query
+  not used by the agent by default because on D1 dev it lowered MRR@10 and cost about 7x the query
   time (`eval/results/ml/m2_rerank_*`). It stays available as an ablation for Phase 3.
 - **Why:** the cross-encoder was trained for web question-passage relevance; "same issue type" is a
   different notion of relevance, and it was not fine-tuned (the spec asks for the pretrained model).
@@ -454,7 +454,9 @@ synthetic.
   cited ids / valid cited ids), retrieval margin (cosine of the best minus the second-best evidence
   item) and self-consistency (share of samples that agree with the answer). A logistic regression on
   the standardised signals gives P(correct). Reported ECE and risk-coverage use 5-fold cross-fitting
-  over split groups on dev; the stored calibrator is fitted on all of dev.
+  on dev (whole split groups per fold, stratified by correctness, so no group is both fitted and
+  scored); the stored calibrator is fitted on all of dev. Logged per-item outputs carry split-group
+  hashes, not record text.
 - **D1 knowledge base:** the train records, each shown with its issue type. D1 retrieval uses the M1
   model in the hybrid retriever: on dev it tied the dense-only retriever on MRR@10 and scored higher
   on the macro average.
@@ -504,14 +506,17 @@ synthetic.
   licence. The data is used for research only and never redistributed; if a licence appears that
   forbids this use, D1 must be replaced.
 - **K7. The HDFS dev period cannot rank M3 settings.** Every grid setting of both models reached dev
-  AP 1.0 and F1 1.0 (`eval/results/ml/m3_log_anomaly_*`), so hyper-parameters and thresholds were
-  chosen among ties. The dev window is short (about 1 h 41 min). A longer dev window would take
-  sessions from train or test; the test result in Phase 3 is the first informative number.
-- **K8. The M4 signals barely rank D1 answers.** On D1 dev the three samples always agreed with the
-  answer, and half of the errors are copies of one record whose derived label disagrees with its
-  wording (model card). Cross-fitted calibration gives AUROC 0.556; abstaining buys little accuracy on
-  D1. A signal that does not depend on retrieval agreement (for example, disagreement between the
-  record's text and the labels of its neighbours) would be needed; none was built after seeing dev.
-- **K9. D4 questions whose answer fact is not in train are near chance.** The 3B local model answers
-  38.4% of the 216 novel dev questions correctly (5 options), and the confidence does not rank them
-  (AUROC 0.567). D4 accuracy overall mostly reflects facts retrieved from train answers.
+  average precision 1.0 up to rounding (`eval/results/ml/m3_log_anomaly_*`), and both selected models
+  reached dev F1 1.0, so hyper-parameters and thresholds were chosen among ties. The dev window is
+  short (about 1 h 41 min). A longer dev window would take sessions from train or test; the test
+  result in Phase 3 is the first informative number.
+- **K8. M4 confidence ranks D1 answers poorly when pooled across folds.** On D1 dev the three samples
+  always agreed with the answer, and 11 of the 21 errors are copies of one record whose derived label
+  disagrees with its wording (model card). As one split group they sit in one fold, so cross-fitted
+  AUROC is 0.619 pooled (0.504-0.983 per fold) and abstaining buys little accuracy (0.965 -> 0.975 at
+  80% coverage). Retrieval margin is informative but inverted (a larger margin goes with errors). No
+  new signal was built after seeing dev.
+- **K9. D4 questions whose answer fact is not in train are hard for the 3B model.** It answers 38.4%
+  of the 216 novel dev questions correctly against 24.1% chance (2-5 options per question), and the
+  calibrated confidence ranks them weakly (AUROC 0.586). D4 accuracy overall mostly reflects facts
+  retrieved from train answers.

@@ -323,22 +323,22 @@ D24). 95% intervals: percentile bootstrap, 1,000 resamples over split groups.
 
 ### M1 and M2: retrieval on D1 (MaintNet), 589 dev queries, 4,317 train records
 
-Runs `eval/results/ml/m1_retriever_20261203T165813Z` and `m2_rerank_20261203T193918Z`; metric
+Runs `eval/results/ml/m1_retriever_20261203T200144Z` and `m2_rerank_20261203T200323Z`; metric
 definitions and the full tables are in the [model card](docs/MODEL_CARD_retriever.md).
 
 | System | Recall@5 | MRR@10 | P@5 | Macro MRR@10 |
 |---|---|---|---|---|
 | Dense, base `all-MiniLM-L6-v2` | 0.983 [0.963, 0.996] | 0.931 [0.876, 0.965] | 0.894 | 0.784 |
-| Dense, fine-tuned (M1) | 0.971 [0.921, 0.997] | 0.966 [0.913, 0.993] | 0.962 | 0.898 |
+| Dense, fine-tuned (M1) | 0.971 [0.921, 0.997] | 0.966 [0.912, 0.993] | 0.962 | 0.898 |
 | Hybrid, fine-tuned | 0.971 | 0.965 | 0.954 | 0.913 |
 | Hybrid, fine-tuned + cross-encoder (M2) | 0.976 | 0.935 | 0.922 | 0.805 |
 
 Fine-tuning raises MRR@10 by 0.034 [0.013, 0.070] but not Recall@5 (-0.012 [-0.063, +0.021]). The
-reranker lowers MRR@10 of the fine-tuned hybrid by 0.029 [0.014, 0.058] at 9-14x the query time.
+reranker lowers MRR@10 of the fine-tuned hybrid by 0.029 [0.013, 0.058] at about 7x the query time.
 
 ### M3: log-anomaly detection on D3 (HDFS_v1), 28,483 dev sessions (638 anomalous)
 
-Run `eval/results/ml/m3_log_anomaly_20261203T184446Z`. 44 Drain3 templates mined from train lines;
+Run `eval/results/ml/m3_log_anomaly_20261203T195018Z` (an earlier run, `m3_log_anomaly_20261203T184446Z`, gave the same numbers). 44 Drain3 templates mined from train lines;
 every dev line matched one of them.
 
 | Model (selected on dev AP) | Dev AP | Threshold (dev) | Precision | Recall | F1 | Train F1 at that threshold |
@@ -356,35 +356,41 @@ LightGBM's own dev predictions exactly (max difference 0.0).
 
 ### M4: calibrated abstention on D1 (596 dev items) and D4 (537 dev questions)
 
-Runs `eval/results/ml/m4_calibration_maintnet_20261203T193716Z` and
-`m4_calibration_failuresensoriq_20261203T193715Z` (metrics recomputed from the per-item outputs of
-`..._20261203T193623Z` and `..._20261203T181208Z` after a fix to tie handling in the risk-coverage
-curve; no model call was repeated). Model: `rootline-qwen2.5-3b` (Qwen2.5-3B-Instruct, local,
-answer at temperature 0, three samples at temperature 0.7). ECE: 10 equal-width bins. Calibrated
-confidences are cross-fitted (5 folds by split group). Selective accuracy answers only the most
-confident X% of items; tied items count at their mean accuracy.
+Runs `eval/results/ml/m4_calibration_maintnet_20261203T195021Z` and
+`m4_calibration_failuresensoriq_20261203T195020Z`: metrics computed by `python -m rootline.ml
+reanalyse` from the per-item outputs of the model runs `..._20261203T193623Z` and
+`..._20261203T181208Z` (no model call repeated). Model: `rootline-qwen2.5-3b` (Qwen2.5-3B-Instruct,
+local; answer at temperature 0, three samples at temperature 0.7). ECE: 10 equal-width bins.
+Calibrated confidences are cross-fitted: 5 folds of whole split groups, stratified by correctness.
+Selective accuracy answers only the most confident X% of items; items tied at the cut-off count at
+their mean accuracy. Chance: the mean of 1 / (number of options) per question (D4 questions have 2-5
+options).
 
 | | D1 issue type | D4 failure reasoning | D4, answer fact in train (321) | D4, novel (216) |
 |---|---|---|---|---|
-| Accuracy (all items) | 0.965 [0.915, 0.992] | 0.648 [0.594, 0.701] | 0.826 | 0.384 |
+| Accuracy (all items) | 0.965 [0.916, 0.993] | 0.648 [0.596, 0.699] | 0.826 | 0.384 |
+| Chance accuracy | | 0.246 | 0.250 | 0.241 |
 | ECE, self-consistency as confidence | 0.035 | 0.289 | | |
-| ECE, calibrated | 0.020 | 0.035 | 0.042 | 0.041 |
-| AUROC of calibrated confidence for "correct" | 0.556 | 0.867 | 0.961 | 0.567 |
-| Selective accuracy at 80% coverage | 0.975 | 0.728 | 0.957 | 0.422 |
-| Selective accuracy at 60% coverage | 0.967 | 0.855 | 1.000 | 0.400 |
+| ECE, calibrated | 0.017 | 0.026 | 0.036 | 0.041 |
+| AUROC of calibrated confidence for "correct" | 0.619 | 0.870 | 0.959 | 0.586 |
+| Selective accuracy at 80% coverage | 0.975 | 0.735 | 0.961 | 0.416 |
+| Selective accuracy at 60% coverage | 0.969 | 0.864 | 1.000 | 0.423 |
 
-- **D4:** calibration works where it can: ECE falls from 0.289 to 0.035 and answering the 60% most
-  confident questions raises accuracy from 0.648 to 0.855. Almost all of that comes from the
-  verification pass rate (AUROC 0.846 alone), which mostly says whether the knowledge base holds the
-  answer fact. On the novel questions the model is near chance (0.384 with 5 options) and the
-  confidence barely ranks them (AUROC 0.567).
-- **D1:** the signals carry little information. The three samples always agreed with the answer
-  (self-consistency AUROC 0.500), and 11 of the 21 errors are one repeated record ("#N CYL NEEDS TO BE
-  CHANGED (FAILED)", labelled no-start, answered `service_due`; see the model card), which retrieval
-  matches with a large margin. Cross-fitting by group keeps that record's copies in one fold, so the
-  calibrator cannot learn from them; calibrated selective accuracy rises only from 0.965 to 0.975 at
-  80% coverage, and is 0.967 at 60%. The low D1 ECE reflects the high base accuracy, not useful
-  ranking.
+- **D4:** calibration works where the evidence allows it: ECE falls from 0.289 (self-consistency
+  used directly) to 0.026, and answering the 60% most confident questions raises accuracy from 0.648
+  to 0.864. Per-fold AUROC is 0.834-0.923. Most of this comes from the verification pass rate (AUROC
+  0.846 on its own), which largely says whether the knowledge base holds the answer fact. On the
+  novel questions the model scores 0.384 against 0.241 chance, and the confidence ranks them only
+  weakly (AUROC 0.586).
+- **D1:** base accuracy is high and the pooled ranking is weak (AUROC 0.619): selective accuracy goes
+  from 0.965 to 0.975 at 80% coverage and 0.969 at 60%. The signals do carry information: the
+  verification pass rate has AUROC 0.700 on its own, and the retrieval margin 0.133, i.e. a *larger*
+  margin goes with errors (0.867 if inverted). Per-fold AUROC ranges from 0.504 to 0.983, and the
+  calibrator fitted on all of dev reaches 0.885 on dev itself (in-sample, optimistic). The pooled
+  number is low because errors are concentrated: 11 of the 21 are copies of one record ("#N CYL NEEDS
+  TO BE CHANGED (FAILED)", labelled no-start by the tag rules and answered `service_due` every time),
+  and as one split group they sit in one fold (errors per fold 2, 2, 2, 4, 11), whose calibrator
+  never saw that pattern. The three samples always agreed with the answer (self-consistency AUROC
+  0.500).
 - Mean model tokens per item: D1 3,798, D4 4,771. Latency is not reported: the runs shared the
   laptop with heavy unrelated load.
-

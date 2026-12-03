@@ -1,0 +1,42 @@
+{
+  "base_model": "sentence-transformers/all-MiniLM-L6-v2",
+  "base_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+  "batch": "one (anchor, positive) pair per issue type",
+  "code_sha256": "1755cef11bd1335b",
+  "component": "m1_retriever",
+  "created_at": "2026-12-03T20:01:44.810544+00:00",
+  "dataset": "maintnet",
+  "excluded_query_labels": [
+    "other"
+  ],
+  "git_commit": "e5878146e367",
+  "learning_rates": [
+    1e-05,
+    3e-05,
+    0.0001
+  ],
+  "loss": "MultipleNegativesRankingLoss (scale 20, cosine)",
+  "maintnet_manifest_sha256": "66e023d173deb53a",
+  "max_epochs": 4,
+  "max_seq_length": 128,
+  "notice": "Real-world public datasets (see docs/DATASETS.md); dev split only - test-split results are produced by the evaluation suite.",
+  "platform": "macOS-15.5-arm64-arm-64bit",
+  "python": "3.11.14",
+  "saved_files_sha256": {
+    "README.md": "dcd602d2fd35c203a247304a06fec6654a12f7941b739f9221a064fe8dc3b7f0",
+    "config.json": "bd16b58b30c5ad26a0b3a6aba269580e9f8c03d6603aedc052a9cec4fa5ae637",
+    "config_sentence_transformers.json": "659be895524bdcf5f928394e05f5344c8e435a03d3e18b0c26cd71496784a26d",
+    "model.safetensors": "4467fa7dbc5a035a58e75a6a51788820064acb271bde4f7558fd8153872e2a6e",
+    "modules.json": "3d02572a0455b832de67fb8e63a54981bc7e8b46e337c95e917bd8122a533bfd",
+    "rootline_meta.json": "745f3cbe3b4cc8af968916a7f8cbcdbbc482398c04f0f3a004c2c078f9f50b86",
+    "sentence_bert_config.json": "3084164002c0bca01b0259c5327123803fce32e660a57feb93184ffead186fc8",
+    "tokenizer.json": "2fc687b11de0bc1b3d8348f92e3b49ef1089a621506c7661fbf3248fcd54947e",
+    "tokenizer_config.json": "57ae5bb9fa54d30b7af97cd2344c1499d21af8ced33b402872b8b03930d89f9c"
+  },
+  "saved_to": "var/models/retriever-maintnet",
+  "seed": 0,
+  "selection_split": "dev",
+  "train_split": "train",
+  "warmup": 0.1,
+  "weight_decay": 0.01
+}

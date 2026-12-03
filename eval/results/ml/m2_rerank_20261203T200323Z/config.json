@@ -1,7 +1,7 @@
 {
-  "code_sha256": "20113c732110732c",
+  "code_sha256": "1755cef11bd1335b",
   "component": "m2_rerank",
-  "created_at": "2026-12-03T14:00:44.112391+00:00",
+  "created_at": "2026-12-03T20:03:23.384035+00:00",
   "dataset": "maintnet",
   "embedders": {
     "base": "sentence-transformers/all-MiniLM-L6-v2@1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
@@ -15,7 +15,7 @@
       "train_ids_sha256": "6f4d9bf2dcceb171"
     }
   },
-  "git_commit": "6c7c542ffe59",
+  "git_commit": "e5878146e367",
   "hybrid": "BM25 + vector, Reciprocal Rank Fusion k=60 over the top 50 of each",
   "maintnet_manifest_sha256": "66e023d173deb53a",
   "notice": "Real-world public datasets (see docs/DATASETS.md); dev split only - test-split results are produced by the evaluation suite.",
