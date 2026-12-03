@@ -24,3 +24,21 @@ data-check:
 
 splits:
 	$(PY) -m rootline.datasets split
+
+# Phase 2 trained components: train on train, select and report on dev only (C1).
+# ml-calibrate needs the local model endpoint configured in .env (see EVALUATION.md).
+.PHONY: ml ml-retriever ml-rerank ml-logs ml-calibrate
+
+ml: ml-retriever ml-rerank ml-logs ml-calibrate
+
+ml-retriever:
+	$(PY) -m rootline.ml retriever
+
+ml-rerank:
+	$(PY) -m rootline.ml rerank
+
+ml-logs:
+	$(PY) -m rootline.ml logs
+
+ml-calibrate:
+	$(PY) -m rootline.ml calibrate maintnet failuresensoriq

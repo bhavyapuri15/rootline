@@ -11,10 +11,11 @@ import threading
 from abc import ABC, abstractmethod
 from collections.abc import Sequence
 from functools import lru_cache
+from typing import Protocol
 
 import numpy as np
 
-from rootline.config import EMBEDDING_MODEL, RRF_K
+from rootline.config import EMBEDDING_MODEL, EMBEDDING_REVISION, RRF_K
 from rootline.retrieval.models import Chunk, RetrievedChunk
 
 _STOP = frozenset(
@@ -103,6 +104,7 @@ class Embedder:
     overlap_words = 30
 
     def __init__(self, model_name: str = EMBEDDING_MODEL):
+        """`model_name` is a hub id (the pinned base model) or the directory of a fine-tuned model."""
         self.model_name = model_name
 
     @staticmethod
@@ -110,10 +112,11 @@ class Embedder:
     def _model(name: str):
         from sentence_transformers import SentenceTransformer
 
+        revision = EMBEDDING_REVISION if name == EMBEDDING_MODEL else None
         try:  # use the local cache without contacting the hub when the model is already present
-            return SentenceTransformer(name, device="cpu", local_files_only=True)
+            return SentenceTransformer(name, device="cpu", revision=revision, local_files_only=True)
         except OSError:
-            return SentenceTransformer(name, device="cpu")
+            return SentenceTransformer(name, device="cpu", revision=revision)
 
     def _windows(self, text: str) -> list[str]:
         words = text.split()
@@ -210,6 +213,49 @@ class HybridRetriever(Retriever):
                 for i, (cid, s) in enumerate(ranked, start=1)]
 
 
+class Reranker(Protocol):
+    name: str
+    top_n: int
+
+    def scores(self, query: str, texts: Sequence[str]) -> np.ndarray:
+        """One relevance score per text (higher is better)."""
+        ...
+
+
+class RerankedRetriever(Retriever):
+    """Takes the base retriever's top `reranker.top_n` hits and re-orders them by reranker score
+    (ties keep the base order). Hits below the reranked top keep their base order after it, with
+    scores continuing below the lowest reranked score."""
+
+    name = "hybrid_rerank"
+
+    def __init__(self, base: Retriever, reranker: Reranker):
+        super().__init__(base.chunks)
+        self.base = base
+        self.reranker = reranker
+
+    def add(self, chunks: Sequence[Chunk]) -> None:
+        raise NotImplementedError("add chunks through KnowledgeIndex.add so all retrievers stay in sync")
+
+    def _scores(self, query: str) -> np.ndarray:  # pragma: no cover - search() is overridden
+        raise NotImplementedError
+
+    def search(self, query: str, k: int = 5, doc_types: Sequence[str] | None = None) -> list[RetrievedChunk]:
+        if not query.strip() or k <= 0:
+            return []
+        hits = self.base.search(query, k=max(k, self.reranker.top_n), doc_types=doc_types)
+        head, tail = hits[: self.reranker.top_n], hits[self.reranker.top_n:]
+        if not head:
+            return []
+        s = np.asarray(self.reranker.scores(query, [h.chunk.text for h in head]), dtype=float)
+        order = np.argsort(-s, kind="stable")
+        ranked = [(head[int(i)].chunk, float(s[int(i)])) for i in order]
+        floor = float(s.min())
+        ranked += [(h.chunk, floor - j) for j, h in enumerate(tail, start=1)]
+        return [RetrievedChunk(chunk=c, score=sc, rank=r, retriever=self.name)
+                for r, (c, sc) in enumerate(ranked[:k], start=1)]
+
+
 class KnowledgeIndex:
     """Holds the KB chunks and the three retrievers built over them.
 
@@ -217,11 +263,13 @@ class KnowledgeIndex:
     respect to searches: embeddings are computed first, then both indexes are updated together.
     """
 
-    def __init__(self, chunks: Sequence[Chunk], embedder: Embedder | None = None):
+    def __init__(self, chunks: Sequence[Chunk], embedder: Embedder | None = None, reranker: Reranker | None = None):
         self._lock = threading.RLock()
         self.bm25 = BM25Retriever(chunks)
         self.vector = VectorRetriever(chunks, embedder=embedder)
         self.hybrid = HybridRetriever([self.bm25, self.vector])
+        # optional M2 stage: "hybrid_rerank" re-scores the hybrid top candidates with a cross-encoder
+        self.hybrid_rerank = RerankedRetriever(self.hybrid, reranker) if reranker is not None else None
         self._by_id = {c.chunk_id: c for c in chunks}
 
     @property
@@ -229,8 +277,11 @@ class KnowledgeIndex:
         return self.bm25.chunks
 
     def retriever(self, name: str) -> Retriever:
+        options: dict[str, Retriever] = {"bm25": self.bm25, "vector": self.vector, "hybrid": self.hybrid}
+        if self.hybrid_rerank is not None:
+            options["hybrid_rerank"] = self.hybrid_rerank
         try:
-            return {"bm25": self.bm25, "vector": self.vector, "hybrid": self.hybrid}[name]
+            return options[name]
         except KeyError:
             raise ValueError(f"unknown retriever {name!r}") from None
 

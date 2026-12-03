@@ -17,7 +17,15 @@ EVAL_DIR = ROOT / "eval"          # evaluation cases: must never be ingested
 VAR_DIR = ROOT / "var"            # git-ignored runtime state
 
 EMBEDDING_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
+EMBEDDING_REVISION = "1110a243fdf4706b3f48f1d95db1a4f5529b4d41"   # Hugging Face commit (pinned download)
+RERANKER_MODEL = "cross-encoder/ms-marco-MiniLM-L6-v2"
+RERANKER_REVISION = "233902d25c440f23af6f7d6e94d2946bac0bee0a"
 RRF_K = 60
+
+MODELS_DIR = VAR_DIR / "models"   # trained weights (git-ignored)
+FINETUNED_RETRIEVER_DIR = MODELS_DIR / "retriever-maintnet"
+LOG_DETECTOR_DIR = MODELS_DIR / "log-anomaly-hdfs"
+CALIBRATION_DIR = MODELS_DIR / "calibration"
 
 load_dotenv(ROOT / ".env", override=False)
 
