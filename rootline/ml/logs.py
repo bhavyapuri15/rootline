@@ -387,7 +387,9 @@ def run_training(out_dir: Path = LOG_DETECTOR_DIR, progress: Callable[[str], Non
     parity = float(np.max(np.abs(native - fitted["lightgbm"][2].predict(xdv))))
     if parity > 1e-9:
         raise RuntimeError(f"numpy LightGBM scoring differs from LightGBM by {parity}")
-    primary = max(results, key=lambda f: (results[f]["dev"]["f1"], f))
+    # the tool's default model: best dev F1, then best dev AP, then the simpler (logistic) model
+    primary = max(results, key=lambda f: (results[f]["dev"]["f1"], results[f]["dev"]["average_precision"],
+                                          f == "logistic_regression"))
     out_dir.mkdir(parents=True, exist_ok=True)
     lr_model, lgbm_model = fitted["logistic_regression"][2], fitted["lightgbm"][2]
     (out_dir / "logistic_regression.json").write_text(json.dumps(lr_model.to_json()))

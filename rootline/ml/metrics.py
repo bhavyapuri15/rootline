@@ -116,13 +116,17 @@ def risk_coverage(confidence: Sequence[float], correct: Sequence[int],
                   coverages: Sequence[float] = (1.0, 0.9, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3, 0.2, 0.1)
                   ) -> list[dict[str, float]]:
     """Selective accuracy: answer the ceil(coverage * n) most confident items, abstain on the rest.
-    Ties in confidence are broken by item order (stable sort), so the result is deterministic."""
+    Items tied with the last answered one are taken at their mean accuracy (the expected accuracy
+    under a random choice among ties), so the result never depends on item order; with a constant
+    confidence every coverage gets the overall accuracy."""
     c = np.asarray(confidence, dtype=float)
     y = np.asarray(correct, dtype=float)
     order = np.argsort(-c, kind="stable")
     out = []
     for cov in coverages:
         k = max(1, int(np.ceil(cov * len(c))))
-        out.append({"coverage": float(cov), "answered": k, "accuracy": float(y[order[:k]].mean()),
-                    "threshold": float(c[order[k - 1]])})
+        t = c[order[k - 1]]
+        above, tied = c > t, c == t
+        acc = (y[above].sum() + (k - int(above.sum())) * y[tied].mean()) / k
+        out.append({"coverage": float(cov), "answered": k, "accuracy": float(acc), "threshold": float(t)})
     return out
