@@ -12,12 +12,14 @@ evidence-ranking components instead.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import time
 from collections.abc import Callable, Iterator, Sequence
 from contextlib import contextmanager
 from contextvars import ContextVar
+from pathlib import Path
 from typing import Any, Protocol, runtime_checkable
 
 import httpx
@@ -66,7 +68,7 @@ class LLMClient(Protocol):
     model: str
 
     def complete(self, system: str, user: str, *, max_tokens: int = 1200, temperature: float = 0.0,
-                 json_mode: bool = False) -> LLMResponse: ...
+                 json_mode: bool = False, seed: int | None = None) -> LLMResponse: ...
 
 
 class ChatCompletionsClient:
@@ -85,13 +87,14 @@ class ChatCompletionsClient:
         return f"ChatCompletionsClient(model={self.model!r}, url={self._url!r})"
 
     def complete(self, system: str, user: str, *, max_tokens: int = 1200, temperature: float = 0.0,
-                 json_mode: bool = False) -> LLMResponse:
+                 json_mode: bool = False, seed: int | None = None) -> LLMResponse:
         body: dict[str, Any] = {
             "model": self.model,
             "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
             "max_tokens": max_tokens,
             "temperature": temperature,
-            "seed": self.seed,            # with temperature 0, fixes decoding where the server supports it
+            # fixes decoding where the server supports it; a per-call seed makes repeated samples differ
+            "seed": self.seed if seed is None else seed,
         }
         if json_mode:
             body["response_format"] = {"type": "json_object"}
@@ -124,7 +127,7 @@ class ScriptedLLM:
         self.calls: list[dict[str, str]] = []
 
     def complete(self, system: str, user: str, *, max_tokens: int = 1200, temperature: float = 0.0,
-                 json_mode: bool = False) -> LLMResponse:
+                 json_mode: bool = False, seed: int | None = None) -> LLMResponse:
         self.calls.append({"system": system, "user": user})
         if callable(self._responses):
             text = self._responses(system, user)
@@ -134,6 +137,40 @@ class ScriptedLLM:
             text = self._responses.pop(0)
         _record(self.provider, self.model, 0.0)
         return LLMResponse(text=text, provider=self.provider, model=self.model, latency_ms=0.0)
+
+
+class CachedLLM:
+    """Wraps a client and stores each response on disk under a SHA-256 of the full request (model,
+    prompts, decoding settings), so an interrupted evaluation resumes without repeating calls. A cache
+    hit is recorded with its original token usage, its original latency and `cached: true`."""
+
+    def __init__(self, inner: LLMClient, cache_dir: Path, model_digest: str | None = None):
+        self.inner, self.cache_dir, self.model_digest = inner, cache_dir, model_digest
+        self.provider, self.model = inner.provider, inner.model
+        cache_dir.mkdir(parents=True, exist_ok=True)
+
+    def _key(self, **request: Any) -> str:
+        blob = json.dumps({"model": self.model, "digest": self.model_digest, **request}, sort_keys=True)
+        return hashlib.sha256(blob.encode()).hexdigest()
+
+    def complete(self, system: str, user: str, *, max_tokens: int = 1200, temperature: float = 0.0,
+                 json_mode: bool = False, seed: int | None = None) -> LLMResponse:
+        key = self._key(system=system, user=user, max_tokens=max_tokens, temperature=temperature,
+                        json_mode=json_mode, seed=seed)
+        path = self.cache_dir / f"{key}.json"
+        if path.exists():
+            out = LLMResponse.model_validate_json(path.read_text())
+            calls = _CALLS.get()
+            if calls is not None:
+                calls.append({"provider": out.provider, "model": out.model, "latency_ms": out.latency_ms,
+                              "usage": out.usage, "cached": True})
+            return out
+        out = self.inner.complete(system, user, max_tokens=max_tokens, temperature=temperature,
+                                  json_mode=json_mode, seed=seed)
+        tmp = path.with_suffix(".part")
+        tmp.write_text(out.model_dump_json())
+        tmp.replace(path)
+        return out
 
 
 def get_llm(settings: LLMSettings | None = None) -> LLMClient | None:
