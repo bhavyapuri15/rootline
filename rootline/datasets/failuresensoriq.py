@@ -83,10 +83,12 @@ def split_records(questions: list[Question]) -> list[Record]:
             for q in questions]
 
 
-def fact(q: Question) -> tuple[str, str, str]:
-    """The (asset, failure mode, sensor) pair a question's correct answer states."""
+def fact(q: Question) -> tuple[str, str, str, bool]:
+    """(asset, failure mode, sensor, relevant) stated by a question's correct answer. `relevant` is
+    False for the mcp1_negative questions, whose answer is the option that is *not* relevant."""
     answer = normalise(q.answer_text)
-    return (q.asset, q.subject, answer) if q.asks_for_sensor else (q.asset, answer, q.subject)
+    fm, sensor = (q.subject, answer) if q.asks_for_sensor else (answer, q.subject)
+    return (q.asset, fm, sensor, q.question_type == "mcp1_positive")
 
 
 def cross_direction_overlap(questions: list[Question], assignment: dict[str, str]) -> dict[str, Any]:
