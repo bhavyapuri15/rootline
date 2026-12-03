@@ -1,10 +1,13 @@
 """Bounded LangGraph diagnosis agent.
 
 parse_incident -> check_missing_info -(missing)-> END (follow-up questions)
-                                     -> retrieve -> generate_diagnosis -> verify
+                                     -> retrieve [-> analyze_logs] -> generate_diagnosis -> verify
 verify -(ok)-> finalize -> END
        -(failed, retries < max)-> rewrite_query -> retrieve
        -(failed, retries exhausted)-> abstain -> END
+
+analyze_logs (M3) runs once, when the incident has a log excerpt and a trained log-anomaly detector
+is configured; its result is attached to the report and the trace.
 
 The agent only reads: it has no tool that writes to the KB or talks to machines. Its output is a
 SUGGESTED or ABSTAINED report; only a human can confirm or reject it.
@@ -44,10 +47,12 @@ from rootline.agent.schema import (
     EvidenceSufficiency,
     IncidentInput,
     IncidentReport,
+    LogAnalysis,
     Status,
     SuggestedCause,
     TroubleshootingStep,
 )
+from rootline.agent.tools import LogAnalyzer
 from rootline.agent.trace import Trace
 from rootline.config import CATALOG_FILE
 from rootline.llm.client import LLMClient, recording_llm_calls
@@ -76,6 +81,8 @@ class AgentState(TypedDict, total=False):
     verified: bool
     failure: str
     warnings: list[str]
+    log_analysis: LogAnalysis | None
+    logs_analysed: bool
     report: IncidentReport
 
 
@@ -104,7 +111,8 @@ def _short(text: str, n: int = 160) -> str:
 class DiagnosisAgent:
     def __init__(self, index: KnowledgeIndex, diagnoser: Diagnoser | None = None, judge: SupportJudge | None = None,
                  rewriter: QueryRewriter | None = None, retriever: str = "hybrid", k_manuals: int = 5,
-                 k_incidents: int = 5, max_retries: int = MAX_RETRIES, verification: bool = True):
+                 k_incidents: int = 5, max_retries: int = MAX_RETRIES, verification: bool = True,
+                 log_analyzer: LogAnalyzer | None = None):
         self.index = index
         self.diagnoser = diagnoser or EvidenceRankDiagnoser()
         self.judge = judge or LexicalSupportJudge()
@@ -114,6 +122,7 @@ class DiagnosisAgent:
         self.max_retries = max_retries if verification else 0
         # verification=False is an evaluation ablation: the first draft is reported unchecked
         self.verification = verification
+        self.log_analyzer = log_analyzer
         self.graph = self._build()
 
     # ---- graph ---------------------------------------------------------------------------
@@ -123,13 +132,20 @@ class DiagnosisAgent:
         nodes = ["parse_incident", "check_missing_info", "retrieve", "generate_diagnosis", "rewrite_query",
                  "abstain", "finalize"]
         nodes.insert(4, "verify" if self.verification else "accept_unverified")
+        if self.log_analyzer is not None:
+            nodes.insert(3, "analyze_logs")
         for name in nodes:
             g.add_node(name, self._wrap(name, getattr(self, f"_{name}")))
         g.add_edge(START, "parse_incident")
         g.add_edge("parse_incident", "check_missing_info")
         g.add_conditional_edges("check_missing_info", lambda s: "ask" if s.get("missing") else "go",
                                 {"ask": END, "go": "retrieve"})
-        g.add_edge("retrieve", "generate_diagnosis")
+        if self.log_analyzer is not None:
+            g.add_conditional_edges("retrieve", self._route_after_retrieve,
+                                    {"logs": "analyze_logs", "diagnose": "generate_diagnosis"})
+            g.add_edge("analyze_logs", "generate_diagnosis")
+        else:
+            g.add_edge("retrieve", "generate_diagnosis")
         check = "verify" if self.verification else "accept_unverified"
         g.add_edge("generate_diagnosis", check)
         g.add_conditional_edges(check, self._route_after_verify,
@@ -138,6 +154,10 @@ class DiagnosisAgent:
         g.add_edge("finalize", END)
         g.add_edge("abstain", END)
         return g.compile()
+
+    @staticmethod
+    def _route_after_retrieve(state: AgentState) -> str:
+        return "logs" if state["parsed"].log_excerpt.strip() and not state.get("logs_analysed") else "diagnose"
 
     def _route_after_verify(self, state: AgentState) -> str:
         if state.get("verified"):
@@ -165,7 +185,7 @@ class DiagnosisAgent:
                   rewriter=self.rewriter.name, retriever=self.retriever_name, max_retries=self.max_retries,
                   verification=self.verification)
         # every node visit is at most: 2 + (retrieve, generate, verify, rewrite) * (retries + 1) + 1
-        limit = 4 + 4 * (self.max_retries + 1) + 2
+        limit = 4 + 4 * (self.max_retries + 1) + 2 + (1 if self.log_analyzer is not None else 0)
         try:
             state = self.graph.invoke({"incident": incident, "retries": 0, "warnings": []},
                                       config={"configurable": {"trace": trace, "nonce": nonce or new_nonce(),
@@ -269,6 +289,17 @@ class DiagnosisAgent:
                     warnings.append(msg)
         details.update(attempt=attempt, query=_short(query, 300), retrieved_ids=[h.chunk_id for h in evidence])
         return {"query": query, "evidence": evidence, "warnings": warnings}
+
+    def _analyze_logs(self, state: AgentState, ctx: dict, details: dict) -> dict:
+        assert self.log_analyzer is not None
+        trace: Trace = ctx["trace"]
+        with trace.span("tool", "analyze_logs") as d:
+            result = self.log_analyzer(state["parsed"].log_excerpt)
+            d.update(score=None if result is None else round(result.score, 4),
+                     anomalous=None if result is None else result.anomalous,
+                     sessions=0 if result is None else len(result.sessions))
+        details.update(analysed=result is not None)
+        return {"log_analysis": result, "logs_analysed": True}
 
     def _superseding(self, evidence: Sequence[RetrievedChunk], code: str, warnings: list[str],
                      trace: Trace) -> list[RetrievedChunk]:
@@ -419,7 +450,7 @@ class DiagnosisAgent:
         p = state["parsed"]
         return dict(incident_id=f"RPT-{uuid.uuid4().hex[:10]}", run_id=ctx["run_id"], machine_id=p.machine_id,
                     error_code=p.error_code, description=p.description[:10_000],
-                    symptoms=p.symptoms, warnings=state.get("warnings", []))
+                    symptoms=p.symptoms, warnings=state.get("warnings", []), log_analysis=state.get("log_analysis"))
 
     def _finalize(self, state: AgentState, ctx: dict, details: dict) -> dict:
         draft = state["draft"]

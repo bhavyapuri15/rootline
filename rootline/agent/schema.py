@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 from enum import Enum
+from typing import Literal
 
 from pydantic import BaseModel, Field, field_validator, model_validator
 
@@ -68,6 +69,38 @@ class TroubleshootingStep(BaseModel):
     citations: list[Citation] = Field(default_factory=list)
 
 
+class TemplateHit(BaseModel):
+    template_id: int                  # -1 = lines that matched no learned template
+    template: str                     # learned from train logs, never text of the analysed input
+    count: int
+    contribution: float               # log-odds contribution to the session's anomaly score
+
+
+class SessionAnalysis(BaseModel):
+    session_id: str                   # an HDFS block id, or "excerpt" when the lines carry none
+    lines: int
+    score: float
+    anomalous: bool
+    unmatched_lines: int
+    top_templates: list[TemplateHit] = Field(default_factory=list)
+
+
+class LogAnalysis(BaseModel):
+    """Output of the analyze_logs tool (M3). Decision support: a score, not a verdict."""
+
+    tool: Literal["analyze_logs"] = "analyze_logs"
+    model: str
+    threshold: float
+    score: float                      # highest session score
+    anomalous: bool
+    lines_analysed: int
+    unmatched_lines: int
+    sessions: list[SessionAnalysis] = Field(default_factory=list)          # highest scores first, at most 10
+    anomalous_templates: list[TemplateHit] = Field(default_factory=list)   # over the anomalous sessions
+    note: str = ("Model trained on Loghub HDFS_v1 block sessions (research use); scores for other log "
+                 "formats or partial sessions are not calibrated.")
+
+
 class IncidentReport(BaseModel):
     incident_id: str
     run_id: str | None = None
@@ -81,6 +114,7 @@ class IncidentReport(BaseModel):
     status: Status
     abstention_reason: str | None = None
     warnings: list[str] = Field(default_factory=list)
+    log_analysis: LogAnalysis | None = None
     # set only by a human reviewer, never by the agent
     confirmed_cause_id: str | None = Field(default=None, pattern=CAUSE_ID_PATTERN)
     confirmed_cause: str | None = None

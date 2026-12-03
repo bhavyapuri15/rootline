@@ -15,6 +15,7 @@ from typing import Any
 
 from rootline.agent import AgentResult, DiagnosisAgent, IncidentInput, IncidentReport, build_agent
 from rootline.agent.schema import Attachment
+from rootline.agent.tools import default_log_analyzer
 from rootline.config import CATALOG_FILE, INCIDENTS_FILE, MANUALS_DIR, db_url
 from rootline.db.store import ReviewAction, Store, chunks_for_incidents
 from rootline.llm.client import LLMClient, get_llm
@@ -104,7 +105,7 @@ class RootlineService:
         self.sync_index()
         self.store.seed(INCIDENTS_FILE, MANUALS_DIR, self.index.chunks)
         self.llm = llm if llm is not None else (get_llm() if use_llm else None)
-        self.agent = agent or build_agent(self.index, llm=self.llm)
+        self.agent = agent or build_agent(self.index, llm=self.llm, log_analyzer=default_log_analyzer())
         self._review_lock = threading.Lock()
         self.cause_descriptions = known_causes()
         self.cause_ids = set(self.cause_descriptions)
