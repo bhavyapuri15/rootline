@@ -1,0 +1,127 @@
+{
+  "code_sha256": "20113c732110732c",
+  "component": "m3_log_anomaly",
+  "created_at": "2026-12-03T13:56:46.702546+00:00",
+  "dataset": "hdfs_v1",
+  "drain": {
+    "depth": 4,
+    "sim_th": 0.5
+  },
+  "git_commit": "6c7c542ffe59",
+  "hdfs_manifest_sha256": "1195bea01730d2f3",
+  "lgbm_fixed": {
+    "learning_rate": 0.05,
+    "min_child_samples": 20
+  },
+  "lgbm_grid": [
+    {
+      "n_estimators": 100,
+      "num_leaves": 15
+    },
+    {
+      "n_estimators": 100,
+      "num_leaves": 63
+    },
+    {
+      "n_estimators": 300,
+      "num_leaves": 15
+    },
+    {
+      "n_estimators": 300,
+      "num_leaves": 63
+    }
+  ],
+  "lr_grid": [
+    {
+      "C": 0.01,
+      "class_weight": null
+    },
+    {
+      "C": 0.01,
+      "class_weight": "balanced"
+    },
+    {
+      "C": 0.1,
+      "class_weight": null
+    },
+    {
+      "C": 0.1,
+      "class_weight": "balanced"
+    },
+    {
+      "C": 1.0,
+      "class_weight": null
+    },
+    {
+      "C": 1.0,
+      "class_weight": "balanced"
+    },
+    {
+      "C": 10.0,
+      "class_weight": null
+    },
+    {
+      "C": 10.0,
+      "class_weight": "balanced"
+    }
+  ],
+  "mask_version": 1,
+  "masks": [
+    "<BLK>",
+    "<IP>",
+    "<NUM>"
+  ],
+  "notice": "Real-world public datasets (see docs/DATASETS.md); dev split only - test-split results are produced by the evaluation suite.",
+  "platform": "macOS-15.5-arm64-arm-64bit",
+  "python": "3.11.14",
+  "seed": 0,
+  "selection": "dev average precision, then the threshold with the highest dev F1",
+  "selection_split": "dev",
+  "templates": [
+    "dfs.DataNode$DataXceiver: Receiving block <BLK> src: /<IP> dest: /<IP>",
+    "dfs.FSNamesystem: BLOCK* NameSystem.allocateBlock: <*> <BLK>",
+    "dfs.DataNode$PacketResponder: PacketResponder <NUM> for block <BLK> <*>",
+    "dfs.DataNode$PacketResponder: Received block <BLK> of size <NUM> from /<IP>",
+    "dfs.FSNamesystem: BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>",
+    "dfs.DataNode$DataXceiver: Received block <BLK> src: /<IP> dest: /<IP> of size <NUM>",
+    "dfs.DataNode$DataTransfer: <IP>:Transmitted block <BLK> to /<IP>",
+    "dfs.DataNode: <IP> Starting thread to transfer block <BLK> to <IP>, <IP>",
+    "dfs.FSNamesystem: BLOCK* ask <IP> to replicate <BLK> to datanode(s) <IP> <IP>",
+    "dfs.DataNode$DataXceiver: <IP> Served block <BLK> to /<IP>",
+    "dfs.FSNamesystem: BLOCK* ask <IP> to replicate <BLK> to datanode(s) <IP>",
+    "dfs.DataNode: <IP> Starting thread to transfer block <BLK> to <IP>",
+    "dfs.DataBlockScanner: Verification succeeded for <BLK>",
+    "dfs.DataNode$DataXceiver: writeBlock <BLK> received exception <*>",
+    "dfs.DataNode$PacketResponder: PacketResponder <BLK> <NUM> Exception <*>",
+    "dfs.DataNode$DataXceiver: writeBlock <BLK> received exception java.io.IOException: Could not read from stream",
+    "dfs.FSDataset: Deleting block <BLK> file <*>",
+    "dfs.DataNode$BlockReceiver: Receiving empty packet for block <BLK>",
+    "dfs.DataNode$BlockReceiver: Exception in receiveBlock for block <BLK> java.io.IOException: Connection reset by peer",
+    "dfs.DataNode$DataXceiver: writeBlock <BLK> received exception <*> <*> <*> <*> <*>",
+    "dfs.FSNamesystem: BLOCK* NameSystem.addStoredBlock: Redundant addStoredBlock request received for <BLK> on <IP> size <NUM>",
+    "dfs.DataNode$PacketResponder: PacketResponder <BLK> <NUM> Exception java.net.SocketTimeoutException: <NUM> millis timeout while waiting for channel to be ready for read. ch : java.nio.channels.SocketChannel[connected local=/<IP> remote=/<IP>]",
+    "dfs.DataNode$PacketResponder: PacketResponder <BLK> <NUM> Exception java.io.InterruptedIOException: Interruped while waiting for IO on channel java.nio.channels.SocketChannel[connected local=/<IP> remote=/<IP>]. <NUM> millis timeout left.",
+    "dfs.DataNode$BlockReceiver: Exception in receiveBlock for block <BLK> <*>",
+    "dfs.DataNode$BlockReceiver: Changing block file offset of block <BLK> from <NUM> to <NUM> meta file offset to <NUM>",
+    "dfs.DataNode$BlockReceiver: <IP>:Exception writing block <BLK> to mirror <IP>",
+    "dfs.DataNode$BlockReceiver: Exception in receiveBlock for block <BLK> java.io.InterruptedIOException: Interruped while waiting for IO on channel java.nio.channels.SocketChannel[connected local=/<IP> remote=/<IP>]. <NUM> millis timeout left.",
+    "dfs.DataNode$DataXceiver: writeBlock <BLK> received exception java.io.InterruptedIOException: Interruped while waiting for IO on channel java.nio.channels.SocketChannel[connected local=/<IP> remote=/<IP>]. <NUM> millis timeout left.",
+    "dfs.DataNode$PacketResponder: PacketResponder <BLK> <NUM> Exception java.io.IOException: Broken pipe",
+    "dfs.DataNode$DataXceiver: writeBlock <BLK> received exception java.io.IOException: Block <BLK> is valid, and cannot be written to.",
+    "dfs.DataNode$DataTransfer: <IP>:Failed to transfer <BLK> to <IP> got java.io.IOException: Connection reset by peer",
+    "dfs.FSNamesystem: BLOCK* NameSystem.delete: <BLK> is added to invalidSet of <IP>",
+    "dfs.FSDataset: Unexpected error trying to delete block <BLK>. BlockInfo not found in volumeMap.",
+    "dfs.FSNamesystem: BLOCK* NameSystem.addStoredBlock: addStoredBlock request received for <BLK> on <IP> size <NUM> But it does not belong to any file.",
+    "dfs.DataNode$DataXceiver: <IP>:Got exception while serving <BLK> to /<IP>:",
+    "dfs.DataNode$PacketResponder: PacketResponder <BLK> <NUM> Exception java.io.IOException: Connection reset by peer",
+    "dfs.DataNode$BlockReceiver: Exception in receiveBlock for block <BLK> java.net.SocketTimeoutException: <NUM> millis timeout while waiting for channel to be ready for write. ch : java.nio.channels.SocketChannel[connected local=/<IP> remote=/<IP>]",
+    "dfs.DataNode$DataXceiver: writeBlock <BLK> received exception java.net.SocketTimeoutException: <NUM> millis timeout while waiting for channel to be ready for <*> ch : java.nio.channels.SocketChannel[connected local=/<IP> remote=/<IP>]",
+    "dfs.FSDataset: Reopen Block <BLK>",
+    "dfs.FSNamesystem: BLOCK* Removing block <BLK> from neededReplications as it does not belong to any file.",
+    "dfs.PendingReplicationBlocks$PendingReplicationMonitor: PendingReplicationMonitor timed out block <BLK>",
+    "dfs.DataNode$DataXceiver: writeBlock <BLK> received exception java.io.IOException: <*> <*>",
+    "dfs.DataNode$PacketResponder: PacketResponder <BLK> <NUM> Exception java.io.InterruptedIOException: Interruped while waiting for IO on channel java.nio.channels.SocketChannel[closed]. <NUM> millis timeout left.",
+    "dfs.DataBlockScanner: Adding an already existing block <BLK>"
+  ],
+  "train_split": "train"
+}

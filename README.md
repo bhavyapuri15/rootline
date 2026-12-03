@@ -71,6 +71,20 @@ for hit in index.hybrid.search("E-HYD-201 pressure dips at start of hold", k=5, 
 
 Supported inputs: `.md`, `.txt`, `.pdf`, `.csv`, `.json`. Check: `pytest tests/test_retrieval.py`.
 
+## Trained components
+
+Trained on train splits; every setting is chosen on dev, and test results come only from the
+evaluation suite. Run logs go to `eval/results/ml/`; weights go to the git-ignored `var/models/`.
+
+| | Component | Data | Command |
+|---|---|---|---|
+| M1 | `all-MiniLM-L6-v2` fine-tuned with MultipleNegativesRankingLoss ([model card](docs/MODEL_CARD_retriever.md)) | D1 | `make ml-retriever` |
+| M2 | optional `ms-marco-MiniLM-L6-v2` cross-encoder rerank after hybrid retrieval (`retriever="hybrid_rerank"`) | D1 | `make ml-rerank` |
+| M3 | log-anomaly detector: Drain3 templates, event counts, logistic regression and LightGBM; the agent tool `analyze_logs` | D3 | `make ml-logs` |
+| M4 | calibrated abstention: verification pass rate, retrieval margin and self-consistency -> logistic calibration | D1, D4 | `make ml-calibrate` (needs the local model) |
+
+Design choices and their trade-offs: D24-D29 in [docs/DECISIONS.md](docs/DECISIONS.md).
+
 ## Agent
 
 A bounded LangGraph state machine: parse the incident, ask follow-up questions if the machine ID,

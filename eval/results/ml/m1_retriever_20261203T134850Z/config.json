@@ -1,0 +1,31 @@
+{
+  "base_model": "sentence-transformers/all-MiniLM-L6-v2",
+  "base_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+  "batch": "one (anchor, positive) pair per issue type",
+  "code_sha256": "a0f5e3995debaea1",
+  "component": "m1_retriever",
+  "created_at": "2026-12-03T13:48:50.093524+00:00",
+  "dataset": "maintnet",
+  "excluded_query_labels": [
+    "other"
+  ],
+  "git_commit": "6c7c542ffe59",
+  "learning_rates": [
+    1e-05,
+    3e-05,
+    0.0001
+  ],
+  "loss": "MultipleNegativesRankingLoss (scale 20, cosine)",
+  "maintnet_manifest_sha256": "66e023d173deb53a",
+  "max_epochs": 4,
+  "max_seq_length": 128,
+  "notice": "Real-world public datasets (see docs/DATASETS.md); dev split only - test-split results are produced by the evaluation suite.",
+  "platform": "macOS-15.5-arm64-arm-64bit",
+  "python": "3.11.14",
+  "saved_to": "var/models/retriever-maintnet",
+  "seed": 0,
+  "selection_split": "dev",
+  "train_split": "train",
+  "warmup": 0.1,
+  "weight_decay": 0.01
+}

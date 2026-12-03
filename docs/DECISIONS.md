@@ -385,6 +385,89 @@ synthetic.
   changes `str()` of status values that reach the API; E501 is not applied to the two scripts whose
   bodies are hand-written synthetic records; FastAPI `Query()` defaults are declared immutable for B008.
 
+## D24. Phase 2 components are selected and reported on dev; test is read only by the evaluation suite
+
+- **Choice:** M1-M4 train on train splits and choose every hyper-parameter, threshold and setting on
+  dev. Their run logs (`eval/results/ml/`) contain dev numbers only. Test-split numbers are produced
+  once, by the Phase 3 evaluation suite, with the settings fixed here. A static test
+  (`tests/test_ml.py::test_ml_code_never_reads_the_test_split`) fails if the ML code passes the
+  split name `"test"` to any call.
+- **Why (C1):** dev numbers are optimistic because dev chose the settings. They are reported as
+  selection results, not as generalisation estimates.
+
+## D25. M1: class-disjoint MultipleNegativesRankingLoss batches, label-level retrieval metrics
+
+- **Choice:** fine-tune `all-MiniLM-L6-v2` on D1 train pairs (anchor = problem text, positive = a
+  train record of the same issue type from a different split group). Each batch holds one pair per
+  issue type (14 types; `other` and unlabelled records are left out), so no in-batch negative shares
+  the anchor's type. Grid: learning rate 1e-5 / 3e-5 / 1e-4 x 1-4 epochs, chosen by dev MRR@10.
+  Retrieval is scored at label level: Recall@k = 1 if any of the top k train records has the
+  query's issue type (the metric-learning form); MRR@10; P@5; and macro averages over types.
+  Confidence intervals resample split groups.
+- **Alternatives:** random batches (with `leak` at 50% of train, most in-batch negatives would be
+  false negatives); positives from the same group (near-copies, teaching string identity);
+  |relevant in top k| / |relevant| (about 0 for every system when a type has thousands of records).
+- **Trade-off:** class-balanced batches oversample rare types (the 12-record type cycles many times
+  per epoch), which can overfit them; dev selection guards against it only partly.
+
+## D26. M2: the cross-encoder stays optional and off by default
+
+- **Choice:** `KnowledgeIndex(..., reranker=CrossEncoderReranker())` adds a `hybrid_rerank`
+  retriever that re-orders the hybrid top 20 with the pretrained `ms-marco-MiniLM-L6-v2`. It is
+  not used by the agent by default because on D1 dev it lowered MRR@10 and cost 9-14x the query
+  time (`eval/results/ml/m2_rerank_*`). It stays available as an ablation for Phase 3.
+- **Why:** the cross-encoder was trained for web question-passage relevance; "same issue type" is a
+  different notion of relevance, and it was not fine-tuned (the spec asks for the pretrained model).
+
+## D27. M3: templates from train only, JSON artefacts, numpy scoring for LightGBM
+
+- **Choice:** contents are masked (block ids, IP addresses, numbers) before Drain3 (depth 4,
+  similarity 0.5, the Loghub benchmark setting for HDFS, not tuned); Drain3 sees only contents of
+  train-session lines. Event counts per session feed logistic regression (log1p, standardised) and
+  LightGBM; grids are chosen by dev average precision, then the threshold with the best dev F1 is
+  placed halfway to the next lower dev score. Models are stored as JSON (coefficients; LightGBM's
+  `dump_model` trees), never as pickles. LightGBM trees are scored in numpy; the training run checks
+  that this matches LightGBM's own prediction (max difference logged).
+- **Why numpy scoring:** LightGBM's bundled OpenMP runtime deadlocked or crashed in a process that
+  had already loaded PyTorch's (the API, the test run and the evaluation load both; D7 covers the
+  same problem for FAISS). Native LightGBM now runs only in the training process, which does not
+  import PyTorch, and in a subprocess in the tests.
+
+## D28. analyze_logs: a read-only tool whose output never echoes its input
+
+- **Choice:** the agent calls `analyze_logs` once per run (not again on retries), after retrieval,
+  when the incident has a log excerpt and a trained detector exists under `var/models/`. Lines are
+  grouped into sessions by HDFS block id; the result holds scores, the dev threshold, block ids,
+  counts and the text of learned train templates only, so instruction-like text in a log cannot reach
+  a prompt or a report through it (C8). The result is attached to the report (`log_analysis`) and the
+  trace. It is not yet part of the diagnosis prompt: that is a prompt change, left for the agent
+  rebuild in Phase 4, where it can be tuned on dev cases.
+- **Limitation:** the model knows HDFS block sessions only; for other log formats the score is not
+  meaningful, and the report says so in `log_analysis.note`.
+
+## D29. M4: one task agent for D1 and D4, cross-fitted logistic calibration
+
+- **Choice:** `rootline/agent/task_agent.py` runs the same loop for both datasets: hybrid retrieval
+  over a train-only knowledge base -> model answer as JSON with cited evidence ids -> deterministic
+  verification -> up to 2 retries with 5 more evidence items each while no cited item supports the
+  answer -> 3 samples at temperature 0.7 (seeds 1-3). Signals: verification pass rate (supporting
+  cited ids / valid cited ids), retrieval margin (cosine of the best minus the second-best evidence
+  item) and self-consistency (share of samples that agree with the answer). A logistic regression on
+  the standardised signals gives P(correct). Reported ECE and risk-coverage use 5-fold cross-fitting
+  over split groups on dev; the stored calibrator is fitted on all of dev.
+- **D1 knowledge base:** the train records, each shown with its issue type. D1 retrieval uses the M1
+  model in the hybrid retriever: on dev it tied the dense-only retriever on MRR@10 and scored higher
+  on the macro average.
+- **D4 knowledge base:** the facts stated by train answers ("for asset A, sensor S is (not) relevant
+  to failure mode F"), with the base embedder (the M1 model is tuned for logbook text). This revises
+  the Phase 1 datasheet note that train questions must not be used: C2 forbids test data in a
+  knowledge base, not train data. Because 57.9% of test (59.8% of dev) answer facts are stated by a
+  train answer, every D4 result is also reported on the "novel" subset whose fact is not in train.
+- **Alternatives:** wiring M4 into the LangGraph agent now (its synthetic-incident schema - machine
+  ID, error code, follow-up questions - does not fit logbook records or multiple choice; Phase 4
+  rebuilds the agent); a single raw signal as confidence (reported as the uncalibrated reference).
+- **Prompts** were written from the task definitions and train records only (C1).
+
 ## Known issues
 
 - **K1. Test-split overlap found and removed in Step 3 (C1).** The Step 3 review found that an
@@ -420,3 +503,15 @@ synthetic.
 - **K6. MaintNet licence is unstated.** The MaintNet pages ask for acknowledgement but publish no
   licence. The data is used for research only and never redistributed; if a licence appears that
   forbids this use, D1 must be replaced.
+- **K7. The HDFS dev period cannot rank M3 settings.** Every grid setting of both models reached dev
+  AP 1.0 and F1 1.0 (`eval/results/ml/m3_log_anomaly_*`), so hyper-parameters and thresholds were
+  chosen among ties. The dev window is short (about 1 h 41 min). A longer dev window would take
+  sessions from train or test; the test result in Phase 3 is the first informative number.
+- **K8. The M4 signals barely rank D1 answers.** On D1 dev the three samples always agreed with the
+  answer, and half of the errors are copies of one record whose derived label disagrees with its
+  wording (model card). Cross-fitted calibration gives AUROC 0.556; abstaining buys little accuracy on
+  D1. A signal that does not depend on retrieval agreement (for example, disagreement between the
+  record's text and the labels of its neighbours) would be needed; none was built after seeing dev.
+- **K9. D4 questions whose answer fact is not in train are near chance.** The 3B local model answers
+  38.4% of the 216 novel dev questions correctly (5 options), and the confidence does not rank them
+  (AUROC 0.567). D4 accuracy overall mostly reflects facts retrieved from train answers.

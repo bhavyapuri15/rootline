@@ -1,0 +1,27 @@
+{
+  "code_sha256": "20113c732110732c",
+  "component": "m2_rerank",
+  "created_at": "2026-12-03T14:00:44.112391+00:00",
+  "dataset": "maintnet",
+  "embedders": {
+    "base": "sentence-transformers/all-MiniLM-L6-v2@1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "finetuned": {
+      "base_model": "sentence-transformers/all-MiniLM-L6-v2",
+      "base_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+      "epochs": 2,
+      "lr": 0.0001,
+      "maintnet_manifest_sha256": "66e023d173deb53a",
+      "select_by": "mrr@10",
+      "train_ids_sha256": "6f4d9bf2dcceb171"
+    }
+  },
+  "git_commit": "6c7c542ffe59",
+  "hybrid": "BM25 + vector, Reciprocal Rank Fusion k=60 over the top 50 of each",
+  "maintnet_manifest_sha256": "66e023d173deb53a",
+  "notice": "Real-world public datasets (see docs/DATASETS.md); dev split only - test-split results are produced by the evaluation suite.",
+  "platform": "macOS-15.5-arm64-arm-64bit",
+  "python": "3.11.14",
+  "rerank_top": 20,
+  "reranker": "cross-encoder/ms-marco-MiniLM-L6-v2@233902d25c440f23af6f7d6e94d2946bac0bee0a",
+  "split": "dev"
+}

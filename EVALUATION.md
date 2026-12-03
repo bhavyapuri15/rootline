@@ -1,7 +1,9 @@
 # Evaluation
 
-All cases and knowledge-base documents are synthetic. Every number in this file is copied from a run
-logged in `eval/results/` (tables are the output of `python -m eval.report <run>`).
+Every number in this file is copied from a run logged in `eval/results/`. The sections up to
+"Re-run check" evaluate the prototype on synthetic cases and documents (tables are the output of
+`python -m eval.report <run>`). The last section, "Trained components (real data, dev split)",
+covers the Phase 2 models on the public datasets D1, D3 and D4.
 
 ## Data
 
@@ -312,3 +314,77 @@ Latency differs between the runs, as expected for wall-clock time:
 
 With 30 cases the p95 is the 29th-fastest case, so one slow retry case moves it a lot (the full
 agent's p95 is 182 s in one run and 123 s in the other). Mean latency agrees within 15%.
+
+## Trained components (real data, dev split)
+
+Phase 2 trains on train splits and chooses every setting on dev, so **these dev numbers are
+optimistic selection results**. Test-split numbers come only from the evaluation suite (Phase 3,
+D24). 95% intervals: percentile bootstrap, 1,000 resamples over split groups.
+
+### M1 and M2: retrieval on D1 (MaintNet), 589 dev queries, 4,317 train records
+
+Runs `eval/results/ml/m1_retriever_20261203T165813Z` and `m2_rerank_20261203T193918Z`; metric
+definitions and the full tables are in the [model card](docs/MODEL_CARD_retriever.md).
+
+| System | Recall@5 | MRR@10 | P@5 | Macro MRR@10 |
+|---|---|---|---|---|
+| Dense, base `all-MiniLM-L6-v2` | 0.983 [0.963, 0.996] | 0.931 [0.876, 0.965] | 0.894 | 0.784 |
+| Dense, fine-tuned (M1) | 0.971 [0.921, 0.997] | 0.966 [0.913, 0.993] | 0.962 | 0.898 |
+| Hybrid, fine-tuned | 0.971 | 0.965 | 0.954 | 0.913 |
+| Hybrid, fine-tuned + cross-encoder (M2) | 0.976 | 0.935 | 0.922 | 0.805 |
+
+Fine-tuning raises MRR@10 by 0.034 [0.013, 0.070] but not Recall@5 (-0.012 [-0.063, +0.021]). The
+reranker lowers MRR@10 of the fine-tuned hybrid by 0.029 [0.014, 0.058] at 9-14x the query time.
+
+### M3: log-anomaly detection on D3 (HDFS_v1), 28,483 dev sessions (638 anomalous)
+
+Run `eval/results/ml/m3_log_anomaly_20261203T184446Z`. 44 Drain3 templates mined from train lines;
+every dev line matched one of them.
+
+| Model (selected on dev AP) | Dev AP | Threshold (dev) | Precision | Recall | F1 | Train F1 at that threshold |
+|---|---|---|---|---|---|---|
+| Logistic regression (C = 0.1) | 1.000 | 0.491 | 1.000 | 1.000 | 1.000 | 0.985 |
+| LightGBM (100 trees, 15 leaves) | 1.000 | 0.443 | 1.000 | 1.000 | 1.000 | 0.997 |
+
+Both models separate the dev period perfectly (638 true positives, 0 false positives, 0 misses), and
+every grid setting reached dev AP 1.0 up to floating-point rounding, so **dev could not tell the
+settings apart**: the selected ones won by rounding noise. The dev period covers about 1 h 41 min of
+the log (11 Nov 06:00-07:42) against about 33.5 h for train, and its anomalies seem to be easy types
+(train is not separated perfectly). The test period (Phase 3) is the real measure. `analyze_logs` uses logistic regression
+(tied on F1 and AP; the simpler model). The numpy scoring of the LightGBM trees reproduced
+LightGBM's own dev predictions exactly (max difference 0.0).
+
+### M4: calibrated abstention on D1 (596 dev items) and D4 (537 dev questions)
+
+Runs `eval/results/ml/m4_calibration_maintnet_20261203T193716Z` and
+`m4_calibration_failuresensoriq_20261203T193715Z` (metrics recomputed from the per-item outputs of
+`..._20261203T193623Z` and `..._20261203T181208Z` after a fix to tie handling in the risk-coverage
+curve; no model call was repeated). Model: `rootline-qwen2.5-3b` (Qwen2.5-3B-Instruct, local,
+answer at temperature 0, three samples at temperature 0.7). ECE: 10 equal-width bins. Calibrated
+confidences are cross-fitted (5 folds by split group). Selective accuracy answers only the most
+confident X% of items; tied items count at their mean accuracy.
+
+| | D1 issue type | D4 failure reasoning | D4, answer fact in train (321) | D4, novel (216) |
+|---|---|---|---|---|
+| Accuracy (all items) | 0.965 [0.915, 0.992] | 0.648 [0.594, 0.701] | 0.826 | 0.384 |
+| ECE, self-consistency as confidence | 0.035 | 0.289 | | |
+| ECE, calibrated | 0.020 | 0.035 | 0.042 | 0.041 |
+| AUROC of calibrated confidence for "correct" | 0.556 | 0.867 | 0.961 | 0.567 |
+| Selective accuracy at 80% coverage | 0.975 | 0.728 | 0.957 | 0.422 |
+| Selective accuracy at 60% coverage | 0.967 | 0.855 | 1.000 | 0.400 |
+
+- **D4:** calibration works where it can: ECE falls from 0.289 to 0.035 and answering the 60% most
+  confident questions raises accuracy from 0.648 to 0.855. Almost all of that comes from the
+  verification pass rate (AUROC 0.846 alone), which mostly says whether the knowledge base holds the
+  answer fact. On the novel questions the model is near chance (0.384 with 5 options) and the
+  confidence barely ranks them (AUROC 0.567).
+- **D1:** the signals carry little information. The three samples always agreed with the answer
+  (self-consistency AUROC 0.500), and 11 of the 21 errors are one repeated record ("#N CYL NEEDS TO BE
+  CHANGED (FAILED)", labelled no-start, answered `service_due`; see the model card), which retrieval
+  matches with a large margin. Cross-fitting by group keeps that record's copies in one fold, so the
+  calibrator cannot learn from them; calibrated selective accuracy rises only from 0.965 to 0.975 at
+  80% coverage, and is 0.967 at 60%. The low D1 ECE reflects the high base accuracy, not useful
+  ranking.
+- Mean model tokens per item: D1 3,798, D4 4,771. Latency is not reported: the runs shared the
+  laptop with heavy unrelated load.
+

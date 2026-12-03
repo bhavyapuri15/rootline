@@ -42,6 +42,16 @@ The MaintNet site does not version its file, so D1 is pinned by hash only (downl
 if the site changes the file, `make data` fails rather than silently using different data. The
 HDFS_v1.zip MD5 matches the checksum Zenodo publishes (`76a24b4d9a6164d543fb275f89773260`).
 
+### Pretrained models
+
+Downloaded from the Hugging Face hub into its local cache (not into the repository), pinned to a
+commit in `rootline/config.py`. Weights trained from them stay under the git-ignored `var/models/`.
+
+| Model | Used for | Pinned revision | Licence |
+|-------|----------|-----------------|---------|
+| `sentence-transformers/all-MiniLM-L6-v2` | dense retrieval; base of the M1 fine-tuned retriever | `1110a243fdf4706b3f48f1d95db1a4f5529b4d41` | Apache-2.0 |
+| `cross-encoder/ms-marco-MiniLM-L6-v2` | M2 optional reranker | `233902d25c440f23af6f7d6e94d2946bac0bee0a` | Apache-2.0 |
+
 ## Splits
 
 Every dataset is split into train/dev/test with seed 0 by `python -m rootline.datasets split`.
@@ -214,10 +224,12 @@ without such a neighbour.
   vocabulary of the other question kind; every question resolves to exactly one subject, so all
   paraphrases of a question share a split.
 - **Known biases and limitations.**
-  - Facts cross directions: 308 of 532 test questions (57.9%) have an answer fact (asset, failure
-    mode, sensor) that is also the answer of a train question asked the other way round. Removing
-    that would require splitting by whole asset (power transformer alone is 20% of the data). Train
-    questions must not be added to a knowledge base used to answer dev or test questions.
+  - Facts cross directions: 308 of 532 test questions (57.9%; dev 321 of 537) have an answer fact
+    (asset, failure mode, sensor, relevant or not) that is also the answer of a train question asked
+    the other way round. Removing that would require splitting by whole asset (power transformer
+    alone is 20% of the data). A knowledge base built from train answers therefore holds the answer
+    fact for those questions, so every result that uses one is also reported on the other questions
+    (the "novel" subset), where the knowledge base cannot hold the answer.
   - Template-generated wording: all questions follow a few dozen wording templates, so 425 of 532
     test questions (and 460 of 537 dev) have a train question at Jaccard >= 0.8 on the question text,
     although about a different subject.

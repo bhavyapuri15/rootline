@@ -1,0 +1,40 @@
+{
+  "calibrator": "logistic regression, C=1.0, standardised features",
+  "code_sha256": "5e1aa2d65a3eb22d",
+  "component": "m4_calibration_maintnet",
+  "created_at": "2026-12-03T19:36:23.890090+00:00",
+  "cross_fitting": "5 folds by split group",
+  "dataset": "maintnet",
+  "ece_bins": 10,
+  "features": [
+    "verification_pass_rate",
+    "retrieval_margin",
+    "self_consistency"
+  ],
+  "git_commit": "b7f051ddc3ca",
+  "items": 596,
+  "limit": null,
+  "llm": {
+    "digest": "c78c4ee032fd452fa535962a6730fb6d2884e125bf3cbcb6f8a475aa07a8fd4e",
+    "model": "rootline-qwen2.5-3b",
+    "sample_seeds": [
+      1,
+      2,
+      3
+    ],
+    "samples": 3,
+    "seed_answer": 0,
+    "temperature_answer": 0.0,
+    "temperature_samples": 0.7
+  },
+  "maintnet_manifest_sha256": "66e023d173deb53a",
+  "notice": "Real-world public datasets (see docs/DATASETS.md); dev split only - test-split results are produced by the evaluation suite.",
+  "platform": "macOS-15.5-arm64-arm-64bit",
+  "post_run_note": "outputs: the group field (split group text) was replaced by its SHA-256[:12] digest, as in data/splits, so no record text is committed; metrics.json predates that change and the risk-coverage tie fix - cite the run that reanalyses this one",
+  "python": "3.11.14",
+  "retrieval": {
+    "embedder": "finetuned",
+    "retriever": "hybrid"
+  },
+  "split": "dev"
+}
