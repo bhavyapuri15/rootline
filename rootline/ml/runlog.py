@@ -52,3 +52,9 @@ def log_run(component: str, config: dict[str, Any], metrics: dict[str, Any],
 def latest_run(component: str, root: Path = ML_RESULTS_DIR) -> Path | None:
     runs = sorted(p for p in root.glob(f"{component}_*") if (p / "metrics.json").exists())
     return runs[-1] if runs else None
+
+
+def file_hashes(directory: Path) -> dict[str, str]:
+    """SHA-256 of every file saved in a model directory (shows whether a re-run reproduced it)."""
+    return {f.name: hashlib.sha256(f.read_bytes()).hexdigest() for f in sorted(directory.iterdir()) if f.is_file()}
+

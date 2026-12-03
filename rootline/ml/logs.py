@@ -37,7 +37,7 @@ from rootline.datasets import hdfs
 from rootline.datasets.leakage import assert_train_only
 from rootline.datasets.splits import read_split_ids
 from rootline.ml.metrics import best_f1_threshold, binary_prf
-from rootline.ml.runlog import log_run, manifest_sha
+from rootline.ml.runlog import file_hashes, log_run, manifest_sha
 
 MASK_VERSION = 1
 MASKS: tuple[tuple[re.Pattern[str], str], ...] = (
@@ -414,7 +414,7 @@ def run_training(out_dir: Path = LOG_DETECTOR_DIR, progress: Callable[[str], Non
               "masks": [m[1] for m in MASKS], "lr_grid": LR_GRID, "lgbm_grid": LGBM_GRID,
               "lgbm_fixed": {"learning_rate": 0.05, "min_child_samples": 20},
               "selection": "dev average precision, then the threshold with the highest dev F1", "seed": SEED,
-              "templates": p.templates}
+              "templates": p.templates, "saved_files_sha256": file_hashes(out_dir)}
     return log_run("m3_log_anomaly", config, metrics)
 
 

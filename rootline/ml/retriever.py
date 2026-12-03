@@ -38,7 +38,7 @@ from rootline.config import (
 from rootline.datasets.leakage import assert_train_only
 from rootline.datasets.tasks import IssueRecord, maintnet_records
 from rootline.ml.metrics import paired_bootstrap, retrieval_row, summarise_with_ci
-from rootline.ml.runlog import log_run, manifest_sha
+from rootline.ml.runlog import file_hashes, log_run, manifest_sha
 
 SEED = 0
 LEARNING_RATES = (1e-5, 3e-5, 1e-4)
@@ -234,7 +234,7 @@ def run_finetune(out_dir: Path = FINETUNED_RETRIEVER_DIR, progress: Callable[[st
               "weight_decay": WEIGHT_DECAY, "max_seq_length": MAX_SEQ_LENGTH, "seed": SEED,
               "batch": "one (anchor, positive) pair per issue type",
               "excluded_query_labels": list(EXCLUDED_QUERY_LABELS),
-              "saved_to": _rel(out_dir)}
+              "saved_to": _rel(out_dir), "saved_files_sha256": file_hashes(out_dir)}
     rows = [{"id": q.id, "issue_type": q.issue_type, **{f"base_{k}": b[k] for k in METRICS},
              **{f"ft_{k}": f[k] for k in METRICS}} for q, b, f in zip(data.queries, base_rows, ft_rows, strict=True)]
     return log_run("m1_retriever", config, metrics, {"dev_queries": rows})
