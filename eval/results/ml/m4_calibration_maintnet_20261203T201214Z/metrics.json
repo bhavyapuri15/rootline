@@ -116,7 +116,9 @@
   ],
   "groups": 209,
   "items": 596,
-  "mean_latency_ms_per_item": 8420.1149482916,
+  "llm_calls": 2389,
+  "llm_calls_served_from_cache": 2389,
+  "mean_latency_ms_per_item": 18.43650560554948,
   "mean_tokens_per_item": 3797.9261744966443,
   "retries": {
     "0": 592,

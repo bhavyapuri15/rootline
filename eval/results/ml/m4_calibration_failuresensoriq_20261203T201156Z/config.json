@@ -1,18 +1,19 @@
 {
   "calibrator": "logistic regression, C=1.0, standardised features",
-  "code_sha256": "1755cef11bd1335b",
-  "component": "m4_calibration_maintnet",
-  "created_at": "2026-12-03T19:50:21.462148+00:00",
-  "cross_fitting": "5 folds by split group",
-  "dataset": "maintnet",
+  "code_sha256": "6d1c25740434d7b9",
+  "component": "m4_calibration_failuresensoriq",
+  "created_at": "2026-12-03T20:11:56.575327+00:00",
+  "cross_fitting": "5 folds of whole split groups, stratified by correctness (StratifiedGroupKFold, seed 0)",
+  "dataset": "failuresensoriq",
   "ece_bins": 10,
+  "failuresensoriq_manifest_sha256": "0d952b773db6b585",
   "features": [
     "verification_pass_rate",
     "retrieval_margin",
     "self_consistency"
   ],
-  "git_commit": "e5878146e367",
-  "items": 596,
+  "git_commit": "fdf997009402",
+  "items": 537,
   "limit": null,
   "llm": {
     "digest": "c78c4ee032fd452fa535962a6730fb6d2884e125bf3cbcb6f8a475aa07a8fd4e",
@@ -27,18 +28,11 @@
     "temperature_answer": 0.0,
     "temperature_samples": 0.7
   },
-  "maintnet_manifest_sha256": "66e023d173deb53a",
   "notice": "Real-world public datasets (see docs/DATASETS.md); dev split only - test-split results are produced by the evaluation suite.",
   "platform": "macOS-15.5-arm64-arm-64bit",
-  "post_run_note": "outputs: the group field (split group text) was replaced by its SHA-256[:12] digest, as in data/splits, so no record text is committed; metrics.json predates that change and the risk-coverage tie fix - cite the run that reanalyses this one",
   "python": "3.11.14",
-  "reanalysed_from": {
-    "code_sha256": "5e1aa2d65a3eb22d",
-    "git_commit": "b7f051ddc3ca",
-    "run": "m4_calibration_maintnet_20261203T193623Z"
-  },
   "retrieval": {
-    "embedder": "finetuned",
+    "embedder": "base",
     "retriever": "hybrid"
   },
   "split": "dev"

@@ -15,7 +15,7 @@ numbers are optimistic.** Test-split results are produced only by the evaluation
 | Base model | `sentence-transformers/all-MiniLM-L6-v2`, revision `1110a243fdf4706b3f48f1d95db1a4f5529b4d41` (Apache-2.0), 384-dim, mean pooling, cosine similarity |
 | Fine-tuning | MultipleNegativesRankingLoss (scale 20, cosine), AdamW, weight decay 0.01, linear schedule with 10% warm-up, max 128 word pieces, seed 0, CPU |
 | Selected | learning rate 1e-4, 2 epochs (586 steps of 14 pairs), chosen by dev MRR@10 from 1e-5 / 3e-5 / 1e-4 x 1-4 epochs; 1e-4 is the largest rate in the grid, so a larger one was not tried |
-| Code | `rootline/ml/retriever.py`; `make ml-retriever` reproduces it: an earlier run (`m1_retriever_20261203T165813Z`) gave the same dev numbers; the run config logs the SHA-256 of the saved weights |
+| Code | `rootline/ml/retriever.py`; `make ml-retriever` reproduces it: an earlier run from not-yet-committed code (`m1_retriever_20261203T165813Z`) gave the same dev numbers; the run config logs the SHA-256 of the saved weights |
 | Weights | `var/models/retriever-maintnet/` (git-ignored, not distributed) |
 
 ### Training pairs
@@ -97,12 +97,12 @@ Retrieval pipelines (M2 ablation, same queries and corpus):
 
 - Fine-tuned hybrid vs base hybrid: MRR@10 +0.027 [-0.015, +0.074], P@5 +0.053 [+0.011, +0.109].
 - The pretrained cross-encoder (`ms-marco-MiniLM-L6-v2`, reranking the hybrid top 20) **lowers**
-  MRR@10 on the fine-tuned hybrid by 0.029 [-0.058, -0.013] and costs about 7x the query time (6.6x
-  on the base hybrid, 7.5x on the fine-tuned one), so it
-  is off by default (D26). It was trained for web question-answer relevance, not "same issue type".
+  MRR@10 on the fine-tuned hybrid by 0.029 [0.013, 0.058] and costs about 7x the query time (6.6x
+  on the base hybrid, 7.5x on the fine-tuned one), so it is off by default (D26). It was trained for web question-answer relevance, not "same issue type".
 - Rootline uses the fine-tuned model inside the hybrid retriever for D1: it ties dense-only on
-  MRR@10 (-0.001 [-0.009, +0.006]) and has the higher macro MRR@10.
-- Latency: mean wall-clock per query on the development laptop (Apple M4, CPU, one thread),
+  MRR@10 (-0.001 [-0.009, +0.006]) and has the higher macro MRR@10 (0.913 vs 0.898), at a cost in
+  P@5 (-0.008 [-0.017, -0.002]; macro P@5 0.854 vs 0.897).
+- Latency: mean wall-clock per query on the development laptop's CPU, queries timed one at a time,
   including query encoding, after one warm-up query per system; indicative only (the laptop was
   shared with other work). An earlier run (`m2_rerank_20261203T193918Z`) gave identical quality
   metrics.
@@ -113,9 +113,9 @@ Retrieval pipelines (M2 ablation, same queries and corpus):
   with every tag in view, test included, so they are used as ground truth only. Fine-tuning teaches
   the model these labels, including their mistakes.
 - **A visible label artefact.** `no_start_or_shutdown` Recall@5 fell from 0.89 to 0.21 (19 dev
-  queries). 11 of them are one repeated record, "#N CYL NEEDS TO BE CHANGED (FAILED)", labelled
-  no-start because its tag contains "FAILED"; its wording ("needs to be changed") reads like
-  `service_due`, and the M4 agent, retrieving with this model, answered `service_due` for all 11
+  queries). 11 of them are copies of one repeated entry saying that a cylinder needs to be changed
+  because it failed, labelled no-start because its tag contains the word "failed"; its wording reads
+  like `service_due`, and the M4 agent, retrieving with this model, answered `service_due` for all 11
   copies (`eval/results/ml/m4_calibration_maintnet_*`). The rules were not changed after seeing this
   (C1).
 - **Few rare-type queries.** Several types have 1-16 dev queries, so per-type numbers are noisy;

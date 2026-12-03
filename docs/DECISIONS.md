@@ -459,7 +459,7 @@ synthetic.
   hashes, not record text.
 - **D1 knowledge base:** the train records, each shown with its issue type. D1 retrieval uses the M1
   model in the hybrid retriever: on dev it tied the dense-only retriever on MRR@10 and scored higher
-  on the macro average.
+  on macro MRR@10, at a small cost in P@5 (model card).
 - **D4 knowledge base:** the facts stated by train answers ("for asset A, sensor S is (not) relevant
   to failure mode F"), with the base embedder (the M1 model is tuned for logbook text). This revises
   the Phase 1 datasheet note that train questions must not be used: C2 forbids test data in a

@@ -338,7 +338,7 @@ reranker lowers MRR@10 of the fine-tuned hybrid by 0.029 [0.013, 0.058] at about
 
 ### M3: log-anomaly detection on D3 (HDFS_v1), 28,483 dev sessions (638 anomalous)
 
-Run `eval/results/ml/m3_log_anomaly_20261203T195018Z` (an earlier run, `m3_log_anomaly_20261203T184446Z`, gave the same numbers). 44 Drain3 templates mined from train lines;
+Run `eval/results/ml/m3_log_anomaly_20261203T195018Z` (an earlier run from not-yet-committed code, `m3_log_anomaly_20261203T184446Z`, gave the same numbers). 44 Drain3 templates mined from train lines;
 every dev line matched one of them.
 
 | Model (selected on dev AP) | Dev AP | Threshold (dev) | Precision | Recall | F1 | Train F1 at that threshold |
@@ -349,17 +349,19 @@ every dev line matched one of them.
 Both models separate the dev period perfectly (638 true positives, 0 false positives, 0 misses), and
 every grid setting reached dev AP 1.0 up to floating-point rounding, so **dev could not tell the
 settings apart**: the selected ones won by rounding noise. The dev period covers about 1 h 41 min of
-the log (11 Nov 06:00-07:42) against about 33.5 h for train, and its anomalies seem to be easy types
-(train is not separated perfectly). The test period (Phase 3) is the real measure. `analyze_logs` uses logistic regression
+the log (11 Nov 06:00-07:42) against about 33.4 h for train (time ranges from
+`data/splits/hdfs_v1/manifest.json`), and its anomalies seem to be easy types (train is not separated
+perfectly). The test period (Phase 3) is the real measure. `analyze_logs` uses logistic regression
 (tied on F1 and AP; the simpler model). The numpy scoring of the LightGBM trees reproduced
 LightGBM's own dev predictions exactly (max difference 0.0).
 
 ### M4: calibrated abstention on D1 (596 dev items) and D4 (537 dev questions)
 
-Runs `eval/results/ml/m4_calibration_maintnet_20261203T195021Z` and
-`m4_calibration_failuresensoriq_20261203T195020Z`: metrics computed by `python -m rootline.ml
-reanalyse` from the per-item outputs of the model runs `..._20261203T193623Z` and
-`..._20261203T181208Z` (no model call repeated). Model: `rootline-qwen2.5-3b` (Qwen2.5-3B-Instruct,
+Runs `eval/results/ml/m4_calibration_maintnet_20261203T201214Z` and
+`m4_calibration_failuresensoriq_20261203T201156Z`, made at a committed version of the code. Every
+model call in them (2,389 and 2,786) was served from the on-disk response cache filled by the first
+runs, `..._20261203T193623Z` and `..._20261203T181208Z` (made from not-yet-committed code; their
+per-item outputs are identical). Model: `rootline-qwen2.5-3b` (Qwen2.5-3B-Instruct,
 local; answer at temperature 0, three samples at temperature 0.7). ECE: 10 equal-width bins.
 Calibrated confidences are cross-fitted: 5 folds of whole split groups, stratified by correctness.
 Selective accuracy answers only the most confident X% of items; items tied at the cut-off count at
@@ -387,8 +389,9 @@ options).
   verification pass rate has AUROC 0.700 on its own, and the retrieval margin 0.133, i.e. a *larger*
   margin goes with errors (0.867 if inverted). Per-fold AUROC ranges from 0.504 to 0.983, and the
   calibrator fitted on all of dev reaches 0.885 on dev itself (in-sample, optimistic). The pooled
-  number is low because errors are concentrated: 11 of the 21 are copies of one record ("#N CYL NEEDS
-  TO BE CHANGED (FAILED)", labelled no-start by the tag rules and answered `service_due` every time),
+  number is low because errors are concentrated: 11 of the 21 are copies of one entry (a cylinder
+  that needs changing because it failed, labelled no-start by the tag rules and answered
+  `service_due` every time),
   and as one split group they sit in one fold (errors per fold 2, 2, 2, 4, 11), whose calibrator
   never saw that pattern. The three samples always agreed with the answer (self-consistency AUROC
   0.500).
