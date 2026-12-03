@@ -35,6 +35,7 @@ FOLDS = 5
 C = 1.0
 HEADLINE_COVERAGE = (1.0, 0.8, 0.6)
 LLM_CACHE_DIR = VAR_DIR / "cache" / "llm"
+CROSS_FITTING = f"{FOLDS} folds of whole split groups, stratified by correctness (StratifiedGroupKFold, seed 0)"
 
 # Retrieval per dataset, chosen on D1 dev in the M1/M2 runs (eval/results/ml/m1_*, m2_*). D4 facts are
 # a different domain than the MaintNet fine-tuning data, so D4 uses the base embedder.
@@ -134,6 +135,8 @@ def analyse(rows: Sequence[dict[str, Any]]) -> tuple[dict[str, Any], Calibrator]
         "calibrator_all_dev": final.to_json(),
         "auroc_all_dev_calibrator_in_sample": _auroc(final.predict(x), y),
         "mean_tokens_per_item": float(np.mean([r["tokens"] for r in rows])),
+        "llm_calls": int(sum(r.get("llm_calls", 0) for r in rows)),
+        "llm_calls_served_from_cache": int(sum(r.get("cached_calls", 0) for r in rows)),
         "mean_latency_ms_per_item": float(np.mean([r["latency_ms"] for r in rows])),
     }
     chance = [1.0 / r["extra"]["n_options"] if "n_options" in r.get("extra", {}) else None for r in rows]
@@ -202,7 +205,7 @@ def run_calibration(dataset: str, limit: int | None = None, workers: int = 1,
                       "seed_answer": settings.seed, "samples": SAMPLES, "temperature_samples": SAMPLE_TEMPERATURE,
                       "sample_seeds": list(range(1, SAMPLES + 1))},
               "features": list(FEATURES), "calibrator": f"logistic regression, C={C}, standardised features",
-              "cross_fitting": f"{FOLDS} folds by split group", "ece_bins": 10}
+              "cross_fitting": CROSS_FITTING, "ece_bins": 10}
     return log_run(f"m4_calibration_{dataset}", config, metrics, {"dev_items": rows})
 
 
@@ -228,7 +231,8 @@ def reanalyse(run_dir: Path) -> Path:
     CALIBRATION_DIR.mkdir(parents=True, exist_ok=True)
     (CALIBRATION_DIR / f"{dataset}.json").write_text(json.dumps(final.to_json(), indent=2) + "\n")
     keep = {k: v for k, v in config.items() if k not in ("component", "notice", "created_at", "git_commit",
-                                                         "code_sha256", "python", "platform")}
+                                                         "code_sha256", "python", "platform", "post_run_note")}
+    keep["cross_fitting"] = CROSS_FITTING
     keep["reanalysed_from"] = {"run": run_dir.name, "git_commit": config.get("git_commit"),
                                "code_sha256": config.get("code_sha256")}
     return log_run(f"m4_calibration_{dataset}", keep, metrics, {"dev_items": rows})

@@ -49,7 +49,7 @@ def analyze_logs(log_text: str, detector: LogAnomalyDetector | None = None) -> L
     return LogAnalysis(
         model=detector.model_name, threshold=detector.threshold, score=ranked[0].score,
         anomalous=any(s.anomalous for s in ranked), lines_analysed=_lines_in_sessions(log_text),
-        unmatched_lines=sum(s.unmatched_lines for s in sessions),
+        unmatched_lines=_unmatched_lines(log_text, detector),
         sessions=[SessionAnalysis(session_id=s.session_id, lines=s.lines, score=s.score, anomalous=s.anomalous,
                                   unmatched_lines=s.unmatched_lines,
                                   top_templates=[TemplateHit(**t) for t in s.top_templates])
@@ -57,13 +57,25 @@ def analyze_logs(log_text: str, detector: LogAnomalyDetector | None = None) -> L
         anomalous_templates=top)
 
 
-def _lines_in_sessions(log_text: str) -> int:
-    """Distinct input lines that belong to a session (each counted once, even with several block ids)."""
+def _session_lines(log_text: str) -> list[str]:
+    """Distinct input lines that belong to a session: the lines with a block id, or every line when
+    none has one (the detector's grouping)."""
     from rootline.ml.logs import BLOCK, MAX_LINES
 
     lines = [ln for ln in log_text.splitlines() if ln.strip()][:MAX_LINES]
-    with_block = sum(1 for ln in lines if BLOCK.search(ln))
-    return with_block if with_block else len(lines)
+    with_block = [ln for ln in lines if BLOCK.search(ln)]
+    return with_block or lines
+
+
+def _lines_in_sessions(log_text: str) -> int:
+    return len(_session_lines(log_text))
+
+
+def _unmatched_lines(log_text: str, detector: LogAnomalyDetector) -> int:
+    """Distinct session lines that match no learned template (each line counted once)."""
+    from rootline.ml.logs import line_content, mask
+
+    return sum(1 for ln in _session_lines(log_text) if detector.matcher.match(mask(line_content(ln))) < 0)
 
 
 @lru_cache(maxsize=1)

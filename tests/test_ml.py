@@ -218,6 +218,7 @@ def test_analyze_logs_never_echoes_input_text():
     assert "IGNORE" not in dumped and "CONFIRMED" not in dumped
     assert out.unmatched_lines >= 1 and out.anomalous_templates
     assert out.lines_analysed == 3          # distinct lines with a block id, each counted once
+    assert out.unmatched_lines <= out.lines_analysed
     assert analyze_logs("   ", detector=det) is None
 
 

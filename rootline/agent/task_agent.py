@@ -70,6 +70,8 @@ class Outcome:
     error: str | None = None
     latency_ms: float = 0.0
     tokens: int = 0
+    llm_calls: int = 0
+    cached_calls: int = 0           # answered from the on-disk response cache (no new model call)
     extra: dict[str, Any] = field(default_factory=dict)
 
     def to_row(self) -> dict[str, Any]:
@@ -298,7 +300,8 @@ class TaskAgent:
             retrieval_margin=self._margin(item, evidence),
             self_consistency=(sum(s == answer for s in samples) / len(samples)) if samples and answer else 0.0,
             error=error, latency_ms=(time.perf_counter() - start) * 1000,
-            tokens=sum(int(c["usage"].get("total_tokens", 0)) for c in calls), extra=self.task.extra(item))
+            tokens=sum(int(c["usage"].get("total_tokens", 0)) for c in calls), llm_calls=len(calls),
+            cached_calls=sum(1 for c in calls if c.get("cached")), extra=self.task.extra(item))
 
 
 def build_task(name: str) -> Task:
