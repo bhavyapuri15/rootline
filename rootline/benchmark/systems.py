@@ -235,12 +235,13 @@ def _compact_trace(trace: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
              **{k: e["data"][k] for k in keep if k in e["data"]}} for e in trace]
 
 
-def build_systems(index: KnowledgeIndex, llm: LLMClient | None) -> list[System]:
+def build_systems(index: KnowledgeIndex, llm: LLMClient | None, log_analyzer: Any = None) -> list[System]:
+    """`log_analyzer` (the analyze_logs tool) is given to the LLM agents, as in the service."""
     systems: list[System] = []
     if llm is not None:
         def llm_agent(**kw: Any) -> DiagnosisAgent:
             return DiagnosisAgent(index, diagnoser=LLMDiagnoser(llm), judge=LLMSupportJudge(llm),
-                                  rewriter=LLMRewriter(llm), **kw)
+                                  rewriter=LLMRewriter(llm), log_analyzer=log_analyzer, **kw)
         systems += [DirectLLM(llm), SinglePassRAG(llm, index, "vector"), SinglePassRAG(llm, index, "hybrid"),
                     AgentSystem("agent", llm_agent(retriever="hybrid"), True),
                     AgentSystem("agent_vector", llm_agent(retriever="vector"), True),

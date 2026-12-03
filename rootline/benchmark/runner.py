@@ -39,7 +39,7 @@ def code_fingerprint() -> str:
     """SHA-256 over the evaluated source (rootline/, eval/*.py, the Modelfile): identifies the exact code
     of a run even when it was not committed yet."""
     h = hashlib.sha256()
-    files = sorted([*(ROOT / "rootline").rglob("*.py"), *(EVAL_DIR).glob("*.py"), EVAL_DIR / "ollama" / "Modelfile"])
+    files = sorted([*(ROOT / "rootline").rglob("*.py"), *(EVAL_DIR).rglob("*.py"), EVAL_DIR / "ollama" / "Modelfile"])
     for f in files:
         if f.is_file():
             h.update(str(f.relative_to(ROOT)).encode() + b"\0" + f.read_bytes() + b"\0")
@@ -77,7 +77,7 @@ def _trap_cause(index: KnowledgeIndex, case: dict[str, Any]) -> str | None:
 def run_suite(split: str = "test", systems: list[str] | None = None, limit: int | None = None,
               out_root: Path = RESULTS_DIR, llm: LLMClient | None = None, offline: bool = False,
               price_in: float = 0.0, price_out: float = 0.0, note: str = "",
-              progress=print) -> Path:
+              progress=print, prefix: str = "", log_analyzer: Any = None) -> Path:
     cases = load_cases(split)[:limit] if limit else load_cases(split)
     index = KnowledgeIndex(load_knowledge_base())       # the curated seed KB only
     settings = LLMSettings()
@@ -86,7 +86,7 @@ def run_suite(split: str = "test", systems: list[str] | None = None, limit: int 
         if llm is None:
             raise SystemExit("No LLM configured (LLM_API_KEY, LLM_BASE_URL, LLM_MODEL in .env); "
                              "pass --offline to run only the non-LLM reference system.")
-    chosen: list[System] = [s for s in build_systems(index, None if offline else llm)
+    chosen: list[System] = [s for s in build_systems(index, None if offline else llm, log_analyzer)
                             if systems is None or s.name in systems]
     if not chosen:
         raise SystemExit(f"no systems selected from {systems}")
@@ -94,7 +94,7 @@ def run_suite(split: str = "test", systems: list[str] | None = None, limit: int 
         llm.complete("Reply with {}.", "{}", max_tokens=5)   # load the model before anything is timed
 
     now = datetime.now(UTC)
-    out = out_root / now.strftime("%Y%m%dT%H%M%SZ")
+    out = out_root / f"{prefix}{now.strftime('%Y%m%dT%H%M%SZ')}"
     (out / "outputs").mkdir(parents=True, exist_ok=False)
     config = {
         "notice": "Synthetic evaluation of the Rootline prototype. All cases and KB documents are synthetic.",
@@ -107,6 +107,7 @@ def run_suite(split: str = "test", systems: list[str] | None = None, limit: int 
         "data_sha256": data_fingerprint(),
         "seed": settings.seed, "price_per_million_tokens_usd": {"input": price_in, "output": price_out},
         "systems": [s.name for s in chosen], "python": sys.version.split()[0],
+        "log_analyzer": getattr(log_analyzer, "__name__", None) if log_analyzer is not None else None,
         # platform.platform() can start helper processes; these calls do not (C7)
         "platform": f"{platform.system()} {platform.release()} {platform.machine()}",
     }
@@ -164,6 +165,8 @@ def list_suites(out_root: Path = RESULTS_DIR) -> list[dict[str, Any]]:
         try:
             data = json.loads((d / SUITE_MARKER).read_text())
         except (OSError, ValueError):
+            continue
+        if data.get("suite", "safety") != "safety":     # the real-data suites have their own format
             continue
         suites.append({"run": d.name, "config": data.get("config", {}),
                        "systems": {k: {"metrics": v["metrics"], "retriever": v.get("retriever"),

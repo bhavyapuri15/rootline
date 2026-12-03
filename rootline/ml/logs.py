@@ -168,6 +168,19 @@ def count_matrix(events: Events, content_template: np.ndarray, n_templates: int)
     return x
 
 
+def session_features(templates: Sequence[str], block_ids: Sequence[str],
+                     progress: Callable[[str], None] = print) -> tuple[np.ndarray, np.ndarray]:
+    """Event-count vectors and labels (1 = anomaly) of the given sessions under fixed, already mined
+    templates (used to score held-out sessions with the saved detector)."""
+    events = load_events(progress)
+    label = {s.block_id: int(s.label == "Anomaly") for s in hdfs.load()}
+    matcher = TemplateMatcher(templates)
+    content_template = np.asarray([matcher.match(c) for c in events.contents], dtype=np.int64)
+    x_all = count_matrix(events, content_template, len(templates))
+    row = {b: i for i, b in enumerate(events.block_ids)}
+    return x_all[[row[b] for b in block_ids]], np.asarray([label[b] for b in block_ids])
+
+
 # --- 3./4. models --------------------------------------------------------------------------------
 
 class LRModel:
