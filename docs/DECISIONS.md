@@ -556,14 +556,150 @@ synthetic.
   reproduce the in-memory ranking exactly (same tokenizer, rank_bm25's formula, ties broken by
   insertion order; `tests/test_storage.py`), and `fts` remains available. Which lexical leg the
   hybrid uses is chosen on D1 dev (D35), not assumed.
-- **Equivalence:** on 300 D1 dev queries the Postgres index returned the same top 10 as the in-memory
-  index for BM25 (300/300) and the hybrid (300/300), and for the vector leg on 299/300. Exact score
-  ties (duplicate logbook records) are cut by insertion order after fetching 50 extra vector
-  candidates; the one remaining difference is float32 storage in pgvector.
+- **Equivalence (logged):** the D1 dev suite on Postgres (`eval/results/retrieval_dev_20261204T182900Z`)
+  against the Phase 3 in-memory run (`retrieval_dev_20261203T204108Z`): recall@5 is identical for all
+  seven systems and MRR@10 differs by at most 0.0003 (vector, base embedder). BM25 reproduces the
+  in-memory ranking exactly; exact score ties (duplicate logbook records) are cut by insertion order
+  after fetching 50 extra vector candidates. The remaining differences are float32 near-ties in
+  pgvector and the approximate HNSW search (D35, K16).
 - **Alternatives:** a separate vector database (Qdrant, FAISS files) next to Postgres (two stores to
   keep consistent, no transactional writes with the audit log); SQLite for tests (would not exercise
   pgvector, full text or the checkpointer, so tests run against Postgres: the Compose service locally,
   a service container in CI, one cloned database per test module).
+
+## D35. The hybrid's lexical leg is BM25; HNSW m = 32, ef_construction = 200
+
+- **Choice:** the hybrid fuses the SQL BM25 leg (not `ts_rank_cd` full text) with the vector leg. HNSW
+  indexes are built with m = 32 and ef_construction = 200 (pgvector defaults are 16 and 64), queried
+  with `ef_search` 200, after the corpus is loaded (`build_corpus`; `index` jobs REINDEX them).
+- **Evidence (D1 dev, 589 queries, Postgres):** BM25 alone recall@5 0.9745 vs full text 0.9491 and MRR@10
+  0.9172 vs 0.9123; hybrid (base) recall@5 0.9762 vs 0.9711, MRR@10 0.9381 vs 0.9370
+  (`retrieval_dev_20261204T182900Z` vs `retrieval_dev_20261204T183234Z`). The fine-tuned hybrid is a tie
+  within the CIs (MRR@10 0.9648 vs 0.9667). BM25 is kept because it is the lexical model all Phase 2/3
+  numbers were measured with and is not worse anywhere outside the CIs.
+- **HNSW parameters:** with the defaults (m = 16, ef_construction = 64; runs `retrieval_dev_20261204T181257Z`,
+  `181531Z`) rebuilding the index changed some vector results: MaintNet has many duplicate records, and
+  duplicates crowd the HNSW graph so some neighbours were unreachable. With m = 32 / ef_construction = 200
+  the suite logs HNSW against an exact scan (`hnsw_vs_exact_top10`): identical top 10 for 586/589 dev
+  queries with the base embedder (recall@10 0.9995) and 589/589 with the fine-tuned one.
+- **Alternatives:** IVFFlat (needs training on the data and re-training as it grows); exact scans only
+  (fine at this size, but not the architecture asked for); fts in the hybrid (simpler, worse on dev).
+
+## D36. One RQ queue on Redis for ingestion, indexing, training and evaluation
+
+- **Choice:** `rootline/jobs.py` defines four jobs, run by `python -m rootline.worker` (the `worker`
+  service): `ingest` (load a corpus into Postgres, as `make seed` does), `index` (add approved incidents
+  to the KB corpus, refresh the BM25 statistics, REINDEX the HNSW indexes), `train` (a Phase 2 component
+  on train/dev) and `evaluate` (an `eval.run` suite; the split defaults to dev). Parameters are checked
+  against an allow-list before enqueueing (known corpus, component, suite, split, limits), every job has
+  a timeout (index 30 min, ingest 1 h, train 12 h, evaluate 24 h) and keeps its result and failure for
+  7 days. Only reviewers can enqueue or read jobs (`POST/GET /api/v1/jobs`), and every enqueue is audited.
+- **Why RQ:** the jobs are long, CPU-bound Python functions with no fan-out; RQ needs only Redis (already
+  used for the cache and rate limits), and its `SimpleWorker` runs the real queue in-process in tests.
+- **Alternatives:** Celery (more machinery: broker plus result backend, beat; nothing here needs it),
+  Postgres-backed queues (one store fewer, but polling and no ready-made worker), FastAPI background tasks
+  (die with the API process and would block it on training).
+
+## D37. Every model call goes through one gateway
+
+- **Choice:** `ModelGateway` (rootline/llm/gateway.py) wraps the chat-completions client for the service,
+  the agents and the evaluation suites: response cache, retries, deadline, and token and cost accounting.
+  - **Cache:** keyed by `sha256` of the model, the model digest and the request (prompt, parameters), the
+    same key as the Phase 3 disk cache, so logged runs replay unchanged. Redis (`rootline:llm:<key>`) when
+    reachable, else the disk cache (`LLM_CACHE=redis|disk|none`); `python -m rootline.llm.gateway
+    import-disk-cache` copied the existing cache (13,869 entries) into Redis.
+  - **Retries:** only for transient errors (transport failure, HTTP 429 and 5xx): `LLM_RETRIES` (2) with
+    exponential backoff from `LLM_BACKOFF_S` (0.5 s, capped at 8 s, up to 10% jitter), within a total
+    deadline per call (`LLM_DEADLINE_S`, 180 s). Malformed output is not retried here (the agents handle
+    it).
+  - **Accounting:** every call records prompt and completion tokens, latency, cache hit and cost
+    (`LLM_PRICE_IN`/`LLM_PRICE_OUT` per million tokens; 0 for the local model). The run's `usage` (calls,
+    cache hits, tokens, cost) is stored with the run, returned by the API and exported as metrics.
+- **Alternatives:** a hosted proxy (LiteLLM and similar: another service, and the cache key would change);
+  retrying parse errors in the gateway (hides model problems the evaluation must see).
+
+## D38. Both agents are LangGraph graphs; approval is a checkpointed interrupt
+
+- **Choice:** the diagnosis agent (D8) and the D1/D4 task agent (D29) are LangGraph `StateGraph`s. The
+  service compiles the diagnosis graph with the Postgres checkpointer (`PostgresSaver`, tables created by
+  Alembic migration 0002, thread id = run id) and `require_approval=True`: after `finalize` or `abstain`
+  the run reaches `await_approval`, which calls `interrupt()`. The state is saved in Postgres and the run
+  is stored as awaiting approval. When a reviewer approves, edits or rejects the report, the service
+  resumes the run with `Command(resume=decision)`; the node records the decision and the run ends. A
+  failed resume is audited (`resume_run_failed`) and does not undo the review.
+- **Restart safety:** `tests/test_restart.py` starts the API as a real `uvicorn` process, pauses a run,
+  kills the process with SIGKILL, starts a new one on the same database and approves: the run resumes
+  from the checkpoint and its trace continues with the decision.
+- **calibrate node:** between `verify` and `finalize` the diagnosis graph records confidence signals and,
+  when a calibrator is configured, P(correct) with abstention below a threshold (as D32 for D1/D4). No
+  calibrator is fitted for D5 (K15). The extractor (D31; the gazetteer from MaintIE train) now tags
+  entity mentions in `parse_incident` (they are recorded in the report, not used for retrieval).
+- **Serialisation:** the checkpointer uses an explicit msgpack allow-list of the report and state types
+  (`checkpoint_serde()`), so a checkpoint cannot instantiate arbitrary classes on resume.
+- **Alternatives:** a status column and re-running the agent after approval (the run would not be the
+  one the reviewer saw); keeping the run in memory (lost on restart).
+
+## D39. JWT roles, upload validation and Redis rate limits
+
+- **Choice:** users live in Postgres with scrypt password hashes and one role, `engineer` or `reviewer`.
+  `POST /api/v1/auth/token` returns an HS256 JWT (8 h) signed with `ROOTLINE_JWT_SECRET` (environment
+  only, at least 32 characters; issuing or checking a token fails without it). Each request re-reads the user, so
+  a deleted user or a changed role invalidates old tokens. Engineers diagnose and read; only reviewers
+  approve, edit or reject reports, read the audit log and run jobs, and the reviewer recorded is the
+  token's subject (not a request field). The UI signs in through the API and hides review controls from
+  engineers.
+- **Uploads:** at most 5 files of 1 MB each; the extension and declared media type must agree (txt, log,
+  md, csv, json, pdf); text files must be UTF-8 with no NUL bytes, JSON must parse, PDFs must open with
+  pypdf, and at most 200,000 characters of text are kept; the request body is capped before parsing. Content stays untrusted data (C8).
+- **Rate limits:** fixed one-minute windows in Redis shared by all API processes: login 10 per client
+  address, diagnose 20 and all other API calls 300 per user (environment-configurable); 429 with
+  `Retry-After`. If Redis is down requests are let through and logged (the API is internal decision
+  support; availability wins over strict limits).
+- **Alternatives:** an identity provider / OAuth (no users outside this deployment yet); sessions in Redis
+  (stateful; JWT plus a user lookup gives revocation without that); limits in API memory (per process).
+
+## D40. Observability: JSON logs, OpenTelemetry spans, Prometheus metrics
+
+- **Logs:** one JSON object per line from api and worker with time, level, logger, message, request id,
+  run id and trace/span ids; every HTTP response carries `X-Request-ID`. Prompts, drafts and uploaded
+  content are not logged.
+- **Traces:** the agent's `Trace.span` opens an OpenTelemetry span per graph node and tool call
+  (`node:retrieve`, `tool:analyze_logs`, ...) under an `agent.run` span, with run id, kind and status;
+  free text (queries, drafts, model output, reasons) is dropped from span attributes. Export is OTLP HTTP
+  when `OTEL_EXPORTER_OTLP_ENDPOINT` is set; `make up-tracing` adds Jaeger (Compose profile `tracing`,
+  UI on 127.0.0.1:16686). Without an endpoint no exporter runs.
+- **Metrics:** `GET /metrics` (Prometheus text): HTTP latency by route and status, agent run latency, runs
+  by outcome, abstention rate (since the process started), model calls (by result and cache hit), tokens
+  (prompt/completion, cache hit), cost, and rate-limited requests by scope.
+- **Alternatives:** LangSmith or a hosted tracer (data leaves the machine); logging spans only (no
+  timing tree).
+
+## D41. CI eval gate: a fixed dev subset, thresholds from a logged dev run
+
+- **Choice:** `python -m eval.gate` (`make eval-smoke`, and the CI `eval-gate` job) runs, with no model
+  calls and no trained weights: the D5 offline agent on all 10 dev cases with the KB in Postgres, and D1
+  BM25, base-dense and hybrid retrieval of 200 dev queries (numpy `default_rng(0)`) over train records in
+  Postgres. Each metric is checked against a floor or ceiling in `eval/thresholds.json`; a crossed or
+  missing metric fails the gate. It runs in about 70 s locally.
+- **Thresholds:** written by `--write-thresholds` from the logged dev run `gate_dev_20261204T184940Z`
+  minus (or plus, for unsupported claims) a tolerance: 0.1 for D5 (one case of 10) and 0.02 for D1 (float32
+  and HNSW differences across CPUs). `tests/test_gate.py` checks that the file equals what the logged run
+  gives, so no threshold is typed by hand. Test data is never read (C1).
+- **Alternatives:** the full suites (about 17 h with the local model); a model in CI (no GPU, and cached
+  responses would not test prompt changes honestly).
+
+## D42. Docker Compose and GitHub Actions
+
+- **Compose:** `api`, `worker`, `postgres` (pgvector/pgvector:pg16) and `redis` (7, append-only), ports
+  bound to 127.0.0.1, secrets from `.env`; `jaeger` under the `tracing` profile. api and worker share one
+  image (CPU-only torch, built once by the api service). `make up`, `make down`, `make seed` (in the worker
+  container), `make test`, `make eval-smoke`. Trained models, raw datasets and caches are mounted from
+  `var/` (git-ignored), never baked into the image (C5).
+- **CI:** job `test` runs `make test` (ruff, mypy, pytest) against Postgres and Redis service containers
+  after downloading the public datasets (checksums pinned; cached); job `eval-gate` runs the D41 gate
+  with a 10-minute step timeout and uploads the run as an artifact. The CI database password is a fixed
+  throwaway value for the ephemeral service container.
+- **Alternatives:** testcontainers inside pytest (slower, needs Docker in Docker on CI); SQLite in CI (D34).
 
 ## Known issues
 
@@ -616,12 +752,13 @@ synthetic.
   of the 216 novel dev questions correctly against 24.1% chance (2-5 options per question), and the
   calibrated confidence ranks them weakly (AUROC 0.586). D4 accuracy overall mostly reflects facts
   retrieved from train answers.
-- **K10. Two agent loops.** The D1/D4 task agent (D29) and the LangGraph diagnosis agent (D8, used
-  for D5 and the service) share retrieval, untrusted-content wrapping and verify-then-retry, but are
-  separate code with different verification (deterministic matching vs the model as support judge).
-  Phase 3 reports each on the data it was built for (D30); Phase 4 merges them.
-- **K11. The extractor is not yet used by the agent.** `rootline/agent/extraction.py` is evaluated
-  on D2 only; `parse_incident` does not call it yet (Phase 4).
+- **K10. Two agent graphs.** The D1/D4 task agent (D29) and the diagnosis agent (D8, used for D5 and the
+  service) are both LangGraph graphs since Phase 4 (D38) and share retrieval, untrusted-content wrapping,
+  verify-then-retry and a calibrate node, but remain separate graphs with different verification
+  (deterministic matching vs the model as support judge). Each is evaluated on the data it was built for.
+- **K11. Resolved in Phase 4: the extractor is used by the agent.** `parse_incident` tags entity
+  mentions with the gazetteer extractor built from MaintIE train (D38). The mentions are recorded in the
+  report; retrieval does not use them yet, so they do not change any evaluated number.
 - **K12. Evidence can mislead the 3B model on D4.** On "which sensor is relevant" test questions the
   agent chose an option that a retrieved fact calls not relevant in 65 of 198 cases (hybrid RAG 71
   of 197, vector RAG 33 of 196), and on novel questions it is below the model without retrieval
@@ -636,3 +773,10 @@ synthetic.
   0.754 vs 0.847 (-0.093 [-0.134, -0.051]); most errors are span boundaries on compound names. Only
   the model finds relations (F1 0.439). A combination (dictionary entities, model relations) has not
   been built or evaluated.
+- **K15. No calibrator for the diagnosis agent.** The calibrate node (D38) records confidence signals on
+  every D5 run, but no P(correct) model is fitted: the synthetic dev split has 10 cases, too few to fit
+  or check one, and test cannot be used (C1). Abstention on D5 still relies on the verify step (K4).
+- **K16. Vector results can differ slightly from the in-memory index.** pgvector stores float32 and HNSW
+  is approximate; candidates are re-sorted by (score, id), but near-ties can still swap and HNSW can miss
+  a neighbour (3 of 589 D1 dev queries differ from an exact scan with the base embedder; D35). The
+  Phase 4 behaviour check reports the effect on the test numbers.

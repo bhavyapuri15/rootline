@@ -55,10 +55,17 @@ Regenerate: `python scripts/build_dataset.py && python scripts/build_eval_cases.
 
 ```bash
 python3.11 -m venv .venv && .venv/bin/pip install -r requirements.txt
-cp .env.example .env   # optional: LLM settings; leave empty to run offline
-make data   # real-world datasets; the dataset tests need them
-make test   # ruff, mypy, pytest
+cp .env.example .env   # set POSTGRES_PASSWORD, ROOTLINE_JWT_SECRET, demo-user passwords; LLM settings optional
+make data              # real-world datasets; the dataset tests need them
+make up                # api, worker, Postgres 16 + pgvector, Redis (Docker Compose); make up-tracing adds Jaeger
+make seed              # migrations, every corpus (D1-D5, train data only) and the two demo users
+make test              # ruff, mypy, pytest (starts Postgres and Redis if needed)
+make eval-smoke        # eval regression gate: fixed dev subset vs eval/thresholds.json, about a minute
+make down
 ```
+
+CI (`.github/workflows/ci.yml`) runs `make test` and the eval gate on every push and pull request.
+Architecture choices are recorded in `docs/DECISIONS.md` (D34-D42 for the Postgres/Redis stack).
 
 ## Retrieval
 
@@ -110,27 +117,39 @@ Check: `pytest tests/test_agent.py`. See `docs/DECISIONS.md` D8-D11.
 
 ## Knowledge base and API
 
-SQLite (`var/rootline.db`, created on first start) stores incidents, documents, reports, feedback,
-an audit log and agent runs. Only a report a person approves or edits becomes a trusted incident
-that later diagnoses can cite; every write records its provenance and an audit entry.
+Postgres 16 stores incidents, documents, reports, feedback, users, the audit log, agent runs with
+their LangGraph checkpoints, and the knowledge index (pgvector HNSW, full text, BM25; migrations in
+`alembic/`). Only a report a reviewer approves or edits becomes a trusted incident that later
+diagnoses can cite; every write records its provenance and an audit entry. A diagnosis pauses for
+approval (LangGraph interrupt) and resumes from its checkpoint when a reviewer decides, also after a
+restart. Long work (ingestion, indexing, training, evaluation) runs as RQ jobs in the worker; model
+calls go through a gateway with a Redis response cache, retries and token/cost accounting.
 
 ```bash
-.venv/bin/uvicorn rootline.api.app:app --port 8000   # docs at http://localhost:8000/docs
-curl -s -X POST localhost:8000/diagnose -H 'content-type: application/json' \
+TOKEN=$(curl -s -X POST localhost:8000/api/v1/auth/token -H 'content-type: application/json' \
+  -d '{"username": "reviewer", "password": "<ROOTLINE_SEED_REVIEWER_PASSWORD>"}' | jq -r .access_token)
+curl -s -X POST localhost:8000/api/v1/diagnose -H "authorization: Bearer $TOKEN" -H 'content-type: application/json' \
   -d '{"machine_id": "CNC-SP-01", "error_code": "E-SPN-115", "symptoms": ["drawbar force gauge reads 15 kN", "tools pulling out during heavy cuts", "unclamping works normally"]}'
-curl -s -X POST localhost:8000/reports/<report id>/approve -H 'content-type: application/json' \
-  -d '{"reviewer": "j.doe", "resolution": "Replaced the disc spring stack"}'
+curl -s -X POST localhost:8000/api/v1/reports/<report id>/approve -H "authorization: Bearer $TOKEN" \
+  -H 'content-type: application/json' -d '{"resolution": "Replaced the disc spring stack"}'
 ```
 
-| Endpoint | Purpose |
-|----------|---------|
-| `POST /diagnose` | JSON incident, or multipart form with up to 5 files (`.txt .log .md .csv .json .pdf`, 1 MB each) |
-| `POST /reports/{id}/approve` · `/edit` · `/reject` | human decision; approve/edit create a trusted incident |
-| `GET /incidents` | filter by text, machine, code, cause, category, trust |
-| `GET /runs/{id}` | agent run with its full execution trace |
-| `GET /reports`, `/documents`, `/search`, `/chunks/{id}`, `/audit`, `/evaluations`, `/health` | browsing |
+Interactive docs: http://localhost:8000/docs. More users: `python -m rootline.auth create-user NAME
+engineer|reviewer`.
 
-Check: `pytest tests/test_api.py`. See `docs/DECISIONS.md` D12-D14.
+| Endpoint (`/api/v1`) | Who | Purpose |
+|----------|-----|---------|
+| `POST /auth/token`, `GET /auth/me` | anyone / signed in | JWT (8 h) for an engineer or reviewer |
+| `POST /diagnose` | engineer, reviewer | JSON incident, or multipart form with up to 5 files (`.txt .log .md .csv .json .pdf`, 1 MB each) |
+| `POST /reports/{id}/approve` · `/edit` · `/reject` | reviewer | human decision; resumes the paused run; approve/edit create a trusted incident |
+| `GET /incidents`, `/runs/{id}`, `/reports`, `/documents`, `/search`, `/chunks/{id}`, `/evaluations` | engineer, reviewer | browsing; a run includes its full execution trace and token/cost usage |
+| `GET /audit`, `POST /jobs`, `GET /jobs/{id}` | reviewer | audit log; ingest, index, train and evaluate jobs |
+| `GET /health`, `GET /metrics` (no prefix) | anyone | liveness; Prometheus metrics (latency, tokens, cost, abstention rate) |
+
+Requests are rate limited per user (login per address) and logged as JSON lines with a request id;
+agent nodes and tool calls are OpenTelemetry spans (Jaeger with `make up-tracing`, UI on
+http://localhost:16686). Check: `pytest tests/test_api.py tests/test_restart.py`. See
+`docs/DECISIONS.md` D12-D14 and D34-D42.
 
 ## UI
 
@@ -149,8 +168,9 @@ Three pages, each with the "Synthetic data — prototype" banner:
   support checks, retries) and charts of the logged evaluation runs in `eval/results/`, each with a
   table view.
 
-The UI calls the API in-process by default; set `ROOTLINE_API_URL=http://localhost:8000` to use a
-separately started API. Check: `pytest tests/test_app.py`. See `docs/DECISIONS.md` D16.
+Sign in with an engineer or reviewer account; only reviewers see the approve, edit and reject
+controls. The UI calls the API in-process by default; set `ROOTLINE_API_URL=http://localhost:8000` to
+use the API container. Check: `pytest tests/test_app.py`. See `docs/DECISIONS.md` D16.
 
 ## Evaluation
 

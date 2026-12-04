@@ -11,7 +11,7 @@ parse_incident extracts identifiers, symptoms and (with an extractor, D2-trained
 analyze_logs (M3) runs once, when the incident has a log excerpt and a trained log-anomaly detector
 is configured; its result is attached to the report and the trace. calibrate records the confidence
 signals of the verified draft and, when a calibrator is configured, its P(correct) (abstaining below
-`abstain_below`); no calibrator is fitted for the synthetic KB (docs/DECISIONS.md K13).
+`abstain_below`); no calibrator is fitted for the synthetic KB (docs/DECISIONS.md K15).
 
 With a checkpointer (Postgres in the service) and `require_approval`, every report run pauses in
 await_approval (a LangGraph interrupt). The paused state is stored in Postgres, so a reviewer's
