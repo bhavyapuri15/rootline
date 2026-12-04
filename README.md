@@ -14,7 +14,8 @@ approves, edits or rejects every suggestion; Rootline never executes machine com
 
 Status: synthetic dataset, retrieval (BM25, FAISS vector, hybrid RRF), the diagnosis agent, the
 SQLite knowledge base with human review, the API, the evaluation runner and the Streamlit UI are in
-place. The system comparison on the test split is reported in `EVALUATION.md`.
+place; trained components (M1-M4) and the Phase 3 evaluation on the real datasets D1-D4 and the
+synthetic adversarial set D5 are reported in [docs/EVALUATION.md](docs/EVALUATION.md).
 
 ## Real-world datasets
 
@@ -153,23 +154,34 @@ separately started API. Check: `pytest tests/test_app.py`. See `docs/DECISIONS.m
 
 ## Evaluation
 
-The comparison uses a local model through Ollama (any chat-completions endpoint works):
+Every suite, system and ablation runs on the test split with one command; results and definitions
+are in [docs/EVALUATION.md](docs/EVALUATION.md). It needs a local model through Ollama (any
+chat-completions endpoint works), the raw datasets (`make data`) and the Phase 2 artefacts (`make ml`):
 
 ```bash
 brew install ollama && ollama serve &                 # or install Ollama from ollama.com
 ollama pull qwen2.5:3b && ollama create rootline-qwen2.5-3b -f eval/ollama/Modelfile
 # .env: LLM_API_KEY=local-ollama  LLM_BASE_URL=http://127.0.0.1:11434/v1  LLM_MODEL=rootline-qwen2.5-3b
-.venv/bin/python -m eval.run                          # all systems on the test split
-.venv/bin/python -m eval.run --split dev              # development split: tuning happens here only
-.venv/bin/python -m eval.compare eval/results/<a> eval/results/<b>   # re-run check
+make eval                                             # every suite on the test split
+make eval-dev                                         # development split: tuning happens here only
+.venv/bin/python -m eval.run --suite diagnosis --split dev --limit 20   # one suite, smoke run
+.venv/bin/python -m eval.report eval/results/<run>    # markdown tables of a run
+.venv/bin/python -m eval.compare eval/results/<a> eval/results/<b>      # re-run check (safety runs)
 ```
 
-Each run writes `eval/results/<UTC time>/` (`config.json`, `outputs/<system>.jsonl`,
-`metrics.json`); the Trace & Evaluation page charts it. `scripts/run_eval.py` still runs a single
-agent configuration. See `EVALUATION.md` and `docs/DECISIONS.md` D17.
+Each suite writes `eval/results/<suite>_<split>_<UTC time>/` (`config.json`, `metrics.json`,
+`outputs/`); the Trace & Evaluation page charts the safety runs. The earlier synthetic-only runs are
+kept in `eval/results/archive/` and are superseded.
 
-Test-split result (run `eval/results/20261202T113307Z`, Qwen2.5-3B, re-run identical): retrieval
-lifts accuracy from 20% (direct LLM) to 50–57%; the full agent (53%) does not beat single-pass
-vector RAG (53%) on accuracy, but has fewer unsupported claims (2% vs 5–9%) and resisted all 4
-injection cases. No LLM system abstained on any of the 7 cases that call for it.
+Headline test results (Qwen2.5-3B, 95% bootstrap intervals; runs listed in docs/EVALUATION.md):
 
+| Effect | Result |
+|---|---|
+| Calibrated confidence (M4), D4 failure reasoning, 500 questions | ECE 0.259 -> 0.034 (-0.225 [-0.274, -0.137]); abstaining below 0.5 answers 49.2% with 0.988 accuracy (0.688 when answering all) |
+| Retrieval over train records vs the model alone | D1 issue type 0.837 -> 0.967 (+0.130 [+0.074, +0.184]); D4 0.532 -> 0.688 (+0.156 [+0.072, +0.231]) |
+| Fine-tuned retriever (M1), D1 | MRR@10 0.920 -> 0.965 (+0.045 [+0.024, +0.079]); agent accuracy +0.043 [+0.019, +0.085] |
+
+Where the agent does not beat a baseline: on D1 it equals one-pass vector RAG; on D4 novel
+questions the model alone scores higher; on D2 the dictionary baseline beats few-shot entity
+extraction; on D5 no LLM system abstains when it should. Details and eight analysed errors are in
+docs/EVALUATION.md.

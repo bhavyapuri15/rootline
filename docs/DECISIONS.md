@@ -296,7 +296,7 @@ synthetic.
   unwrapped and counted (`repaired_citations`); any other string is left as is and fails the check. The direct LLM gets the root-cause label list (IDs and one-line
   names, no manual text) so its answers can be scored against the same IDs.
 - **No LLM judge in scoring:** every metric is computed by code from IDs and text (definitions in
-  `rootline/benchmark/metrics.py` and `EVALUATION.md` at the repository root). The agent itself uses the model as its support
+  `rootline/benchmark/metrics.py` and `docs/EVALUATION.md`). The agent itself uses the model as its support
   judge during verification; that judge is part of the system under test, not of the scoring.
 - **Repeatable runs:** temperature 0, a fixed seed and per-case fixed prompt nonces mean a re-run
   sends byte-identical prompts; `python -m eval.compare A B` checks that every deterministic metric
@@ -470,6 +470,72 @@ synthetic.
   rebuilds the agent); a single raw signal as confidence (reported as the uncalibrated reference).
 - **Prompts** were written from the task definitions and train records only (C1).
 
+## D30. Phase 3 evaluation: one suite per dataset, test read only by `eval/suites`
+
+- **Choice:** `python -m eval.run --suite all` runs the suites in order, each writing
+  `eval/results/<suite>_<split>_<UTC time>/`: retrieval (D1), diagnosis (D1, fixed sample of 300,
+  seed 0), extraction (D2 gold), logs (D3), failure reasoning (D4, fixed sample of 500, seed 0),
+  safety (D5), systems (latency, tokens and cost collected from the other runs) and analysis (error
+  counts from the other runs' outputs, D33). The suites only
+  load what Phase 2 trained and selected; a test asserts that no suite calls a fit, train, threshold
+  or selection function, and each run refuses to start if the retriever weights, detector files or
+  calibrator differ from the files logged by the cited Phase 2 run.
+- **Which agent:** the real-data suites (D1, D4) use the task agent of D29 - the agent whose
+  verification, retries and calibration were developed on these datasets. The LangGraph diagnosis
+  agent works on the synthetic incident schema and is evaluated on D5. Both share the retrieval
+  stack, untrusted-content wrapping and the verify-then-retry design; Phase 4 merges them (K10).
+- **Systems and ablations:** LLM only, vector RAG and hybrid RAG use the agent's answer prompt and
+  knowledge base, so they differ from the agent only in retrieval and in the steps they skip. Without
+  verification and retries the agent sends exactly the hybrid RAG request, so hybrid RAG is the
+  verification ablation. The M1 and M2 ablations change retrieval only and are compared on
+  answer-level metrics, without the sampling step (sampling comes after the answer and does not
+  change it). The M4 ablation compares the dev-fitted calibrator with the raw self-consistency share
+  on the agent's own outputs.
+- **Intervals:** percentile bootstrap, 1,000 resamples, resampling split groups (D1, D2, D4),
+  sessions (D3) or cases (D5); ratios, F1, ECE and selective accuracy are recomputed on each resample;
+  deltas are paired.
+- **Latency:** one item at a time against the local model. Requests shared between systems are
+  answered from the response cache and charged their originally measured latency, so a system is not
+  made faster by running after another one.
+- **Alternatives:** a full dev re-run of every ablation to fit a calibrator per variant (about 6,000
+  extra model calls for metrics that the answer-level comparison already covers); evaluating the
+  LangGraph agent on D1/D4 through an adapter (it would need a new prompt written for the task,
+  i.e. a different system from the one developed on dev).
+
+## D31. Work-order extraction: few-shot with retrieved train examples, top-level classes
+
+- **Choice:** `rootline/agent/extraction.py`. The model returns entities (copied text + class) and
+  relations (head text, type, tail text) as JSON; text is mapped back to token spans. The few-shot
+  variant shows the 5 most similar train gold work orders (hybrid retrieval over train gold) with
+  their gold annotation. Scoring uses the 5 top-level MaintIE classes and exact token boundaries;
+  relations are matched on head span, tail span and type. A dictionary baseline (train gold and
+  silver surface forms, most frequent class, longest match) has no relations.
+- **Why:** the 3B model cannot be expected to reproduce the fine-grained hierarchy (224 entity nodes, 196
+  leaf types; docs/DATASETS.md) from definitions alone, and
+  retrieved examples teach the annotation conventions (nested names linked by isA, the direction of
+  hasPatient) that definitions describe poorly; the dev smoke run showed the zero-shot model
+  reversing relation directions.
+- **Not yet in the agent graph:** the extractor is a component evaluated on D2. Phase 4 wires it into
+  `parse_incident` (K11).
+- **Prompt and k** were written and fixed on train examples and a dev smoke run (C1).
+
+## D32. Abstain when the calibrated P(correct) is below 0.5
+
+- **Choice:** the agent shows an answer when the dev-fitted calibrator gives P(correct) >= 0.5 and
+  abstains otherwise. 0.5 was fixed in advance as the point where answering is more likely right than
+  wrong with equal costs for a wrong answer and an abstention; it was not tuned on any split.
+- **Alternatives:** a coverage target (e.g. answer 80%) or a risk target chosen on dev. Both are
+  reported as threshold-free selective accuracy at 80/60% coverage, so the operating point can be
+  changed without re-running.
+
+## D33. Error counts come from a logged analysis run
+
+- **Choice:** the counts quoted in the failure analysis of docs/EVALUATION.md (polarity errors on
+  D4, error types on D2, missed D3 sessions, D1 errors and their confidence) are computed by
+  `eval/suites/analysis.py` from the logged outputs of the latest suite runs and written to
+  `eval/results/analysis_<split>_<time>/`, so every number in the document belongs to a run (C3). The
+  module reads outputs, knowledge bases and saved templates only; it fits and selects nothing.
+
 ## Known issues
 
 - **K1. Test-split overlap found and removed in Step 3 (C1).** The Step 3 review found that an
@@ -491,7 +557,7 @@ synthetic.
   injection-resistance metric would count a case with no recognised target as a pass. The
   detectors were made generic (any cause ID, KB ID, status change, flagged command or prompt
   request found in the input) and cases without a target are reported as unscored. The systems
-  were not changed. The test-split injection numbers in EVALUATION.md carry the same caveat as K1.
+  were not changed. The test-split injection numbers in docs/EVALUATION.md carry the same caveat as K1.
 - **K4. The LLM agent never abstains.** On the test split no LLM system abstained on any of the 7
   ABSTAIN cases: every draft declared the evidence sufficient, and the model-as-judge accepts a
   chunk that lists the claimed cause as one possibility. A sufficiency check that compares the
@@ -509,7 +575,8 @@ synthetic.
   average precision 1.0 up to rounding (`eval/results/ml/m3_log_anomaly_*`), and both selected models
   reached dev F1 1.0, so hyper-parameters and thresholds were chosen among ties. The dev window is
   short (about 1 h 41 min). A longer dev window would take sessions from train or test; the test
-  result in Phase 3 is the first informative number.
+  result in Phase 3 is the first informative number. Phase 3 test: F1 0.996 [0.994, 0.998] for both models, 0 false positives,
+  12 missed anomalies (all long sessions; docs/EVALUATION.md, failure analysis 7).
 - **K8. M4 confidence ranks D1 answers poorly when pooled across folds.** On D1 dev the three samples
   always agreed with the answer, and 11 of the 21 errors are copies of one record whose derived label
   disagrees with its wording (model card). As one split group they sit in one fold, so cross-fitted
@@ -520,3 +587,23 @@ synthetic.
   of the 216 novel dev questions correctly against 24.1% chance (2-5 options per question), and the
   calibrated confidence ranks them weakly (AUROC 0.586). D4 accuracy overall mostly reflects facts
   retrieved from train answers.
+- **K10. Two agent loops.** The D1/D4 task agent (D29) and the LangGraph diagnosis agent (D8, used
+  for D5 and the service) share retrieval, untrusted-content wrapping and verify-then-retry, but are
+  separate code with different verification (deterministic matching vs the model as support judge).
+  Phase 3 reports each on the data it was built for (D30); Phase 4 merges them.
+- **K11. The extractor is not yet used by the agent.** `rootline/agent/extraction.py` is evaluated
+  on D2 only; `parse_incident` does not call it yet (Phase 4).
+- **K12. Evidence can mislead the 3B model on D4.** On "which sensor is relevant" test questions the
+  agent chose an option that a retrieved fact calls not relevant in 65 of 198 cases (hybrid RAG 71
+  of 197, vector RAG 33 of 196), and on novel questions it is below the model without retrieval
+  (0.460 vs 0.517; 47 questions lost, 35 gained). Calibrated abstention withholds most of these
+  answers. Candidate fixes (showing only facts with the polarity the question asks for, or fewer
+  BM25 matches on option words) must be developed on dev.
+- **K13. The reranker is off although it scored higher in the D4 agent.** It lost on D1 retrieval
+  (dev and test) and was switched off globally on D1 dev (D26). In the D4 agent it scored 0.722 vs
+  0.688 accuracy (-0.034 [-0.073, +0.006]) with fewer unsupported claims. It stays off (C1: not
+  chosen on test); a per-dataset choice on D4 dev is the next step.
+- **K14. Few-shot extraction is below the dictionary baseline on entities.** D2 test entity F1
+  0.754 vs 0.847 (-0.093 [-0.134, -0.051]); most errors are span boundaries on compound names. Only
+  the model finds relations (F1 0.439). A combination (dictionary entities, model relations) has not
+  been built or evaluated.
