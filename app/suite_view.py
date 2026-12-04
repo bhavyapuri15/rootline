@@ -68,7 +68,7 @@ def render(suites: list[dict[str, Any]], series: list[str]) -> None:
     st.subheader("Results")
     st.dataframe(table, hide_index=True, width="stretch")
     st.caption("n/a: the metric does not apply (no retrieval, nothing cited, or no case in its denominator). "
-               "Definitions are in EVALUATION.md.")
+               "Definitions are in docs/EVALUATION.md.")
 
     # one small chart per metric, systems in a fixed order, the full agent highlighted
     st.subheader("Quality metrics")

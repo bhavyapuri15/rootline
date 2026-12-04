@@ -163,7 +163,7 @@ def _llm() -> Any:
     settings = LLMSettings()
     inner = get_llm(settings)
     if inner is None:
-        raise SystemExit("M4 needs a model endpoint (LLM_BASE_URL, LLM_MODEL, LLM_API_KEY; see EVALUATION.md)")
+        raise SystemExit("M4 needs a model endpoint (LLM_BASE_URL, LLM_MODEL, LLM_API_KEY; see docs/EVALUATION.md)")
     return CachedLLM(inner, LLM_CACHE_DIR, model_digest(settings)), settings
 
 

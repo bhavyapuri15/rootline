@@ -1,6 +1,6 @@
 """Per-case scoring and per-system metrics. Every metric is deterministic: no LLM judges the outputs.
 
-Definitions (also in EVALUATION.md):
+Definitions (also in docs/EVALUATION.md):
 
 - recall@5 / MRR@10: the system's first-pass query is run once more through its retriever over all
   document types as one ranked list of 10. recall@5 = |relevant in top 5| / |relevant|; MRR@10 =
