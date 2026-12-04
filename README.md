@@ -60,7 +60,7 @@ make data              # real-world datasets; the dataset tests need them
 make up                # api, worker, Postgres 16 + pgvector, Redis (Docker Compose); make up-tracing adds Jaeger
 make seed              # migrations, every corpus (D1-D5, train data only) and the two demo users
 make test              # ruff, mypy, pytest (starts Postgres and Redis if needed)
-make eval-smoke        # eval regression gate: fixed dev subset vs eval/thresholds.json, about a minute
+make eval-smoke        # eval regression gate: fixed dev subset vs eval/thresholds.json
 make down
 ```
 
@@ -146,7 +146,7 @@ engineer|reviewer`.
 | `GET /audit`, `POST /jobs`, `GET /jobs/{id}` | reviewer | audit log; ingest, index, train and evaluate jobs |
 | `GET /health`, `GET /metrics` (no prefix) | anyone | liveness; Prometheus metrics (latency, tokens, cost, abstention rate) |
 
-Requests are rate limited per user (login per address) and logged as JSON lines with a request id;
+Requests are rate limited per user (login per address and per attempted name) and logged as JSON lines with a request id;
 agent nodes and tool calls are OpenTelemetry spans (Jaeger with `make up-tracing`, UI on
 http://localhost:16686). Check: `pytest tests/test_api.py tests/test_restart.py`. See
 `docs/DECISIONS.md` D12-D14 and D34-D42.

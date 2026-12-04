@@ -11,7 +11,9 @@ task agent):
 
 Each re-run is compared with its Phase 3 run by `python -m eval.check_runs <phase 3 run> <re-run>`;
 the output is in `comparison_<re-run>.json`. The gate run `gate_dev_*` is `make eval-smoke` (dev only).
-All data is public research data (D1, D3) and nothing here was used to choose a parameter (C1).
+All data is public research data (D1, D3). No parameter, threshold or prompt was chosen with these
+test runs (C1). One code change was prompted by this check: the BM25 determinism fix in point 3, which
+removes plan-dependent tie-breaking, chooses nothing, and is tested on synthetic records.
 
 | Suite | Phase 3 run | Re-run | Metrics inside the Phase 3 95% CI | Items |
 |---|---|---|---|---|

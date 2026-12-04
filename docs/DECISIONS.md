@@ -601,6 +601,8 @@ synthetic.
   against an allow-list before enqueueing (known corpus, component, suite, split, limits), every job has
   a timeout (index 30 min, ingest 1 h, train 12 h, evaluate 24 h) and keeps its result and failure for
   7 days. Only reviewers can enqueue or read jobs (`POST/GET /api/v1/jobs`), and every enqueue is audited.
+  Jobs and results are stored in Redis as JSON (RQ's `JSONSerializer`, not the default pickle), so
+  nothing read back from Redis can run code in the worker or the API.
 - **Why RQ:** the jobs are long, CPU-bound Python functions with no fan-out; RQ needs only Redis (already
   used for the cache and rate limits), and its `SimpleWorker` runs the real queue in-process in tests.
 - **Alternatives:** Celery (more machinery: broker plus result backend, beat; nothing here needs it),
@@ -614,7 +616,7 @@ synthetic.
   - **Cache:** keyed by `sha256` of the model, the model digest and the request (prompt, parameters), the
     same key as the Phase 3 disk cache, so logged runs replay unchanged. Redis (`rootline:llm:<key>`) when
     reachable, else the disk cache (`LLM_CACHE=redis|disk|none`); `python -m rootline.llm.gateway
-    import-disk-cache` copied the existing cache (13,869 entries) into Redis.
+    import-disk-cache` copies the existing disk cache into Redis.
   - **Retries:** only for transient errors (transport failure, HTTP 429 and 5xx): `LLM_RETRIES` (2) with
     exponential backoff from `LLM_BACKOFF_S` (0.5 s, capped at 8 s, up to 10% jitter), within a total
     deadline per call (`LLM_DEADLINE_S`, 180 s). Malformed output is not retried here (the agents handle
@@ -651,7 +653,8 @@ synthetic.
 - **Choice:** users live in Postgres with scrypt password hashes and one role, `engineer` or `reviewer`.
   `POST /api/v1/auth/token` returns an HS256 JWT (8 h) signed with `ROOTLINE_JWT_SECRET` (environment
   only, at least 32 characters; issuing or checking a token fails without it). Each request re-reads the user, so
-  a deleted user or a changed role invalidates old tokens. Engineers diagnose and read; only reviewers
+  a deleted user, a changed role or a changed password invalidates old tokens (the token carries a
+  fingerprint of the salted password hash). Engineers diagnose and read; only reviewers
   approve, edit or reject reports, read the audit log and run jobs, and the reviewer recorded is the
   token's subject (not a request field). The UI signs in through the API and hides review controls from
   engineers.
@@ -659,8 +662,9 @@ synthetic.
   md, csv, json, pdf); text files must be UTF-8 with no NUL bytes, JSON must parse, PDFs must open with
   pypdf, and at most 200,000 characters of text are kept; the request body is capped before parsing. Content stays untrusted data (C8).
 - **Rate limits:** fixed one-minute windows in Redis shared by all API processes: login 10 per client
-  address, diagnose 20 and all other API calls 300 per user (environment-configurable); 429 with
-  `Retry-After`. If Redis is down requests are let through and logged (the API is internal decision
+  address and 10 per attempted user name (against guessing one account from many addresses), diagnose 20 and all other API calls 300 per user (environment-configurable); 429 with
+  `Retry-After`. A failed login is audited with the actor `anonymous` and the attempted name as data.
+  If Redis is down requests are let through and logged (the API is internal decision
   support; availability wins over strict limits).
 - **Alternatives:** an identity provider / OAuth (no users outside this deployment yet); sessions in Redis
   (stateful; JWT plus a user lookup gives revocation without that); limits in API memory (per process).
@@ -671,8 +675,10 @@ synthetic.
   run id and trace/span ids; every HTTP response carries `X-Request-ID`. Prompts, drafts and uploaded
   content are not logged.
 - **Traces:** the agent's `Trace.span` opens an OpenTelemetry span per graph node and tool call
-  (`node:retrieve`, `tool:analyze_logs`, ...) under an `agent.run` span, with run id, kind and status;
-  free text (queries, drafts, model output, reasons) is dropped from span attributes. Export is OTLP HTTP
+  (`node:retrieve`, `tool:analyze_logs`, ...) under an `agent.run` span, with run id, kind and status.
+  Span attributes are an allow-list: numbers, flags and identifier-like strings (chunk, cause and run
+  ids, statuses); free text (queries, drafts, model output, errors, rationales, entity mentions) is
+  never exported, because incident and document text is untrusted (C8). Export is OTLP HTTP
   when `OTEL_EXPORTER_OTLP_ENDPOINT` is set; `make up-tracing` adds Jaeger (Compose profile `tracing`,
   UI on 127.0.0.1:16686). Without an endpoint no exporter runs.
 - **Metrics:** `GET /metrics` (Prometheus text): HTTP latency by route and status, agent run latency, runs
@@ -687,7 +693,7 @@ synthetic.
   calls and no trained weights: the D5 offline agent on all 10 dev cases with the KB in Postgres, and D1
   BM25, base-dense and hybrid retrieval of 200 dev queries (numpy `default_rng(0)`) over train records in
   Postgres. Each metric is checked against a floor or ceiling in `eval/thresholds.json`; a crossed or
-  missing metric fails the gate. It runs in about 70 s locally.
+  missing metric fails the gate. It runs in a few minutes, well inside the 10-minute CI budget.
 - **Thresholds:** written by `--write-thresholds` from the logged dev run `gate_dev_20261204T184940Z`
   minus (or plus, for unsupported claims) a tolerance: 0.1 for D5 (one case of 10) and 0.02 for D1 (float32
   and HNSW differences across CPUs). `tests/test_gate.py` checks that the file equals what the logged run
@@ -787,3 +793,7 @@ synthetic.
   is approximate; candidates are re-sorted by (score, id), but near-ties can still swap and HNSW can miss
   a neighbour (3 of 589 D1 dev queries differ from an exact scan with the base embedder; D35). The
   effect on the test numbers is in `eval/results/phase4_check/README.md`.
+- **K17. Redis has no password.** Redis is bound to 127.0.0.1 and on the Compose network only; jobs
+  and results are JSON and cached model responses are schema-validated, so a process with access to it
+  cannot run code through it, but it could delete or overwrite cache entries and rate-limit counters.
+  `requirepass` with the password in `.env` is the next hardening step.
