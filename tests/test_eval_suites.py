@@ -235,3 +235,25 @@ def test_suites_index_train_records_only():
     """Every knowledge base or example index a suite builds comes from train ids (assert_train_only)."""
     for name in ("retrieval.py", "extraction.py"):
         assert "assert_train_only" in (SUITES_DIR / name).read_text()
+
+
+def test_analysis_counts_d1_agent_errors(tmp_path: Path):
+    """The error analysis reads logged outputs only and counts shown errors and label-consistent
+    citations as defined."""
+    from eval.suites import analysis
+
+    rows = [
+        {"id": "1", "gold": "leak", "answer": "leak", "correct": True, "confidence": 0.9,
+         "self_consistency": 1.0, "cited": ["a"], "supported": ["a"], "cited_relevant": ["a"]},
+        {"id": "2", "gold": "leak", "answer": "crack", "correct": False, "confidence": 0.8,
+         "self_consistency": 1.0, "cited": ["b", "c"], "supported": ["b", "c"], "cited_relevant": []},
+        {"id": "3", "gold": "other", "answer": "crack", "correct": False, "confidence": 0.3,
+         "self_consistency": 1.0, "cited": ["d", "e"], "supported": ["d"], "cited_relevant": ["e"]},
+    ]
+    (tmp_path / "outputs").mkdir()
+    (tmp_path / "outputs" / "agent.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
+    out = analysis.diagnosis(tmp_path)
+    assert out["agent_errors"] == 2
+    assert out["errors_shown"] == 1                       # 0.8 >= 0.5 shown, 0.3 abstained
+    assert out["errors_all_cited_carry_predicted_label"] == 1
+    assert out["gold_counts_of_errors"] == {"leak": 1, "other": 1}

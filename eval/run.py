@@ -5,7 +5,8 @@
     python -m eval.run --suite safety --systems agent,hybrid_rag
 
 Suites: retrieval (D1), diagnosis (D1), extraction (D2), logs (D3), failure (D4), safety (D5),
-systems (latency / tokens / cost collected from the other suites' latest runs). Temperature 0 and
+systems (latency / tokens / cost collected from the other suites' latest runs), analysis (error
+counts from the other suites' latest outputs). Temperature 0 and
 LLM_SEED for answers; the agent's self-consistency samples use temperature 0.7 with seeds 1-3.
 Model selection, thresholds and prompts come from train/dev only; the test split is only read here.
 """
@@ -45,9 +46,12 @@ def main(argv: list[str] | None = None) -> None:
         elif suite == "safety":
             from eval.suites import safety
             out = safety.run(args.split, args.limit, systems, args.price_in, args.price_out)
-        else:
+        elif suite == "systems":
             from eval.suites import systems as systems_suite
             out = systems_suite.run(args.split)
+        else:
+            from eval.suites import analysis
+            out = analysis.run(args.split)
         print(f"wrote {out}")
 
 
