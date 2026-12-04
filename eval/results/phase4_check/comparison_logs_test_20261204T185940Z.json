@@ -1,0 +1,120 @@
+{
+  "reference": "logs_test_20261204T064108Z",
+  "rerun": "logs_test_20261204T185940Z",
+  "suite": "logs",
+  "metrics_checked": 7,
+  "metrics_outside_reference_ci": [],
+  "metrics": [
+    {
+      "metric": "delta_f1_lightgbm_minus_logistic_regression",
+      "reference": 0.0,
+      "reference_ci": [
+        -0.0018271846576165373,
+        0.0018384583538909869
+      ],
+      "rerun": 0.0,
+      "rerun_ci": [
+        -0.0018271846576165373,
+        0.0018384583538909869
+      ],
+      "rerun_n": 115012,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "models.lightgbm.f1",
+      "reference": 0.996415770609319,
+      "reference_ci": [
+        0.9942574740980935,
+        0.9982762548110911
+      ],
+      "rerun": 0.996415770609319,
+      "rerun_ci": [
+        0.9942574740980935,
+        0.9982762548110911
+      ],
+      "rerun_n": 115012,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "models.lightgbm.precision",
+      "reference": 1.0,
+      "reference_ci": [
+        1.0,
+        1.0
+      ],
+      "rerun": 1.0,
+      "rerun_ci": [
+        1.0,
+        1.0
+      ],
+      "rerun_n": 115012,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "models.lightgbm.recall",
+      "reference": 0.9928571428571429,
+      "reference_ci": [
+        0.9885805248566686,
+        0.9965584420032114
+      ],
+      "rerun": 0.9928571428571429,
+      "rerun_ci": [
+        0.9885805248566686,
+        0.9965584420032114
+      ],
+      "rerun_n": 115012,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "models.logistic_regression.f1",
+      "reference": 0.996415770609319,
+      "reference_ci": [
+        0.9940779198429789,
+        0.9982294065844737
+      ],
+      "rerun": 0.996415770609319,
+      "rerun_ci": [
+        0.9940779198429789,
+        0.9982294065844737
+      ],
+      "rerun_n": 115012,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "models.logistic_regression.precision",
+      "reference": 1.0,
+      "reference_ci": [
+        1.0,
+        1.0
+      ],
+      "rerun": 1.0,
+      "rerun_ci": [
+        1.0,
+        1.0
+      ],
+      "rerun_n": 115012,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "models.logistic_regression.recall",
+      "reference": 0.9928571428571429,
+      "reference_ci": [
+        0.9882255689276693,
+        0.996465072099249
+      ],
+      "rerun": 0.9928571428571429,
+      "rerun_ci": [
+        0.9882255689276693,
+        0.996465072099249
+      ],
+      "rerun_n": 115012,
+      "inside_reference_ci": true
+    }
+  ],
+  "items": {
+    "reference_errors": 24,
+    "rerun_errors": 24,
+    "only_reference": 0,
+    "only_rerun": 0
+  }
+}

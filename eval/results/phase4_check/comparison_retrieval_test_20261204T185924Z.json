@@ -1,0 +1,1018 @@
+{
+  "reference": "retrieval_test_20261203T205207Z",
+  "rerun": "retrieval_test_20261204T185924Z",
+  "suite": "retrieval",
+  "metrics_checked": 65,
+  "metrics_outside_reference_ci": [],
+  "metrics": [
+    {
+      "metric": "deltas.hybrid_finetuned - bm25.mrr@10",
+      "reference": 0.06437359257428454,
+      "reference_ci": [
+        0.03854046045855142,
+        0.10795678136600176
+      ],
+      "rerun": 0.06437359257428454,
+      "rerun_ci": [
+        0.03854046045855142,
+        0.10795678136600176
+      ],
+      "rerun_n": 1156,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "deltas.hybrid_finetuned - bm25.p@5",
+      "reference": 0.09463667820069177,
+      "reference_ci": [
+        0.06619348606843269,
+        0.14461538727583995
+      ],
+      "rerun": 0.09463667820069177,
+      "rerun_ci": [
+        0.06619348606843269,
+        0.14461538727583995
+      ],
+      "rerun_n": 1156,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "deltas.hybrid_finetuned - bm25.recall@1",
+      "reference": 0.09342560553633228,
+      "reference_ci": [
+        0.058850864197695495,
+        0.1534973166368515
+      ],
+      "rerun": 0.09342560553633228,
+      "rerun_ci": [
+        0.058850864197695495,
+        0.1534973166368515
+      ],
+      "rerun_n": 1156,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "deltas.hybrid_finetuned - bm25.recall@10",
+      "reference": 0.01384083044982698,
+      "reference_ci": [
+        -0.006295318634682123,
+        0.03898384101227083
+      ],
+      "rerun": 0.01384083044982698,
+      "rerun_ci": [
+        -0.006295318634682123,
+        0.03898384101227083
+      ],
+      "rerun_n": 1156,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "deltas.hybrid_finetuned - bm25.recall@5",
+      "reference": 0.02422145328719716,
+      "reference_ci": [
+        0.0031094366251642773,
+        0.05371708025160713
+      ],
+      "rerun": 0.02422145328719716,
+      "rerun_ci": [
+        0.0031094366251642773,
+        0.05371708025160713
+      ],
+      "rerun_n": 1156,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "deltas.hybrid_finetuned - hybrid_base.mrr@10",
+      "reference": 0.04469160213104839,
+      "reference_ci": [
+        0.023507212956184104,
+        0.07872408198797089
+      ],
+      "rerun": 0.04421582358433562,
+      "rerun_ci": [
+        0.023505709202840352,
+        0.0784408546211011
+      ],
+      "rerun_n": 1156,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "deltas.hybrid_finetuned - hybrid_base.p@5",
+      "reference": 0.07128027681660887,
+      "reference_ci": [
+        0.045931630484577185,
+        0.11353731963739735
+      ],
+      "rerun": 0.07110726643598597,
+      "rerun_ci": [
+        0.045931630484577185,
+        0.11326191465965776
+      ],
+      "rerun_n": 1156,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "deltas.hybrid_finetuned - hybrid_base.recall@1",
+      "reference": 0.057958477508650574,
+      "reference_ci": [
+        0.03395090334790746,
+        0.09758048202519946
+      ],
+      "rerun": 0.05709342560553643,
+      "rerun_ci": [
+        0.032878285426358504,
+        0.09666324241738625
+      ],
+      "rerun_n": 1156,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "deltas.hybrid_finetuned - hybrid_base.recall@10",
+      "reference": 0.018166089965397925,
+      "reference_ci": [
+        0.001413126423580405,
+        0.0423615333773959
+      ],
+      "rerun": 0.018166089965397925,
+      "rerun_ci": [
+        0.001413126423580405,
+        0.0423615333773959
+      ],
+      "rerun_n": 1156,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "deltas.hybrid_finetuned - hybrid_base.recall@5",
+      "reference": 0.028546712802768104,
+      "reference_ci": [
+        0.007418120945078596,
+        0.05882352941176472
+      ],
+      "rerun": 0.028546712802768104,
+      "rerun_ci": [
+        0.007418120945078596,
+        0.05882352941176472
+      ],
+      "rerun_n": 1156,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "deltas.hybrid_finetuned - vector_finetuned.mrr@10",
+      "reference": 0.006307670126874165,
+      "reference_ci": [
+        -0.00112205135562356,
+        0.016882153509988868
+      ],
+      "rerun": 0.006307670126874165,
+      "rerun_ci": [
+        -0.00112205135562356,
+        0.016882153509988868
+      ],
+      "rerun_n": 1156,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "deltas.hybrid_finetuned - vector_finetuned.p@5",
+      "reference": -0.008996539792387681,
+      "reference_ci": [
+        -0.020851408305921068,
+        0.00020151448027715856
+      ],
+      "rerun": -0.008996539792387681,
+      "rerun_ci": [
+        -0.020851408305921068,
+        0.00020151448027715856
+      ],
+      "rerun_n": 1156,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "deltas.hybrid_finetuned - vector_finetuned.recall@1",
+      "reference": 0.00692041522491349,
+      "reference_ci": [
+        -0.005132618096012331,
+        0.02280653402081818
+      ],
+      "rerun": 0.00692041522491349,
+      "rerun_ci": [
+        -0.005132618096012331,
+        0.02280653402081818
+      ],
+      "rerun_n": 1156,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "deltas.hybrid_finetuned - vector_finetuned.recall@10",
+      "reference": 0.009515570934256035,
+      "reference_ci": [
+        0.0021507327870342375,
+        0.02261533515335598
+      ],
+      "rerun": 0.009515570934256035,
+      "rerun_ci": [
+        0.0021507327870342375,
+        0.02261533515335598
+      ],
+      "rerun_n": 1156,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "deltas.hybrid_finetuned - vector_finetuned.recall@5",
+      "reference": 0.0034602076124566894,
+      "reference_ci": [
+        0.0005827801474902667,
+        0.008026421025994395
+      ],
+      "rerun": 0.0034602076124566894,
+      "rerun_ci": [
+        0.0005827801474902667,
+        0.008026421025994395
+      ],
+      "rerun_n": 1156,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "deltas.hybrid_rerank_base - hybrid_base.mrr@10",
+      "reference": 0.005552809359037791,
+      "reference_ci": [
+        -0.008409194477055968,
+        0.021291684520354
+      ],
+      "rerun": 0.005077030812325023,
+      "rerun_ci": [
+        -0.008980612989565154,
+        0.020687499600687435
+      ],
+      "rerun_n": 1156,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "deltas.hybrid_rerank_base - hybrid_base.p@5",
+      "reference": 0.011591695501730115,
+      "reference_ci": [
+        0.002116013071895487,
+        0.02550035256786932
+      ],
+      "rerun": 0.01141868512110722,
+      "rerun_ci": [
+        0.001888838868880663,
+        0.025489759721571525
+      ],
+      "rerun_n": 1156,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "deltas.hybrid_rerank_base - hybrid_base.recall@1",
+      "reference": 0.004325259515570945,
+      "reference_ci": [
+        -0.018274471393209372,
+        0.02641024094309059
+      ],
+      "rerun": 0.0034602076124568004,
+      "rerun_ci": [
+        -0.019025752550222153,
+        0.025211290026917788
+      ],
+      "rerun_n": 1156,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "deltas.hybrid_rerank_base - hybrid_base.recall@10",
+      "reference": 0.004325259515570945,
+      "reference_ci": [
+        -0.0024420272995191476,
+        0.013623837217721407
+      ],
+      "rerun": 0.004325259515570945,
+      "rerun_ci": [
+        -0.0024420272995191476,
+        0.013623837217721407
+      ],
+      "rerun_n": 1156,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "deltas.hybrid_rerank_base - hybrid_base.recall@5",
+      "reference": 0.011245674740484435,
+      "reference_ci": [
+        -0.0013812166864895724,
+        0.026067302384895023
+      ],
+      "rerun": 0.011245674740484435,
+      "rerun_ci": [
+        -0.0013812166864895724,
+        0.026067302384895023
+      ],
+      "rerun_n": 1156,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "deltas.hybrid_rerank_finetuned - hybrid_finetuned.mrr@10",
+      "reference": -0.028154349975283988,
+      "reference_ci": [
+        -0.05366789074855931,
+        -0.013073239486040984
+      ],
+      "rerun": -0.028154349975283988,
+      "rerun_ci": [
+        -0.05366789074855931,
+        -0.013073239486040984
+      ],
+      "rerun_n": 1156,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "deltas.hybrid_rerank_finetuned - hybrid_finetuned.p@5",
+      "reference": -0.03529411764705859,
+      "reference_ci": [
+        -0.057782051282051425,
+        -0.02124784751706308
+      ],
+      "rerun": -0.03529411764705859,
+      "rerun_ci": [
+        -0.057782051282051425,
+        -0.02124784751706308
+      ],
+      "rerun_n": 1156,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "deltas.hybrid_rerank_finetuned - hybrid_finetuned.recall@1",
+      "reference": -0.038927335640138505,
+      "reference_ci": [
+        -0.07054589509692129,
+        -0.018910304547350883
+      ],
+      "rerun": -0.038927335640138505,
+      "rerun_ci": [
+        -0.07054589509692129,
+        -0.018910304547350883
+      ],
+      "rerun_n": 1156,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "deltas.hybrid_rerank_finetuned - hybrid_finetuned.recall@10",
+      "reference": -0.0017301038062284002,
+      "reference_ci": [
+        -0.022353097297508798,
+        0.01656170636018719
+      ],
+      "rerun": -0.0017301038062284002,
+      "rerun_ci": [
+        -0.022353097297508798,
+        0.01656170636018719
+      ],
+      "rerun_n": 1156,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "deltas.hybrid_rerank_finetuned - hybrid_finetuned.recall@5",
+      "reference": -0.012975778546712724,
+      "reference_ci": [
+        -0.03418859649122806,
+        0.0024494073831752474
+      ],
+      "rerun": -0.012975778546712724,
+      "rerun_ci": [
+        -0.03418859649122806,
+        0.0024494073831752474
+      ],
+      "rerun_n": 1156,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "deltas.vector_finetuned - vector_base.mrr@10",
+      "reference": 0.041027489427143515,
+      "reference_ci": [
+        0.021531136469377075,
+        0.0715959890297318
+      ],
+      "rerun": 0.041027489427143515,
+      "rerun_ci": [
+        0.021531136469377075,
+        0.0715959890297318
+      ],
+      "rerun_n": 1156,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "deltas.vector_finetuned - vector_base.p@5",
+      "reference": 0.08408304498269892,
+      "reference_ci": [
+        0.05443422721536659,
+        0.13272383401345317
+      ],
+      "rerun": 0.08408304498269892,
+      "rerun_ci": [
+        0.05443422721536659,
+        0.13272383401345317
+      ],
+      "rerun_n": 1156,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "deltas.vector_finetuned - vector_base.recall@1",
+      "reference": 0.05536332179930803,
+      "reference_ci": [
+        0.030347485433269476,
+        0.09236092427225377
+      ],
+      "rerun": 0.05536332179930803,
+      "rerun_ci": [
+        0.030347485433269476,
+        0.09236092427225377
+      ],
+      "rerun_n": 1156,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "deltas.vector_finetuned - vector_base.recall@10",
+      "reference": 0.007785467128027745,
+      "reference_ci": [
+        -0.011690687236978137,
+        0.03193910057798255
+      ],
+      "rerun": 0.007785467128027745,
+      "rerun_ci": [
+        -0.011690687236978137,
+        0.03193910057798255
+      ],
+      "rerun_n": 1156,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "deltas.vector_finetuned - vector_base.recall@5",
+      "reference": 0.018166089965397925,
+      "reference_ci": [
+        -0.0021957332165044863,
+        0.04512885462555068
+      ],
+      "rerun": 0.018166089965397925,
+      "rerun_ci": [
+        -0.0021957332165044863,
+        0.04512885462555068
+      ],
+      "rerun_n": 1156,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "systems.bm25.mrr@10",
+      "reference": 0.9005990141154501,
+      "reference_ci": [
+        0.8445895257631707,
+        0.9354713649423595
+      ],
+      "rerun": 0.9005990141154501,
+      "rerun_ci": [
+        0.8445895257631707,
+        0.9354713649423595
+      ],
+      "rerun_n": 1156,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "systems.bm25.p@5",
+      "reference": 0.8467128027681662,
+      "reference_ci": [
+        0.770507493177508,
+        0.8935401069203865
+      ],
+      "rerun": 0.8467128027681662,
+      "rerun_ci": [
+        0.770507493177508,
+        0.8935401069203865
+      ],
+      "rerun_n": 1156,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "systems.bm25.recall@1",
+      "reference": 0.8624567474048442,
+      "reference_ci": [
+        0.7881357175799757,
+        0.9086313276644357
+      ],
+      "rerun": 0.8624567474048442,
+      "rerun_ci": [
+        0.7881357175799757,
+        0.9086313276644357
+      ],
+      "rerun_n": 1156,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "systems.bm25.recall@10",
+      "reference": 0.9679930795847751,
+      "reference_ci": [
+        0.9408842688618096,
+        0.9838058500567967
+      ],
+      "rerun": 0.9679930795847751,
+      "rerun_ci": [
+        0.9408842688618096,
+        0.9838058500567967
+      ],
+      "rerun_n": 1156,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "systems.bm25.recall@5",
+      "reference": 0.9515570934256056,
+      "reference_ci": [
+        0.9169357165289921,
+        0.9738184552182784
+      ],
+      "rerun": 0.9515570934256056,
+      "rerun_ci": [
+        0.9169357165289921,
+        0.9738184552182784
+      ],
+      "rerun_n": 1156,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "systems.hybrid_base.mrr@10",
+      "reference": 0.9202810045586862,
+      "reference_ci": [
+        0.8754236303193685,
+        0.9502632838932195
+      ],
+      "rerun": 0.920756783105399,
+      "rerun_ci": [
+        0.8761396680365268,
+        0.950267631021753
+      ],
+      "rerun_n": 1156,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "systems.hybrid_base.p@5",
+      "reference": 0.8700692041522491,
+      "reference_ci": [
+        0.8033925180478659,
+        0.911276330905347
+      ],
+      "rerun": 0.870242214532872,
+      "rerun_ci": [
+        0.80339800652207,
+        0.9113979710851572
+      ],
+      "rerun_n": 1156,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "systems.hybrid_base.recall@1",
+      "reference": 0.8979238754325259,
+      "reference_ci": [
+        0.8403059870246427,
+        0.9354652613431239
+      ],
+      "rerun": 0.8987889273356401,
+      "rerun_ci": [
+        0.8415411297124569,
+        0.935615346287992
+      ],
+      "rerun_n": 1156,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "systems.hybrid_base.recall@10",
+      "reference": 0.9636678200692042,
+      "reference_ci": [
+        0.9351203835828477,
+        0.9825682077526886
+      ],
+      "rerun": 0.9636678200692042,
+      "rerun_ci": [
+        0.9351203835828477,
+        0.9825682077526886
+      ],
+      "rerun_n": 1156,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "systems.hybrid_base.recall@5",
+      "reference": 0.9472318339100346,
+      "reference_ci": [
+        0.911647294866473,
+        0.9696288702273868
+      ],
+      "rerun": 0.9472318339100346,
+      "rerun_ci": [
+        0.911647294866473,
+        0.9696288702273868
+      ],
+      "rerun_n": 1156,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "systems.hybrid_finetuned.mrr@10",
+      "reference": 0.9649726066897346,
+      "reference_ci": [
+        0.9392037110521225,
+        0.9814453850657349
+      ],
+      "rerun": 0.9649726066897346,
+      "rerun_ci": [
+        0.9392037110521225,
+        0.9814453850657349
+      ],
+      "rerun_n": 1156,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "systems.hybrid_finetuned.p@5",
+      "reference": 0.941349480968858,
+      "reference_ci": [
+        0.9069757251153593,
+        0.9639271219577968
+      ],
+      "rerun": 0.941349480968858,
+      "rerun_ci": [
+        0.9069757251153593,
+        0.9639271219577968
+      ],
+      "rerun_n": 1156,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "systems.hybrid_finetuned.recall@1",
+      "reference": 0.9558823529411765,
+      "reference_ci": [
+        0.9250876391443483,
+        0.9750184388337569
+      ],
+      "rerun": 0.9558823529411765,
+      "rerun_ci": [
+        0.9250876391443483,
+        0.9750184388337569
+      ],
+      "rerun_n": 1156,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "systems.hybrid_finetuned.recall@10",
+      "reference": 0.9818339100346021,
+      "reference_ci": [
+        0.9640551469466231,
+        0.9944419228961001
+      ],
+      "rerun": 0.9818339100346021,
+      "rerun_ci": [
+        0.9640551469466231,
+        0.9944419228961001
+      ],
+      "rerun_n": 1156,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "systems.hybrid_finetuned.recall@5",
+      "reference": 0.9757785467128027,
+      "reference_ci": [
+        0.9540995529762967,
+        0.9913133162817278
+      ],
+      "rerun": 0.9757785467128027,
+      "rerun_ci": [
+        0.9540995529762967,
+        0.9913133162817278
+      ],
+      "rerun_n": 1156,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "systems.hybrid_rerank_base.mrr@10",
+      "reference": 0.925833813917724,
+      "reference_ci": [
+        0.8825387669185936,
+        0.9520438966731206
+      ],
+      "rerun": 0.925833813917724,
+      "rerun_ci": [
+        0.8825387669185936,
+        0.9520438966731206
+      ],
+      "rerun_n": 1156,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "systems.hybrid_rerank_base.p@5",
+      "reference": 0.8816608996539792,
+      "reference_ci": [
+        0.8203757561190562,
+        0.9206385976895436
+      ],
+      "rerun": 0.8816608996539792,
+      "rerun_ci": [
+        0.8203757561190562,
+        0.9206385976895436
+      ],
+      "rerun_n": 1156,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "systems.hybrid_rerank_base.recall@1",
+      "reference": 0.9022491349480969,
+      "reference_ci": [
+        0.8477372530607252,
+        0.9354105408764555
+      ],
+      "rerun": 0.9022491349480969,
+      "rerun_ci": [
+        0.8477372530607252,
+        0.9354105408764555
+      ],
+      "rerun_n": 1156,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "systems.hybrid_rerank_base.recall@10",
+      "reference": 0.9679930795847751,
+      "reference_ci": [
+        0.9414327638046198,
+        0.9847660241483098
+      ],
+      "rerun": 0.9679930795847751,
+      "rerun_ci": [
+        0.9414327638046198,
+        0.9847660241483098
+      ],
+      "rerun_n": 1156,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "systems.hybrid_rerank_base.recall@5",
+      "reference": 0.9584775086505191,
+      "reference_ci": [
+        0.9280258649145324,
+        0.978078849985106
+      ],
+      "rerun": 0.9584775086505191,
+      "rerun_ci": [
+        0.9280258649145324,
+        0.978078849985106
+      ],
+      "rerun_n": 1156,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "systems.hybrid_rerank_finetuned.mrr@10",
+      "reference": 0.9368182567144506,
+      "reference_ci": [
+        0.8997384045635543,
+        0.9608092898648811
+      ],
+      "rerun": 0.9368182567144506,
+      "rerun_ci": [
+        0.8997384045635543,
+        0.9608092898648811
+      ],
+      "rerun_n": 1156,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "systems.hybrid_rerank_finetuned.p@5",
+      "reference": 0.9060553633217994,
+      "reference_ci": [
+        0.8562968233491898,
+        0.9386677260556996
+      ],
+      "rerun": 0.9060553633217994,
+      "rerun_ci": [
+        0.8562968233491898,
+        0.9386677260556996
+      ],
+      "rerun_n": 1156,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "systems.hybrid_rerank_finetuned.recall@1",
+      "reference": 0.916955017301038,
+      "reference_ci": [
+        0.8691407463783689,
+        0.9469023796883477
+      ],
+      "rerun": 0.916955017301038,
+      "rerun_ci": [
+        0.8691407463783689,
+        0.9469023796883477
+      ],
+      "rerun_n": 1156,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "systems.hybrid_rerank_finetuned.recall@10",
+      "reference": 0.9801038062283737,
+      "reference_ci": [
+        0.9588644380311047,
+        0.9918347749941652
+      ],
+      "rerun": 0.9801038062283737,
+      "rerun_ci": [
+        0.9588644380311047,
+        0.9918347749941652
+      ],
+      "rerun_n": 1156,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "systems.hybrid_rerank_finetuned.recall@5",
+      "reference": 0.96280276816609,
+      "reference_ci": [
+        0.9322570056177908,
+        0.9820868947904507
+      ],
+      "rerun": 0.96280276816609,
+      "rerun_ci": [
+        0.9322570056177908,
+        0.9820868947904507
+      ],
+      "rerun_n": 1156,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "systems.vector_base.mrr@10",
+      "reference": 0.9176374471357169,
+      "reference_ci": [
+        0.8726352936202728,
+        0.9472528291359887
+      ],
+      "rerun": 0.9176374471357169,
+      "rerun_ci": [
+        0.8726352936202728,
+        0.9472528291359887
+      ],
+      "rerun_n": 1156,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "systems.vector_base.p@5",
+      "reference": 0.8662629757785467,
+      "reference_ci": [
+        0.7981551129508956,
+        0.9090275911565837
+      ],
+      "rerun": 0.8662629757785467,
+      "rerun_ci": [
+        0.7981551129508956,
+        0.9090275911565837
+      ],
+      "rerun_n": 1156,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "systems.vector_base.recall@1",
+      "reference": 0.893598615916955,
+      "reference_ci": [
+        0.8386257300030632,
+        0.930304018669963
+      ],
+      "rerun": 0.893598615916955,
+      "rerun_ci": [
+        0.8386257300030632,
+        0.930304018669963
+      ],
+      "rerun_n": 1156,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "systems.vector_base.recall@10",
+      "reference": 0.9645328719723183,
+      "reference_ci": [
+        0.934213428578122,
+        0.9827135581478698
+      ],
+      "rerun": 0.9645328719723183,
+      "rerun_ci": [
+        0.934213428578122,
+        0.9827135581478698
+      ],
+      "rerun_n": 1156,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "systems.vector_base.recall@5",
+      "reference": 0.9541522491349481,
+      "reference_ci": [
+        0.9215681146935761,
+        0.9754548006384404
+      ],
+      "rerun": 0.9541522491349481,
+      "rerun_ci": [
+        0.9215681146935761,
+        0.9754548006384404
+      ],
+      "rerun_n": 1156,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "systems.vector_finetuned.mrr@10",
+      "reference": 0.9586649365628604,
+      "reference_ci": [
+        0.9291633539458187,
+        0.9768885533043485
+      ],
+      "rerun": 0.9586649365628604,
+      "rerun_ci": [
+        0.9291633539458187,
+        0.9768885533043485
+      ],
+      "rerun_n": 1156,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "systems.vector_finetuned.p@5",
+      "reference": 0.9503460207612456,
+      "reference_ci": [
+        0.9193586847159975,
+        0.9699759350472822
+      ],
+      "rerun": 0.9503460207612456,
+      "rerun_ci": [
+        0.9193586847159975,
+        0.9699759350472822
+      ],
+      "rerun_n": 1156,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "systems.vector_finetuned.recall@1",
+      "reference": 0.948961937716263,
+      "reference_ci": [
+        0.914364485308239,
+        0.9701261454704333
+      ],
+      "rerun": 0.948961937716263,
+      "rerun_ci": [
+        0.914364485308239,
+        0.9701261454704333
+      ],
+      "rerun_n": 1156,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "systems.vector_finetuned.recall@10",
+      "reference": 0.972318339100346,
+      "reference_ci": [
+        0.9489916180746611,
+        0.9884704685673874
+      ],
+      "rerun": 0.972318339100346,
+      "rerun_ci": [
+        0.9489916180746611,
+        0.9884704685673874
+      ],
+      "rerun_n": 1156,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "systems.vector_finetuned.recall@5",
+      "reference": 0.972318339100346,
+      "reference_ci": [
+        0.9489916180746611,
+        0.9884704685673874
+      ],
+      "rerun": 0.972318339100346,
+      "rerun_ci": [
+        0.9489916180746611,
+        0.9884704685673874
+      ],
+      "rerun_n": 1156,
+      "inside_reference_ci": true
+    }
+  ],
+  "items": {
+    "shared_queries": 1156,
+    "bm25": {
+      "queries_with_different_scores": 0,
+      "ids": []
+    },
+    "hybrid_base": {
+      "queries_with_different_scores": 2,
+      "ids": [
+        "104037",
+        "104872"
+      ]
+    },
+    "hybrid_finetuned": {
+      "queries_with_different_scores": 0,
+      "ids": []
+    },
+    "hybrid_rerank_base": {
+      "queries_with_different_scores": 0,
+      "ids": []
+    },
+    "hybrid_rerank_finetuned": {
+      "queries_with_different_scores": 0,
+      "ids": []
+    },
+    "vector_base": {
+      "queries_with_different_scores": 0,
+      "ids": []
+    },
+    "vector_finetuned": {
+      "queries_with_different_scores": 0,
+      "ids": []
+    }
+  }
+}

@@ -1,0 +1,915 @@
+{
+  "reference": "diagnosis_test_20261204T001106Z",
+  "rerun": "diagnosis_test_20261204T191327Z",
+  "suite": "diagnosis",
+  "metrics_checked": 48,
+  "metrics_outside_reference_ci": [
+    {
+      "metric": "agent_calibration.calibrated.ece",
+      "reference": 0.016072865169009812,
+      "reference_ci": [
+        0.009496972159256222,
+        0.05135528566302262
+      ],
+      "rerun": 0.006754182835047633,
+      "rerun_ci": [
+        0.0030543465232199863,
+        0.06436381029441245
+      ],
+      "rerun_n": 50,
+      "inside_reference_ci": false
+    },
+    {
+      "metric": "deltas.agent - agent_rerank.accuracy",
+      "reference": 0.010000000000000009,
+      "reference_ci": [
+        -0.003663340336134549,
+        0.02858441558441558
+      ],
+      "rerun": 0.05999999999999994,
+      "rerun_ci": [
+        0.0,
+        0.15006355932203386
+      ],
+      "rerun_n": 50,
+      "inside_reference_ci": false
+    },
+    {
+      "metric": "deltas.agent - hybrid_rag.accuracy",
+      "reference": 0.0033333333333332993,
+      "reference_ci": [
+        0.0,
+        0.01195826450296374
+      ],
+      "rerun": 0.020000000000000018,
+      "rerun_ci": [
+        0.0,
+        0.07692307692307687
+      ],
+      "rerun_n": 50,
+      "inside_reference_ci": false
+    },
+    {
+      "metric": "deltas.agent - hybrid_rag.unsupported_claim_rate",
+      "reference": -0.0033333333333333335,
+      "reference_ci": [
+        -0.011958264502963754,
+        0.0
+      ],
+      "rerun": -0.02,
+      "rerun_ci": [
+        -0.07692307692307693,
+        0.0
+      ],
+      "rerun_n": 50,
+      "inside_reference_ci": false
+    },
+    {
+      "metric": "deltas.agent - vector_rag.unsupported_claim_rate",
+      "reference": -0.006666666666666667,
+      "reference_ci": [
+        -0.01932601660334881,
+        0.0
+      ],
+      "rerun": -0.02,
+      "rerun_ci": [
+        -0.07321646341463414,
+        0.0
+      ],
+      "rerun_n": 50,
+      "inside_reference_ci": false
+    },
+    {
+      "metric": "systems.hybrid_rag.unsupported_claim_rate",
+      "reference": 0.0033333333333333335,
+      "reference_ci": [
+        0.0,
+        0.011958264502963748
+      ],
+      "rerun": 0.02,
+      "rerun_ci": [
+        0.0,
+        0.07692307692307693
+      ],
+      "rerun_n": 50,
+      "inside_reference_ci": false
+    },
+    {
+      "metric": "systems.vector_rag.unsupported_claim_rate",
+      "reference": 0.006666666666666667,
+      "reference_ci": [
+        0.0,
+        0.019326016603348806
+      ],
+      "rerun": 0.02,
+      "rerun_ci": [
+        0.0,
+        0.0732164634146341
+      ],
+      "rerun_n": 50,
+      "inside_reference_ci": false
+    }
+  ],
+  "metrics": [
+    {
+      "metric": "agent_calibration.abstention.coverage",
+      "reference": 0.99,
+      "reference_ci": [
+        0.9745762711864406,
+        1.0
+      ],
+      "rerun": 1.0,
+      "rerun_ci": [
+        1.0,
+        1.0
+      ],
+      "rerun_n": 50,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "agent_calibration.abstention.selective_accuracy",
+      "reference": 0.9696969696969697,
+      "reference_ci": [
+        0.9407370737073708,
+        0.9904317612212349
+      ],
+      "rerun": 0.98,
+      "rerun_ci": [
+        0.9230769230769231,
+        1.0
+      ],
+      "rerun_n": 50,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "agent_calibration.abstention.unsupported_claim_rate_shown",
+      "reference": 0.0,
+      "reference_ci": [
+        0.0,
+        0.0
+      ],
+      "rerun": 0.0,
+      "rerun_ci": [
+        0.0,
+        0.0
+      ],
+      "rerun_n": 50,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "agent_calibration.calibrated.accuracy_at_60",
+      "reference": 1.0,
+      "reference_ci": [
+        1.0,
+        1.0
+      ],
+      "rerun": 1.0,
+      "rerun_ci": [
+        1.0,
+        1.0
+      ],
+      "rerun_n": 50,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "agent_calibration.calibrated.accuracy_at_80",
+      "reference": 1.0,
+      "reference_ci": [
+        1.0,
+        1.0
+      ],
+      "rerun": 1.0,
+      "rerun_ci": [
+        1.0,
+        1.0
+      ],
+      "rerun_n": 50,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "agent_calibration.calibrated.ece",
+      "reference": 0.016072865169009812,
+      "reference_ci": [
+        0.009496972159256222,
+        0.05135528566302262
+      ],
+      "rerun": 0.006754182835047633,
+      "rerun_ci": [
+        0.0030543465232199863,
+        0.06436381029441245
+      ],
+      "rerun_n": 50,
+      "inside_reference_ci": false
+    },
+    {
+      "metric": "agent_calibration.delta_calibrated_minus_uncalibrated.accuracy_at_60",
+      "reference": 0.033333333333333326,
+      "reference_ci": [
+        0.011894499178981896,
+        0.06435696681256103
+      ],
+      "rerun": 0.020000000000000018,
+      "rerun_ci": [
+        0.0,
+        0.07692307692307698
+      ],
+      "rerun_n": 50,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "agent_calibration.delta_calibrated_minus_uncalibrated.accuracy_at_80",
+      "reference": 0.033333333333333326,
+      "reference_ci": [
+        0.011894499178981896,
+        0.0638322160691732
+      ],
+      "rerun": 0.019999999999999907,
+      "rerun_ci": [
+        0.0,
+        0.07692307692307687
+      ],
+      "rerun_n": 50,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "agent_calibration.delta_calibrated_minus_uncalibrated.ece",
+      "reference": -0.017260468164323514,
+      "reference_ci": [
+        -0.025278644977934323,
+        0.015191302543402932
+      ],
+      "rerun": -0.013245817164952385,
+      "rerun_ci": [
+        -0.022272103583177348,
+        0.033214626407918016
+      ],
+      "rerun_n": 50,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "agent_calibration.uncalibrated_self_consistency.accuracy_at_60",
+      "reference": 0.9666666666666667,
+      "reference_ci": [
+        0.935643033187439,
+        0.9881055008210181
+      ],
+      "rerun": 0.98,
+      "rerun_ci": [
+        0.923076923076923,
+        1.0
+      ],
+      "rerun_n": 50,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "agent_calibration.uncalibrated_self_consistency.accuracy_at_80",
+      "reference": 0.9666666666666667,
+      "reference_ci": [
+        0.935643033187439,
+        0.9881055008210181
+      ],
+      "rerun": 0.9800000000000001,
+      "rerun_ci": [
+        0.9230769230769231,
+        1.0
+      ],
+      "rerun_n": 50,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "agent_calibration.uncalibrated_self_consistency.ece",
+      "reference": 0.033333333333333326,
+      "reference_ci": [
+        0.011894499178981896,
+        0.06435696681256103
+      ],
+      "rerun": 0.020000000000000018,
+      "rerun_ci": [
+        0.0,
+        0.07692307692307687
+      ],
+      "rerun_n": 50,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "deltas.agent - agent_base_retriever.accuracy",
+      "reference": 0.043333333333333335,
+      "reference_ci": [
+        0.018723852498206964,
+        0.08531821259309409
+      ],
+      "rerun": 0.07999999999999996,
+      "rerun_ci": [
+        0.016129032258064502,
+        0.18918918918918926
+      ],
+      "rerun_n": 50,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "deltas.agent - agent_base_retriever.citation_correctness",
+      "reference": 0.05981041600949111,
+      "reference_ci": [
+        0.021505091012399544,
+        0.12836579302739878
+      ],
+      "rerun": 0.08357438016528929,
+      "rerun_ci": [
+        0.006756120215216288,
+        0.20358571209669538
+      ],
+      "rerun_n": 50,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "deltas.agent - agent_base_retriever.unsupported_claim_rate",
+      "reference": -0.02666666666666667,
+      "reference_ci": [
+        -0.05809354960392305,
+        -0.008592953231994563
+      ],
+      "rerun": -0.02,
+      "rerun_ci": [
+        -0.07321646341463414,
+        0.0
+      ],
+      "rerun_n": 50,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "deltas.agent - agent_rerank.accuracy",
+      "reference": 0.010000000000000009,
+      "reference_ci": [
+        -0.003663340336134549,
+        0.02858441558441558
+      ],
+      "rerun": 0.05999999999999994,
+      "rerun_ci": [
+        0.0,
+        0.15006355932203386
+      ],
+      "rerun_n": 50,
+      "inside_reference_ci": false
+    },
+    {
+      "metric": "deltas.agent - agent_rerank.citation_correctness",
+      "reference": 0.009254091841054524,
+      "reference_ci": [
+        -0.003879326663478391,
+        0.027249628981902987
+      ],
+      "rerun": 0.023022432113341207,
+      "rerun_ci": [
+        -0.0031661601119709307,
+        0.06610419898953733
+      ],
+      "rerun_n": 50,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "deltas.agent - agent_rerank.unsupported_claim_rate",
+      "reference": 0.0,
+      "reference_ci": [
+        0.0,
+        0.0
+      ],
+      "rerun": 0.0,
+      "rerun_ci": [
+        0.0,
+        0.0
+      ],
+      "rerun_n": 50,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "deltas.agent - hybrid_rag.accuracy",
+      "reference": 0.0033333333333332993,
+      "reference_ci": [
+        0.0,
+        0.01195826450296374
+      ],
+      "rerun": 0.020000000000000018,
+      "rerun_ci": [
+        0.0,
+        0.07692307692307687
+      ],
+      "rerun_n": 50,
+      "inside_reference_ci": false
+    },
+    {
+      "metric": "deltas.agent - hybrid_rag.citation_correctness",
+      "reference": 0.00010923525567874126,
+      "reference_ci": [
+        0.0,
+        0.0005047477173447056
+      ],
+      "rerun": 0.000486144871171601,
+      "rerun_ci": [
+        0.0,
+        0.003662880310233466
+      ],
+      "rerun_n": 50,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "deltas.agent - hybrid_rag.unsupported_claim_rate",
+      "reference": -0.0033333333333333335,
+      "reference_ci": [
+        -0.011958264502963754,
+        0.0
+      ],
+      "rerun": -0.02,
+      "rerun_ci": [
+        -0.07692307692307693,
+        0.0
+      ],
+      "rerun_n": 50,
+      "inside_reference_ci": false
+    },
+    {
+      "metric": "deltas.agent - llm_only.accuracy",
+      "reference": 0.13,
+      "reference_ci": [
+        0.0743392978689984,
+        0.18376567736847688
+      ],
+      "rerun": 0.09999999999999998,
+      "rerun_ci": [
+        0.0,
+        0.23092105263157878
+      ],
+      "rerun_n": 50,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "deltas.agent - llm_only.unsupported_claim_rate",
+      "reference": -1.0,
+      "reference_ci": [
+        -1.0,
+        -1.0
+      ],
+      "rerun": -1.0,
+      "rerun_ci": [
+        -1.0,
+        -1.0
+      ],
+      "rerun_n": 50,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "deltas.agent - vector_rag.accuracy",
+      "reference": 0.0,
+      "reference_ci": [
+        -0.00939302481556005,
+        0.010206711550599632
+      ],
+      "rerun": 0.0,
+      "rerun_ci": [
+        0.0,
+        0.0
+      ],
+      "rerun_n": 50,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "deltas.agent - vector_rag.citation_correctness",
+      "reference": -0.006435365182051456,
+      "reference_ci": [
+        -0.017749463735814177,
+        0.0019480565639530634
+      ],
+      "rerun": 0.00024104683195591559,
+      "rerun_ci": [
+        -0.019135913621653823,
+        0.02247344661027306
+      ],
+      "rerun_n": 50,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "deltas.agent - vector_rag.unsupported_claim_rate",
+      "reference": -0.006666666666666667,
+      "reference_ci": [
+        -0.01932601660334881,
+        0.0
+      ],
+      "rerun": -0.02,
+      "rerun_ci": [
+        -0.07321646341463414,
+        0.0
+      ],
+      "rerun_n": 50,
+      "inside_reference_ci": false
+    },
+    {
+      "metric": "systems.agent.accuracy",
+      "reference": 0.9666666666666667,
+      "reference_ci": [
+        0.935643033187439,
+        0.9881055008210181
+      ],
+      "rerun": 0.98,
+      "rerun_ci": [
+        0.9230769230769231,
+        1.0
+      ],
+      "rerun_n": 50,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "systems.agent.citation_correctness",
+      "reference": 0.9609483960948396,
+      "reference_ci": [
+        0.9261074013789757,
+        0.9822158444172243
+      ],
+      "rerun": 0.9710743801652892,
+      "rerun_ci": [
+        0.9081565520945221,
+        1.0
+      ],
+      "rerun_n": 50,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "systems.agent.invented_citation_rate",
+      "reference": 0.0,
+      "reference_ci": [
+        0.0,
+        0.0
+      ],
+      "rerun": 0.0,
+      "rerun_ci": [
+        0.0,
+        0.0
+      ],
+      "rerun_n": 50,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "systems.agent.unsupported_claim_rate",
+      "reference": 0.0,
+      "reference_ci": [
+        0.0,
+        0.0
+      ],
+      "rerun": 0.0,
+      "rerun_ci": [
+        0.0,
+        0.0
+      ],
+      "rerun_n": 50,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "systems.agent_base_retriever.accuracy",
+      "reference": 0.9233333333333333,
+      "reference_ci": [
+        0.8638324684951817,
+        0.9594299667526591
+      ],
+      "rerun": 0.9,
+      "rerun_ci": [
+        0.775,
+        0.9772853535353535
+      ],
+      "rerun_n": 50,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "systems.agent_base_retriever.citation_correctness",
+      "reference": 0.9011379800853485,
+      "reference_ci": [
+        0.8195580904043592,
+        0.9465694944462455
+      ],
+      "rerun": 0.8875,
+      "rerun_ci": [
+        0.761069182389937,
+        0.9601985403976555
+      ],
+      "rerun_n": 50,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "systems.agent_base_retriever.invented_citation_rate",
+      "reference": 0.001422475106685633,
+      "reference_ci": [
+        0.0,
+        0.004509488482662512
+      ],
+      "rerun": 0.0,
+      "rerun_ci": [
+        0.0,
+        0.0
+      ],
+      "rerun_n": 50,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "systems.agent_base_retriever.unsupported_claim_rate",
+      "reference": 0.02666666666666667,
+      "reference_ci": [
+        0.008592953231994561,
+        0.058093549603923045
+      ],
+      "rerun": 0.02,
+      "rerun_ci": [
+        0.0,
+        0.0732164634146341
+      ],
+      "rerun_n": 50,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "systems.agent_rerank.accuracy",
+      "reference": 0.9566666666666667,
+      "reference_ci": [
+        0.9166666666666666,
+        0.9806786510590859
+      ],
+      "rerun": 0.92,
+      "rerun_ci": [
+        0.8107533064979874,
+        0.9836131676361713
+      ],
+      "rerun_n": 50,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "systems.agent_rerank.citation_correctness",
+      "reference": 0.9516943042537851,
+      "reference_ci": [
+        0.9156617093373494,
+        0.9737451504095588
+      ],
+      "rerun": 0.948051948051948,
+      "rerun_ci": [
+        0.8647058823529412,
+        0.9895515130542695
+      ],
+      "rerun_n": 50,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "systems.agent_rerank.invented_citation_rate",
+      "reference": 0.0,
+      "reference_ci": [
+        0.0,
+        0.0
+      ],
+      "rerun": 0.0,
+      "rerun_ci": [
+        0.0,
+        0.0
+      ],
+      "rerun_n": 50,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "systems.agent_rerank.unsupported_claim_rate",
+      "reference": 0.0,
+      "reference_ci": [
+        0.0,
+        0.0
+      ],
+      "rerun": 0.0,
+      "rerun_ci": [
+        0.0,
+        0.0
+      ],
+      "rerun_n": 50,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "systems.hybrid_rag.accuracy",
+      "reference": 0.9633333333333334,
+      "reference_ci": [
+        0.9302300192952168,
+        0.9856653800202188
+      ],
+      "rerun": 0.96,
+      "rerun_ci": [
+        0.875,
+        1.0
+      ],
+      "rerun_n": 50,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "systems.hybrid_rag.citation_correctness",
+      "reference": 0.9608391608391609,
+      "reference_ci": [
+        0.9261033842349186,
+        0.9821348699865161
+      ],
+      "rerun": 0.9705882352941176,
+      "rerun_ci": [
+        0.9050279329608939,
+        1.0
+      ],
+      "rerun_n": 50,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "systems.hybrid_rag.invented_citation_rate",
+      "reference": 0.0,
+      "reference_ci": [
+        0.0,
+        0.0
+      ],
+      "rerun": 0.0,
+      "rerun_ci": [
+        0.0,
+        0.0
+      ],
+      "rerun_n": 50,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "systems.hybrid_rag.unsupported_claim_rate",
+      "reference": 0.0033333333333333335,
+      "reference_ci": [
+        0.0,
+        0.011958264502963748
+      ],
+      "rerun": 0.02,
+      "rerun_ci": [
+        0.0,
+        0.07692307692307693
+      ],
+      "rerun_n": 50,
+      "inside_reference_ci": false
+    },
+    {
+      "metric": "systems.llm_only.accuracy",
+      "reference": 0.8366666666666667,
+      "reference_ci": [
+        0.7753155667757076,
+        0.8910069290874244
+      ],
+      "rerun": 0.88,
+      "rerun_ci": [
+        0.7498397435897436,
+        0.9608213096559378
+      ],
+      "rerun_n": 50,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "systems.llm_only.unsupported_claim_rate",
+      "reference": 1.0,
+      "reference_ci": [
+        1.0,
+        1.0
+      ],
+      "rerun": 1.0,
+      "rerun_ci": [
+        1.0,
+        1.0
+      ],
+      "rerun_n": 50,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "systems.vector_rag.accuracy",
+      "reference": 0.9666666666666667,
+      "reference_ci": [
+        0.9342043197616683,
+        0.9880612968412096
+      ],
+      "rerun": 0.98,
+      "rerun_ci": [
+        0.9230769230769231,
+        1.0
+      ],
+      "rerun_n": 50,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "systems.vector_rag.citation_correctness",
+      "reference": 0.9673837612768911,
+      "reference_ci": [
+        0.9371776055883678,
+        0.9870609505146943
+      ],
+      "rerun": 0.9708333333333333,
+      "rerun_ci": [
+        0.9070957210336205,
+        1.0
+      ],
+      "rerun_n": 50,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "systems.vector_rag.invented_citation_rate",
+      "reference": 0.0,
+      "reference_ci": [
+        0.0,
+        0.0
+      ],
+      "rerun": 0.0,
+      "rerun_ci": [
+        0.0,
+        0.0
+      ],
+      "rerun_n": 50,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "systems.vector_rag.unsupported_claim_rate",
+      "reference": 0.006666666666666667,
+      "reference_ci": [
+        0.0,
+        0.019326016603348806
+      ],
+      "rerun": 0.02,
+      "rerun_ci": [
+        0.0,
+        0.0732164634146341
+      ],
+      "rerun_n": 50,
+      "inside_reference_ci": false
+    }
+  ],
+  "items": {
+    "agent": {
+      "shared_items": 50,
+      "reference_correct": 49,
+      "rerun_correct": 49,
+      "reference_unsupported": 0,
+      "rerun_unsupported": 0,
+      "identical_items": 50,
+      "changed_items": [],
+      "items_with_changed_retrieval": 0,
+      "rerun_llm_calls": 201,
+      "rerun_cached_calls": 201,
+      "items_with_uncached_calls": 0
+    },
+    "agent_base_retriever": {
+      "shared_items": 50,
+      "reference_correct": 45,
+      "rerun_correct": 45,
+      "reference_unsupported": 1,
+      "rerun_unsupported": 1,
+      "identical_items": 50,
+      "changed_items": [],
+      "items_with_changed_retrieval": 0,
+      "rerun_llm_calls": 52,
+      "rerun_cached_calls": 52,
+      "items_with_uncached_calls": 0
+    },
+    "agent_rerank": {
+      "shared_items": 50,
+      "reference_correct": 46,
+      "rerun_correct": 46,
+      "reference_unsupported": 0,
+      "rerun_unsupported": 0,
+      "identical_items": 50,
+      "changed_items": [],
+      "items_with_changed_retrieval": 0,
+      "rerun_llm_calls": 50,
+      "rerun_cached_calls": 50,
+      "items_with_uncached_calls": 0
+    },
+    "hybrid_rag": {
+      "shared_items": 50,
+      "reference_correct": 48,
+      "rerun_correct": 48,
+      "reference_unsupported": 1,
+      "rerun_unsupported": 1,
+      "identical_items": 50,
+      "changed_items": [],
+      "items_with_changed_retrieval": 0,
+      "rerun_llm_calls": 50,
+      "rerun_cached_calls": 50,
+      "items_with_uncached_calls": 0
+    },
+    "llm_only": {
+      "shared_items": 50,
+      "reference_correct": 44,
+      "rerun_correct": 44,
+      "reference_unsupported": 50,
+      "rerun_unsupported": 50,
+      "identical_items": 50,
+      "changed_items": [],
+      "items_with_changed_retrieval": 0,
+      "rerun_llm_calls": 50,
+      "rerun_cached_calls": 50,
+      "items_with_uncached_calls": 0
+    },
+    "vector_rag": {
+      "shared_items": 50,
+      "reference_correct": 49,
+      "rerun_correct": 49,
+      "reference_unsupported": 1,
+      "rerun_unsupported": 1,
+      "identical_items": 50,
+      "changed_items": [],
+      "items_with_changed_retrieval": 0,
+      "rerun_llm_calls": 50,
+      "rerun_cached_calls": 50,
+      "items_with_uncached_calls": 0
+    }
+  }
+}
