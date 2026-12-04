@@ -1,0 +1,84 @@
+{
+  "anomalies": 638,
+  "delta_f1_lightgbm_minus_logistic_regression": {
+    "ci_high": 0.0,
+    "ci_low": 0.0,
+    "n": 28483,
+    "value": 0.0
+  },
+  "dev_check": {
+    "lightgbm": {
+      "average_precision": 1.0,
+      "f1": 1.0
+    },
+    "logistic_regression": {
+      "average_precision": 1.0,
+      "f1": 1.0
+    }
+  },
+  "models": {
+    "lightgbm": {
+      "average_precision": 1.0,
+      "confusion": {
+        "fn": 0,
+        "fp": 0,
+        "tn": 27845,
+        "tp": 638
+      },
+      "f1": {
+        "ci_high": 1.0,
+        "ci_low": 1.0,
+        "n": 28483,
+        "value": 1.0
+      },
+      "precision": {
+        "ci_high": 1.0,
+        "ci_low": 1.0,
+        "n": 28483,
+        "value": 1.0
+      },
+      "recall": {
+        "ci_high": 1.0,
+        "ci_low": 1.0,
+        "n": 28483,
+        "value": 1.0
+      },
+      "scoring_ms_per_1000_sessions": 4.116547587519102,
+      "threshold": 0.4432437380375834
+    },
+    "logistic_regression": {
+      "average_precision": 1.0,
+      "confusion": {
+        "fn": 0,
+        "fp": 0,
+        "tn": 27845,
+        "tp": 638
+      },
+      "f1": {
+        "ci_high": 1.0,
+        "ci_low": 1.0,
+        "n": 28483,
+        "value": 1.0
+      },
+      "precision": {
+        "ci_high": 1.0,
+        "ci_low": 1.0,
+        "n": 28483,
+        "value": 1.0
+      },
+      "recall": {
+        "ci_high": 1.0,
+        "ci_low": 1.0,
+        "n": 28483,
+        "value": 1.0
+      },
+      "scoring_ms_per_1000_sessions": 0.19718632224301244,
+      "threshold": 0.4910107130272081
+    }
+  },
+  "primary": "logistic_regression",
+  "sessions": 28483,
+  "split": "dev",
+  "suite": "logs",
+  "unmatched_line_share": 0.0
+}
