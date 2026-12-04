@@ -12,8 +12,8 @@ APP = ROOT / "app"
 
 
 @pytest.fixture(autouse=True)
-def isolated_db(tmp_path, monkeypatch):
-    monkeypatch.setenv("ROOTLINE_DB_URL", f"sqlite:///{tmp_path / 'ui.db'}")
+def isolated_db(pg_url, monkeypatch):
+    monkeypatch.setenv("ROOTLINE_DB_URL", pg_url)
     monkeypatch.delenv("ROOTLINE_API_URL", raising=False)
     monkeypatch.syspath_prepend(str(APP))
     import common

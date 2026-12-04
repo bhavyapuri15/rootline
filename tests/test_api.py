@@ -1,4 +1,4 @@
-"""Step 4: SQLite knowledge base + FastAPI - approval gating, provenance, audit, upload validation."""
+"""Step 4 (Postgres since Phase 4): knowledge base + FastAPI - approval gating, provenance, audit, upload validation."""
 
 from __future__ import annotations
 
@@ -27,9 +27,8 @@ REVIEW = {"reviewer": "j.doe", "resolution": "Replaced the disc spring stack; cl
 
 
 @pytest.fixture(scope="module")
-def service(tmp_path_factory, kb_chunks):
-    url = f"sqlite:///{tmp_path_factory.mktemp('db') / 'rootline.db'}"
-    return RootlineService(url=url, index=KnowledgeIndex(kb_chunks), use_llm=False)
+def service(pg_url_module, kb_chunks):
+    return RootlineService(url=pg_url_module, index=KnowledgeIndex(kb_chunks), use_llm=False)
 
 
 @pytest.fixture(scope="module")

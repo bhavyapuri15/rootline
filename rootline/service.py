@@ -19,7 +19,11 @@ from rootline.agent.tools import default_log_analyzer
 from rootline.config import CATALOG_FILE, INCIDENTS_FILE, MANUALS_DIR, db_url
 from rootline.db.store import ReviewAction, Store, chunks_for_incidents
 from rootline.llm.client import LLMClient, get_llm
-from rootline.retrieval import KnowledgeIndex, load_knowledge_base
+from rootline.retrieval import load_knowledge_base
+from rootline.retrieval.pg import PgKnowledgeIndex, build_corpus
+from rootline.retrieval.retrievers import SearchIndex
+
+KB_CORPUS = "kb"
 
 MAX_UPLOAD_BYTES = 1_000_000
 MAX_UPLOADS = 5
@@ -96,11 +100,11 @@ def known_causes() -> dict[str, str]:
 
 
 class RootlineService:
-    def __init__(self, url: str | None = None, index: KnowledgeIndex | None = None, llm: LLMClient | None = None,
-                 use_llm: bool = True, agent: DiagnosisAgent | None = None):
+    def __init__(self, url: str | None = None, index: SearchIndex | None = None,
+                 llm: LLMClient | None = None, use_llm: bool = True, agent: DiagnosisAgent | None = None):
         self.store = Store(url or db_url())
         self._unindexable: set[str] = set()
-        self.index = index if index is not None else KnowledgeIndex(load_knowledge_base())
+        self.index = index if index is not None else self._pg_index()
         # approved incidents are added one by one, so a single bad record cannot block start-up
         self.sync_index()
         self.store.seed(INCIDENTS_FILE, MANUALS_DIR, self.index.chunks)
@@ -109,6 +113,15 @@ class RootlineService:
         self._review_lock = threading.Lock()
         self.cause_descriptions = known_causes()
         self.cause_ids = set(self.cause_descriptions)
+
+    def _pg_index(self) -> PgKnowledgeIndex:
+        """The synthetic KB corpus in Postgres; built from data/ on first start if `make seed` has
+        not run (it is small: manuals and seed incidents)."""
+        index = PgKnowledgeIndex(self.store.engine, KB_CORPUS)
+        if not index.chunks:
+            build_corpus(self.store.engine, KB_CORPUS, load_knowledge_base(), ["base"],
+                         "Synthetic KB: manuals and seed incidents (data/)", provenance="seed:synthetic")
+        return index
 
     def sync_index(self) -> list[str]:
         """Add trusted incidents approved by another process sharing the database (API and UI)."""

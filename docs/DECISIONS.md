@@ -536,6 +536,35 @@ synthetic.
   `eval/results/analysis_<split>_<time>/`, so every number in the document belongs to a run (C3). The
   module reads outputs, knowledge bases and saved templates only; it fits and selects nothing.
 
+## D34. One Postgres 16 store with pgvector, full text and a BM25 inverted index
+
+- **Choice:** Postgres 16 with pgvector holds metadata (incidents, documents, reports, feedback,
+  users), the audit log, the agent checkpoints (LangGraph's tables) and the knowledge index. Schema
+  changes are Alembic migrations (`alembic/`), applied by `alembic upgrade head` in the api container
+  and by the store on start under an advisory lock. `python -m rootline.seed` (`make seed`) loads every
+  corpus: the synthetic KB (D5), D1 train records, D2 train gold work orders, the D3 templates mined
+  from train, and D4 train facts; each dataset corpus is checked against its split ids (C2).
+- **Retrieval behind the same interface:** `PgKnowledgeIndex` (rootline/retrieval/pg.py) provides
+  the `KnowledgeIndex` methods, so the agent, the service and the evaluation suites can use either.
+  Legs: pgvector cosine search (HNSW per corpus and embedder, `ef_search` 200, iterative scans for
+  filtered queries), Postgres full-text search (generated `tsvector` column, GIN index, `ts_rank_cd`)
+  and BM25 over an inverted index stored in Postgres (`kb_terms`, `kb_term_idf`). The hybrid fuses one
+  lexical leg with the vector leg by RRF (k = 60), then the optional M2 rerank, using the unchanged
+  in-memory fusion and rerank classes.
+- **Why BM25 in Postgres as well as `ts_rank`:** Postgres' built-in ranking has no inverse document
+  frequency, so it is not the lexical model the Phase 2/3 numbers were measured with. The BM25 tables
+  reproduce the in-memory ranking exactly (same tokenizer, rank_bm25's formula, ties broken by
+  insertion order; `tests/test_storage.py`), and `fts` remains available. Which lexical leg the
+  hybrid uses is chosen on D1 dev (D35), not assumed.
+- **Equivalence:** on 300 D1 dev queries the Postgres index returned the same top 10 as the in-memory
+  index for BM25 (300/300) and the hybrid (300/300), and for the vector leg on 299/300. Exact score
+  ties (duplicate logbook records) are cut by insertion order after fetching 50 extra vector
+  candidates; the one remaining difference is float32 storage in pgvector.
+- **Alternatives:** a separate vector database (Qdrant, FAISS files) next to Postgres (two stores to
+  keep consistent, no transactional writes with the audit log); SQLite for tests (would not exercise
+  pgvector, full text or the checkpointer, so tests run against Postgres: the Compose service locally,
+  a service container in CI, one cloned database per test module).
+
 ## Known issues
 
 - **K1. Test-split overlap found and removed in Step 3 (C1).** The Step 3 review found that an

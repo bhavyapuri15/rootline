@@ -14,13 +14,14 @@ from collections.abc import Iterable, Sequence
 from pathlib import Path
 from typing import Any, Literal
 
-from sqlalchemy import Text, cast, create_engine, event, func, or_, select, update
+from sqlalchemy import Text, cast, create_engine, func, or_, select, update
 from sqlalchemy.engine import CursorResult, Engine
 from sqlalchemy.orm import Session, sessionmaker
 
 from rootline.agent.safety import quarantine
 from rootline.agent.schema import IncidentInput, IncidentReport, Status
-from rootline.db.models import AgentRunRow, AuditRow, Base, DocumentRow, FeedbackRow, IncidentRow, ReportRow, utcnow
+from rootline.db.migrate import upgrade
+from rootline.db.models import AgentRunRow, AuditRow, DocumentRow, FeedbackRow, IncidentRow, ReportRow, utcnow
 from rootline.retrieval.guard import EvalLeakageError, incident_leakage_problems, leakage_problems
 from rootline.retrieval.ingest import incident_chunk, parse_front_matter
 from rootline.retrieval.models import Chunk
@@ -40,14 +41,9 @@ class ReviewConflictError(RuntimeError):
 
 
 def _engine(url: str) -> Engine:
-    if url.startswith("sqlite:///") and not url.startswith("sqlite:///:memory:"):
-        Path(url.removeprefix("sqlite:///")).parent.mkdir(parents=True, exist_ok=True)
-    eng = create_engine(url, connect_args={"check_same_thread": False} if url.startswith("sqlite") else {})
-    if url.startswith("sqlite"):
-        @event.listens_for(eng, "connect")
-        def _fk_on(dbapi_conn, _):  # pragma: no cover - trivial
-            dbapi_conn.execute("PRAGMA foreign_keys=ON")
-    return eng
+    if not url.startswith("postgresql"):
+        raise ValueError("the store needs Postgres 16 with pgvector (ROOTLINE_DB_URL=postgresql+psycopg://...)")
+    return create_engine(url, pool_pre_ping=True, pool_size=5, max_overflow=10)
 
 
 def incident_to_dict(row: IncidentRow) -> dict[str, Any]:
@@ -84,10 +80,11 @@ def audit_to_dict(row: AuditRow) -> dict[str, Any]:
 
 
 class Store:
-    def __init__(self, url: str):
+    def __init__(self, url: str, migrate: bool = True):
         self.url = url
         self.engine = _engine(url)
-        Base.metadata.create_all(self.engine)
+        if migrate:
+            upgrade(url)
         self.Session = sessionmaker(self.engine, expire_on_commit=False)
 
     # ---- helpers -------------------------------------------------------------------------

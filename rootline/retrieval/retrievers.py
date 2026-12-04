@@ -256,6 +256,23 @@ class RerankedRetriever(Retriever):
                 for r, (c, sc) in enumerate(ranked[:k], start=1)]
 
 
+class SearchIndex(Protocol):
+    """What the agent and the service need from a knowledge index: `KnowledgeIndex` (in memory) and
+    `rootline.retrieval.pg.PgKnowledgeIndex` (Postgres) both provide it."""
+
+    @property
+    def chunks(self) -> list[Chunk]: ...
+
+    def retriever(self, name: str) -> Retriever: ...
+
+    def search(self, query: str, k: int = 5, doc_types: Sequence[str] | None = None,
+               retriever: str = "hybrid") -> list[RetrievedChunk]: ...
+
+    def get(self, chunk_id: str) -> Chunk | None: ...
+
+    def add(self, chunks: Sequence[Chunk]) -> list[Chunk]: ...
+
+
 class KnowledgeIndex:
     """Holds the KB chunks and the three retrievers built over them.
 

@@ -16,6 +16,18 @@ python-multipart>=0.0.9
 python-dotenv>=1.0
 pypdf>=4.0
 uvicorn>=0.30
+psycopg[binary,pool]>=3.2
+pgvector>=0.3
+alembic>=1.13
+langgraph-checkpoint-postgres>=3.0
+redis>=5.0
+rq>=2.0
+pyjwt>=2.9
+prometheus-client>=0.20
+# pinned: FastAPI 0.165's built-in telemetry calls the 1.45 logs API (1.46 changed get_logger)
+opentelemetry-api==1.45.2
+opentelemetry-sdk==1.45.2
+opentelemetry-exporter-otlp-proto-http==1.45.2
 pandas>=2.2
 ruff>=0.17
 mypy>=2.4

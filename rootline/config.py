@@ -43,8 +43,23 @@ class LLMSettings:
         return bool(self.api_key and self.base_url and self.model)
 
 
+EMBEDDING_DIM = 384               # all-MiniLM-L6-v2 and the fine-tuned M1 model
+
+
 def db_url() -> str:
-    return os.getenv("ROOTLINE_DB_URL", f"sqlite:///{VAR_DIR / 'rootline.db'}")
+    """Postgres 16 + pgvector (docs/DECISIONS.md D34). ROOTLINE_DB_URL wins; otherwise the Compose
+    database published on 127.0.0.1:5433 with the password from .env."""
+    url = os.getenv("ROOTLINE_DB_URL")
+    if url:
+        return url
+    password = os.getenv("POSTGRES_PASSWORD")
+    if not password:
+        raise RuntimeError("set ROOTLINE_DB_URL or POSTGRES_PASSWORD (see .env.example)")
+    return f"postgresql+psycopg://rootline:{password}@127.0.0.1:5433/rootline"
+
+
+def redis_url() -> str:
+    return os.getenv("ROOTLINE_REDIS_URL") or "redis://127.0.0.1:6380/0"
 
 
 def is_within(path: Path, parent: Path) -> bool:

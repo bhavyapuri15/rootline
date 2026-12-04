@@ -1,0 +1,74 @@
+# Rootline services. `make up` starts api, worker, postgres and redis; `make up-tracing` adds Jaeger.
+# Secrets come from .env (git-ignored; see .env.example). All data served is synthetic or public
+# research data (docs/DATASETS.md); the service is decision support only.
+name: rootline
+
+x-app: &app
+  build: .
+  image: rootline-app:dev
+  env_file: .env
+  environment:
+    ROOTLINE_DB_URL: postgresql+psycopg://rootline:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/rootline
+    ROOTLINE_REDIS_URL: redis://redis:6379/0
+    # the local model runs on the host (Ollama); any chat-completions endpoint works
+    LLM_BASE_URL: ${LLM_BASE_URL_CONTAINER:-${LLM_BASE_URL:-}}
+    OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+    HF_HOME: /app/var/cache/huggingface
+  volumes:
+    - ./var:/app/var            # trained models, raw datasets, caches (git-ignored)
+  extra_hosts:
+    - "host.docker.internal:host-gateway"
+  depends_on:
+    postgres: {condition: service_healthy}
+    redis: {condition: service_healthy}
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: rootline
+      POSTGRES_DB: rootline
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    ports: ["127.0.0.1:5433:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rootline -d rootline"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    ports: ["127.0.0.1:6380:6379"]
+    volumes: [redisdata:/data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  api:
+    <<: *app
+    command: ["sh", "-c", "alembic upgrade head && uvicorn rootline.api.app:app --host 0.0.0.0 --port 8000"]
+    ports: ["127.0.0.1:8000:8000"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+
+  worker:
+    <<: *app
+    command: ["python", "-m", "rootline.worker"]
+
+  jaeger:
+    image: jaegertracing/all-in-one:1.76.0
+    profiles: [tracing]
+    environment:
+      COLLECTOR_OTLP_ENABLED: "true"
+    ports: ["127.0.0.1:16686:16686", "127.0.0.1:4318:4318"]
+
+volumes:
+  pgdata:
+  redisdata:

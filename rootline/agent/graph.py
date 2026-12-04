@@ -57,7 +57,7 @@ from rootline.agent.trace import Trace
 from rootline.config import CATALOG_FILE
 from rootline.llm.client import LLMClient, recording_llm_calls
 from rootline.retrieval.models import RetrievedChunk
-from rootline.retrieval.retrievers import KnowledgeIndex
+from rootline.retrieval.retrievers import SearchIndex
 
 MAX_RETRIES = 2
 MACHINE_ID_RE = re.compile(r"^[A-Z0-9]{2,8}(?:-[A-Z0-9]{1,8}){0,3}$")
@@ -109,7 +109,7 @@ def _short(text: str, n: int = 160) -> str:
 
 
 class DiagnosisAgent:
-    def __init__(self, index: KnowledgeIndex, diagnoser: Diagnoser | None = None, judge: SupportJudge | None = None,
+    def __init__(self, index: SearchIndex, diagnoser: Diagnoser | None = None, judge: SupportJudge | None = None,
                  rewriter: QueryRewriter | None = None, retriever: str = "hybrid", k_manuals: int = 5,
                  k_incidents: int = 5, max_retries: int = MAX_RETRIES, verification: bool = True,
                  log_analyzer: LogAnalyzer | None = None):
@@ -480,7 +480,7 @@ class DiagnosisAgent:
         return {"report": report}
 
 
-def build_agent(index: KnowledgeIndex, llm: LLMClient | None = None, **kwargs: Any) -> DiagnosisAgent:
+def build_agent(index: SearchIndex, llm: LLMClient | None = None, **kwargs: Any) -> DiagnosisAgent:
     """LLM-backed components when a model is configured, deterministic ones otherwise."""
     if llm is None:
         return DiagnosisAgent(index, **kwargs)

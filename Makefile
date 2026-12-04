@@ -1,17 +1,39 @@
 PY ?= .venv/bin/python
+COMPOSE ?= docker compose
 
-.PHONY: test lint typecheck pytest
+.PHONY: test lint typecheck pytest services up up-tracing down seed
 
-test: lint typecheck pytest
+# ruff, mypy and pytest; pytest needs Postgres and Redis (started here unless SKIP_SERVICES=1, as in CI
+# where they run as service containers)
+test: lint typecheck services pytest
 
 lint:
 	$(PY) -m ruff check .
 
 typecheck:
-	$(PY) -m mypy rootline eval scripts app
+	$(PY) -m mypy rootline eval scripts app alembic
 
 pytest:
 	$(PY) -m pytest
+
+services:
+ifndef SKIP_SERVICES
+	$(COMPOSE) up -d --wait postgres redis
+endif
+
+# the whole stack: api, worker, postgres, redis (secrets in .env; see .env.example)
+up:
+	$(COMPOSE) up -d --build --wait
+
+up-tracing:
+	OTEL_EXPORTER_OTLP_ENDPOINT=http://jaeger:4318 $(COMPOSE) --profile tracing up -d --build --wait
+
+down:
+	$(COMPOSE) --profile tracing down
+
+# migrations + every corpus (D1-D5, train data only) + demo users; runs in the worker container
+seed:
+	$(COMPOSE) run --rm worker python -m rootline.seed
 
 .PHONY: data data-check splits
 
