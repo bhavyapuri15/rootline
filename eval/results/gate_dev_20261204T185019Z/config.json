@@ -1,0 +1,29 @@
+{
+  "code_sha256": "382bf5446a7cffbd",
+  "created_at": "2026-12-04T18:50:19.267794+00:00",
+  "d1": {
+    "corpus": "D1 train records, Postgres",
+    "embedder": "sentence-transformers/all-MiniLM-L6-v2@1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "sample": {
+      "n": 200,
+      "seed": 0
+    },
+    "split": "dev"
+  },
+  "d5": {
+    "kb": "data/ (synthetic), Postgres corpus gate-kb",
+    "split": "dev",
+    "system": "agent_offline"
+  },
+  "git_commit": "65f2c2580cdf",
+  "notice": "Real-world public datasets D1-D4 (docs/DATASETS.md) and the synthetic adversarial set D5. Trained components were fitted on train and selected on dev; this run reads the split named below.",
+  "platform": "Darwin 24.5.0 arm64",
+  "python": "3.11.14",
+  "split": "dev",
+  "suite": "gate",
+  "thresholds": {
+    "file": "eval/thresholds.json",
+    "source_run": "gate_dev_20261204T184940Z"
+  },
+  "write_thresholds": false
+}
