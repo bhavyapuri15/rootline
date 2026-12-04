@@ -175,7 +175,7 @@ engineer or reviewer account (only reviewers see approve, edit and reject).
 
 Screenshots: [docs/screenshots/](docs/screenshots/). Checks: `make web-check` (part of `make test`)
 and `make e2e` (Playwright on the running stack: a reviewer runs a diagnosis and approves it). See
-`docs/DECISIONS.md` D43-D48; the visual spec is in `design/stitch/`.
+`docs/DECISIONS.md` D43-D48; the visual spec is in `design/mockups/`.
 
 ## Evaluation
 

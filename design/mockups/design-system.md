@@ -1,4 +1,4 @@
-# Rootline Console — Stitch design system (asset 13592164472615669031)
+# Rootline Console — design system
 
 - Mode: light · roundness: 4 px · colour variant: fidelity
 - Primary #0f4c81 (deep industrial blue) · secondary #0e7c66 (teal: confirmed, success) ·

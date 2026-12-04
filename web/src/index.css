@@ -37,7 +37,7 @@
   }
 }
 
-/* login panel background from the Stitch login export (static; the dot grid accent sits on top) */
+/* login panel background from the login mock-up export (static; the dot grid accent sits on top) */
 .blueprint-grid {
   background-image:
     linear-gradient(to right, rgba(255, 255, 255, 0.06) 1px, transparent 1px),

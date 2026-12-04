@@ -751,15 +751,15 @@ synthetic.
 - **Alternatives:** Next.js (a server runtime the client does not need); keeping Streamlit (the brief
   replaces it).
 
-## D44. Design source: the Stitch exports, and where the client deviates
+## D44. Design source: the mock-up exports, and where the client deviates
 
-- **Source:** the exports in `design/stitch/` (Login, Diagnose, Run Trace: HTML and a rendered PNG)
-  and the design system in `design/stitch/design-system.md`. Their tokens (primary #0f4c81, teal,
+- **Source:** the exports in `design/mockups/` (Login, Diagnose, Run Trace: HTML and a rendered PNG)
+  and the design system in `design/mockups/design-system.md`. Their tokens (primary #0f4c81, teal,
   amber, IBM Plex Sans / Public Sans / JetBrains Mono, 4 px radius, page #f6f7f8, slate-200 borders,
   36 px rows, 1280 px content, 240 px sidebar) are in `web/tailwind.config.ts`; the pages are rebuilt
   as typed components, with no copied markup and no data from the mock-ups.
-- **Knowledge base and Evaluation** have no export (the Stitch API did not list those screens;
-  `design/stitch/README.md`), so they are built from the design system and the shared shell, cards
+- **Knowledge base and Evaluation** have no export (the design tool's export did not list those screens;
+  `design/mockups/README.md`), so they are built from the design system and the shared shell, cards
   and tables of the three exported screens (K19).
 - **Deviations (functionality or accessibility wins):**
   - Icons are bundled SVGs (`lucide-react`) and fonts are self-hosted (`@fontsource`), instead of the
@@ -927,8 +927,8 @@ synthetic.
   per-address login limit (10 a minute, D39) is shared by all web users; the per-name limit still
   applies to each account. Trusting forwarded headers from the web container's fixed address only is
   the fix.
-- **K19. Two Stitch screens could not be exported.** Knowledge base and Evaluation were generated in
-  the Stitch project but the Stitch API never listed them, so they follow the design system and the
+- **K19. Two mock-up screens could not be exported.** Knowledge base and Evaluation were generated in
+  the design project but its export never listed them, so they follow the design system and the
   shared shell rather than a page export (D44).
 - **K20. The session token is readable by scripts on the page.** It sits in `sessionStorage` (D43);
   an injected script could read it. The CSP allows only same-origin scripts and untrusted text is

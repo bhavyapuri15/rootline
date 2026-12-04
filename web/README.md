@@ -22,7 +22,7 @@ npm run e2e          # Playwright against the running stack (see below)
 (`python scripts/export_openapi.py` at the repo root, then `npm run gen:api`); `tests/test_api.py`
 fails when `openapi.json` is out of date.
 
-**Design.** Layout, spacing, colours and type follow the design exports in `design/stitch/`; the
+**Design.** Layout, spacing, colours and type follow the design exports in `design/mockups/`; the
 tokens live in `tailwind.config.ts`. Deviations are listed in `docs/DECISIONS.md` (D43–D48).
 
 **React Bits.** `src/components/CountUp.tsx`, `SpotlightCard.tsx` and `DotGrid.tsx` were added with

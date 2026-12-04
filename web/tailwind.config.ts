@@ -1,7 +1,7 @@
 import type { Config } from 'tailwindcss'
 
 /**
- * Rootline design tokens, taken from the Stitch design system and exports in design/stitch/
+ * Rootline design tokens, taken from the design system and mock-up exports in design/mockups/
  * (design-system.md, login/, diagnose/, run-trace/). Loaded by src/index.css via @config.
  */
 export default {
