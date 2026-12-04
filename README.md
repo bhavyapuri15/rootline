@@ -13,7 +13,7 @@ claim is backed by the cited evidence, and abstain when the evidence is insuffic
 approves, edits or rejects every suggestion; Rootline never executes machine commands.
 
 Status: synthetic dataset, retrieval (BM25, FAISS vector, hybrid RRF), the diagnosis agent, the
-SQLite knowledge base with human review, the API, the evaluation runner and the Streamlit UI are in
+SQLite knowledge base with human review, the API, the evaluation runner and the web client are in
 place; trained components (M1-M4) and the Phase 3 evaluation on the real datasets D1-D4 and the
 synthetic adversarial set D5 are reported in [docs/EVALUATION.md](docs/EVALUATION.md).
 
@@ -140,9 +140,9 @@ engineer|reviewer`.
 | Endpoint (`/api/v1`) | Who | Purpose |
 |----------|-----|---------|
 | `POST /auth/token`, `GET /auth/me` | anyone / signed in | JWT (8 h) for an engineer or reviewer |
-| `POST /diagnose` | engineer, reviewer | JSON incident, or multipart form with up to 5 files (`.txt .log .md .csv .json .pdf`, 1 MB each) |
+| `POST /diagnose`, `POST /diagnose/stream` | engineer, reviewer | JSON incident, or multipart form with up to 5 files (`.txt .log .md .csv .json .pdf`, 1 MB each); `/stream` sends each agent step as a server-sent event |
 | `POST /reports/{id}/approve` · `/edit` · `/reject` | reviewer | human decision; resumes the paused run; approve/edit create a trusted incident |
-| `GET /incidents`, `/runs/{id}`, `/reports`, `/documents`, `/search`, `/chunks/{id}`, `/evaluations` | engineer, reviewer | browsing; a run includes its full execution trace and token/cost usage |
+| `GET /incidents`, `/runs/{id}`, `/reports`, `/documents`, `/search`, `/chunks/{id}`, `/eval/runs` | engineer, reviewer | browsing; a run includes its full execution trace and token/cost usage |
 | `GET /audit`, `POST /jobs`, `GET /jobs/{id}` | reviewer | audit log; ingest, index, train and evaluate jobs |
 | `GET /health`, `GET /metrics` (no prefix) | anyone | liveness; Prometheus metrics (latency, tokens, cost, abstention rate) |
 
@@ -151,26 +151,31 @@ agent nodes and tool calls are OpenTelemetry spans (Jaeger with `make up-tracing
 http://localhost:16686). Check: `pytest tests/test_api.py tests/test_restart.py`. See
 `docs/DECISIONS.md` D12-D14 and D34-D42.
 
-## UI
+## Web client
 
 ```bash
-.venv/bin/streamlit run app/main.py      # http://localhost:8501, bound to localhost only
+make up                      # web client on http://127.0.0.1:8080 (with the API, worker, Postgres, Redis)
+cd web && npm ci && npm run dev   # or a dev server on http://127.0.0.1:5173 against the API on :8000
 ```
 
-Three pages, each with the "Synthetic data — prototype" banner:
+React + TypeScript + Vite + Tailwind + Recharts (`web/`, see [web/README.md](web/README.md)). Every
+page shows the "Prototype — decision support only" banner and labels synthetic data; sign in with an
+engineer or reviewer account (only reviewers see approve, edit and reject).
 
-- **Diagnose** – enter an incident (or fill in the synthetic example), optionally upload logs, answer
-  follow-up questions, read the suggested causes with their cited KB text, then approve, edit or
+- **Diagnose** – describe an incident or upload logs, watch the agent's steps arrive live, answer
+  follow-up questions, read ranked causes with confidence and clickable citations (the cited
+  knowledge-base text opens beside the report), see when the agent abstains, then approve, edit or
   reject. Approved and edited reports become trusted incidents.
-- **Knowledge Base** – filter incidents (text, machine, code, category, cause, trust), browse
-  documents and their sections, search the index with any retriever, list reports by status.
-- **Trace & Evaluation** – the execution trace of any run (node latency, retrievals, citation and
-  support checks, retries) and charts of the logged evaluation runs in `eval/results/`, each with a
-  table view.
+- **Knowledge base** – incidents with filters and provenance, reports by status, documents, search
+  with any retriever, and the audit history (reviewers).
+- **Run trace** – timeline of every node, tool and model call with retrieved IDs, verification,
+  retries, latency, tokens and cost.
+- **Evaluation** – the logged runs in `eval/results/` only: system tables with 95% CIs, ablation
+  forest plots and risk-coverage curves, each with a table.
 
-Sign in with an engineer or reviewer account; only reviewers see the approve, edit and reject
-controls. The UI calls the API in-process by default; set `ROOTLINE_API_URL=http://localhost:8000` to
-use the API container. Check: `pytest tests/test_app.py`. See `docs/DECISIONS.md` D16.
+Screenshots: [docs/screenshots/](docs/screenshots/). Checks: `make web-check` (part of `make test`)
+and `make e2e` (Playwright on the running stack: a reviewer runs a diagnosis and approves it). See
+`docs/DECISIONS.md` D43-D48; the visual spec is in `design/stitch/`.
 
 ## Evaluation
 

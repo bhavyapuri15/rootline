@@ -257,7 +257,7 @@ synthetic.
   counted as valid). A run that asks follow-up questions is recorded as `NEEDS_INFO`, which never
   counts as a correct abstention.
 
-## D16. Streamlit UI as a thin client of the API
+## D16. Streamlit UI as a thin client of the API (replaced in Phase 5, see D43)
 
 - **Choice:** the three pages (`app/views/`) call the API through one small client
   (`app/common.py`), in-process via the ASGI app by default or over HTTP when `ROOTLINE_API_URL` is
@@ -713,6 +713,126 @@ synthetic.
   with a 10-minute step timeout and uploads the run as an artifact. The CI database password is a fixed
   throwaway value for the ephemeral service container.
 - **Alternatives:** testcontainers inside pytest (slower, needs Docker in Docker on CI); SQLite in CI (D34).
+- **Phase 5:** a `web` service (D43) serves the React client on 127.0.0.1:8080 and proxies `/api` to
+  `api`; CI has a `web` job (D48).
+
+## D43. A React web client replaces the Streamlit UI
+
+- **Choice:** React 19, TypeScript 5.9, Vite 8, Tailwind CSS 4 and Recharts 3 in `web/`, with TanStack
+  Query for requests, React Router and `openapi-fetch` over generated types (D47). In Compose the
+  `web` service builds the client and serves it with an unprivileged nginx on 127.0.0.1:8080; nginx
+  proxies `/api` to the `api` service, so the browser talks to one origin (no CORS) and the API's
+  role checks, upload validation, leakage guard and audit log apply to the UI unchanged (as in D16).
+  Every page is lazy-loaded, so Recharts loads with the Evaluation page only.
+- **Pages:** sign-in; Diagnose (form with symptoms, log excerpt and up to 5 uploads, live progress
+  (D46), follow-up questions, report with clickable citations and confidence, abstention state,
+  approve/edit/reject for reviewers only); Knowledge base (incidents with filters and provenance,
+  reports by status, documents, search, audit history for reviewers); Run trace (timeline of nodes,
+  tool and model calls, retrieved IDs, verification, retries, latency, tokens and cost); Evaluation
+  (logged runs only: system tables with 95% CIs, ablation forest plots, risk-coverage curves, each
+  chart with a table).
+- **Untrusted text (C8):** model output, document chunks, uploads, log lines and trace details are
+  rendered as React text nodes, which escapes them: no HTML or markdown is interpreted and no
+  `dangerouslySetInnerHTML` is used. A component test feeds markup and a markdown link through a
+  report and checks no element is created. nginx sends a CSP of `script-src 'self'` and
+  `connect-src 'self'`; styles allow `'unsafe-inline'` because React and Recharts set style
+  attributes.
+- **Session:** the JWT is kept in `sessionStorage` (survives a reload, not closing the tab) and is
+  dropped at its expiry or on any 401, which also covers tokens revoked by a password change (D39).
+  See K20.
+- **Streamlit removed:** `app/`, `.streamlit/`, `tests/test_app.py` and the `streamlit` requirement
+  are gone; the brief asks for a replacement. Each Streamlit test has a web counterpart: banner on
+  every page and sign-in gate (`App.test.tsx`), bad passwords refused (`App.test.tsx`), diagnose and
+  approve end to end (`DiagnosePage.test.tsx`, and the Playwright test against the real stack),
+  engineers see no review controls (`ReviewPanel.test.tsx`), follow-up questions and continuing with
+  the answers (`DiagnosePage.test.tsx`), untrusted markup shown as text (`ReportView.test.tsx`),
+  unreachable API shown as an error (`App.test.tsx`). The C1 check that scanned `app/` now scans
+  `web/src`.
+- **Alternatives:** Next.js (a server runtime the client does not need); keeping Streamlit (the brief
+  replaces it).
+
+## D44. Design source: the Stitch exports, and where the client deviates
+
+- **Source:** the exports in `design/stitch/` (Login, Diagnose, Run Trace: HTML and a rendered PNG)
+  and the design system in `design/stitch/design-system.md`. Their tokens (primary #0f4c81, teal,
+  amber, IBM Plex Sans / Public Sans / JetBrains Mono, 4 px radius, page #f6f7f8, slate-200 borders,
+  36 px rows, 1280 px content, 240 px sidebar) are in `web/tailwind.config.ts`; the pages are rebuilt
+  as typed components, with no copied markup and no data from the mock-ups.
+- **Knowledge base and Evaluation** have no export (the Stitch API did not list those screens;
+  `design/stitch/README.md`), so they are built from the design system and the shared shell, cards
+  and tables of the three exported screens (K19).
+- **Deviations (functionality or accessibility wins):**
+  - Icons are bundled SVGs (`lucide-react`) and fonts are self-hosted (`@fontsource`), instead of the
+    Material Symbols and Google Fonts stylesheets: no third-party requests, and the CSP can stay
+    `'self'`.
+  - The prototype banner adds "Synthetic and public research data; never executes machine commands"
+    (C7); every page also carries a "Synthetic data" badge.
+  - Login: the error box appears only after a failed sign-in (the export shows it permanently); the
+    password toggle states its action and `aria-pressed`; the footer links to "Documentation" and
+    "Safety Guidelines" and the "CONSOLE v0.4.2" label are dropped (no such targets or versions).
+  - Diagnose: the progress card lists finished steps and one running row instead of a fixed "6/8"
+    list with pending steps, because the path varies (follow-up, log analysis, retries, abstention);
+    the follow-up card appears only when the agent asks; the confidence meter says whether it is
+    calibrated; Approve/Edit/Reject are shown to reviewers only, Edit opens a cause form and Reject
+    needs a reason; an amber abstention panel is added; the "Session" chip is a link to the run trace.
+  - Run trace: rows expand on demand (a button with `aria-expanded`) rather than showing details
+    inline; a "Components" card replaces the export's usage card, whose numbers are in the metric
+    cards; "View diagnosis" opens the stored report.
+  - Below the `md` breakpoint the sidebar becomes a top bar (the export hides navigation on small
+    screens); a skip link and a visible focus outline are added.
+- **Alternatives:** copying the exported HTML (refused by the brief; static and untyped).
+
+## D45. React Bits: three accents, licence MIT + Commons Clause
+
+- **Licence:** the React Bits repository (github.com/DavidHDev/react-bits, `LICENSE.md`) is "MIT +
+  Commons Clause License Condition v1.0", copyright David Haz. Using the components inside an
+  application, commercial or not, is allowed; selling the components themselves, alone or bundled,
+  is not. Rootline uses them in its own UI and does not sell them.
+- **Components:** installed with the shadcn CLI as TypeScript + Tailwind variants
+  (`npx shadcn@latest add @react-bits/<Name>-TS-TW`; registry entry in `web/components.json`) and
+  kept unmodified in `web/src/components/`: `CountUp` (headline numbers on the Run trace and
+  Evaluation metric cards), `SpotlightCard` (a faint hover light on the same cards) and `DotGrid`
+  (the sign-in panel background). None is used on tables, reports, citations or review controls.
+  CountUp brings the `motion` package (MIT).
+- **Reduced motion and performance:** all three check `prefers-reduced-motion` (CountUp shows the
+  final value at once; SpotlightCard and DotGrid stop their effects), DotGrid is not mounted at all
+  under reduced motion, and a global rule shortens CSS animations. The animated number is
+  `aria-hidden` with the final value as screen-reader text. DotGrid draws with WebGL only while dots
+  settle and pauses off-screen or in a hidden tab; SpotlightCard animates only near the pointer;
+  CountUp runs once. The three files are excluded from `oxlint` so they stay as published.
+
+## D46. Live progress: server-sent events over fetch
+
+- **Choice:** `POST /api/v1/diagnose/stream` runs the same diagnosis as `POST /diagnose` and sends one
+  `trace` event per node, tool call and check as the agent logs it (a context-local listener on the
+  run's trace), then `result` or `error`, with a keep-alive comment every 15 s. The client reads it
+  with `fetch` and a stream reader, because `EventSource` can only send GET requests without an
+  `Authorization` header. nginx turns proxy buffering off for `/api` and allows 600 s per response.
+  A closed connection does not cancel the run; it finishes and is stored as usual.
+- **Follow-up answers:** `DiagnoseResult.follow_up_fields` names the incident field each follow-up
+  question asks for, so the client merges answers without matching question text.
+- **Alternatives:** WebSockets (two-way channel not needed); polling the run (no progress until it is
+  stored).
+
+## D47. Typed API client generated from OpenAPI
+
+- **Choice:** the endpoints the client uses declare response models (`rootline/api/schemas.py`);
+  `python scripts/export_openapi.py` writes `web/openapi.json` and `npm run gen:api` generates
+  `web/src/api/schema.d.ts` with `openapi-typescript`. `tests/test_api.py` fails when the committed
+  schema differs from the running app's. Requests go through `openapi-fetch` with one middleware that
+  adds the bearer token and signs out on a 401.
+
+## D48. Web tests and the end-to-end check
+
+- **Choice:** Vitest with Testing Library for components (report, citations, abstention, approval
+  flow, roles, streaming progress, follow-ups, uploads, sign-in, errors, keyboard navigation) and
+  for the parsing helpers (SSE reader, trace timeline, evaluation metrics); one Playwright test
+  against the running stack signs in as the reviewer, runs a diagnosis and approves it (`make e2e`;
+  it needs the local model, so it is not part of `make test`). `make test` runs `make web-check`
+  (oxlint, `tsc`, Vitest); CI runs it in a `web` job with the production build.
+- **Lint:** `oxlint --deny-warnings` with the React, TypeScript and jsx-a11y plugins;
+  `jsx-a11y/prefer-tag-over-role` is off because the ARIA roles used (`status`, `meter`, `dialog`,
+  `search`, `img`) are valid and the suggested native elements are not equivalent here.
 
 ## Known issues
 
@@ -797,3 +917,19 @@ synthetic.
   and results are JSON and cached model responses are schema-validated, so a process with access to it
   cannot run code through it, but it could delete or overwrite cache entries and rate-limit counters.
   `requirepass` with the password in `.env` is the next hardening step.
+- **K18. Sign-ins through the web service share one per-address rate limit.** Behind nginx every
+  request comes from the web container's address, and uvicorn does not trust `X-Forwarded-For` from
+  the Compose network (that would let any local caller of the API port pick its address), so the
+  per-address login limit (10 a minute, D39) is shared by all web users; the per-name limit still
+  applies to each account. Trusting forwarded headers from the web container's fixed address only is
+  the fix.
+- **K19. Two Stitch screens could not be exported.** Knowledge base and Evaluation were generated in
+  the Stitch project but the Stitch API never listed them, so they follow the design system and the
+  shared shell rather than a page export (D44).
+- **K20. The session token is readable by scripts on the page.** It sits in `sessionStorage` (D43);
+  an injected script could read it. The CSP allows only same-origin scripts and untrusted text is
+  never rendered as HTML, but an httpOnly cookie (with CSRF protection) would remove the exposure.
+- **K21. The edit form takes a typed cause ID.** The Streamlit form offered the catalogue causes in a
+  list; the API has no catalogue endpoint, so a reviewer types the ID (checked against the cause ID
+  pattern) or describes a new cause.
+
