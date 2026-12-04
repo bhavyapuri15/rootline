@@ -26,7 +26,7 @@ splits:
 	$(PY) -m rootline.datasets split
 
 # Phase 2 trained components: train on train, select and report on dev only (C1).
-# ml-calibrate needs the local model endpoint configured in .env (see EVALUATION.md).
+# ml-calibrate needs the local model endpoint configured in .env (see docs/EVALUATION.md).
 .PHONY: ml ml-retriever ml-rerank ml-logs ml-calibrate
 
 ml: ml-retriever ml-rerank ml-logs ml-calibrate
@@ -42,3 +42,13 @@ ml-logs:
 
 ml-calibrate:
 	$(PY) -m rootline.ml calibrate maintnet failuresensoriq
+
+# Phase 3 evaluation: every suite on the test split (needs the local model, the Phase 2 artefacts
+# in var/models/ and the raw datasets); results in eval/results/<suite>_test_<time>/.
+.PHONY: eval eval-dev
+
+eval:
+	$(PY) -m eval.run --suite all
+
+eval-dev:
+	$(PY) -m eval.run --suite all --split dev
