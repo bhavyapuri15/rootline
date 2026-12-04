@@ -6,8 +6,9 @@ rootline/observability.py), so the same structure appears in Jaeger when tracing
 from __future__ import annotations
 
 import time
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from contextlib import contextmanager
+from contextvars import ContextVar
 from datetime import UTC, datetime
 from typing import Any
 
@@ -27,6 +28,21 @@ class TraceEvent(BaseModel):
     data: dict[str, Any] = Field(default_factory=dict)
 
 
+# live progress (server-sent events): a callback that sees every event as it is recorded, in the
+# context that runs the agent (LangGraph copies the context into its worker threads)
+_LISTENER: ContextVar[Callable[[str, TraceEvent], None] | None] = ContextVar("rootline_trace_listener", default=None)
+
+
+@contextmanager
+def trace_listener(callback: Callable[[str, TraceEvent], None]) -> Iterator[None]:
+    """Call `callback(run_id, event)` for every trace event recorded inside the block."""
+    token = _LISTENER.set(callback)
+    try:
+        yield
+    finally:
+        _LISTENER.reset(token)
+
+
 class Trace:
     def __init__(self, run_id: str):
         self.run_id = run_id
@@ -40,6 +56,12 @@ class Trace:
         self.events.append(ev)
         if not self._in_span:      # a point event: attach it to the current OpenTelemetry span
             trace.get_current_span().add_event(f"{kind}:{name}", span_attributes(data))
+        listener = _LISTENER.get()
+        if listener is not None:
+            try:
+                listener(self.run_id, ev)
+            except Exception:      # progress reporting must never break a run
+                pass
         return ev
 
     @contextmanager

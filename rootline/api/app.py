@@ -13,17 +13,18 @@ Run: `uvicorn rootline.api.app:app` (or `make up`). All data served by this API 
 
 from __future__ import annotations
 
+import asyncio
 import json
 import logging
 import threading
 import time
 import uuid
-from collections.abc import Callable
+from collections.abc import AsyncIterator, Callable
 from dataclasses import dataclass
 from typing import Any, Literal
 
 from fastapi import APIRouter, Depends, FastAPI, HTTPException, Query, Request, Response
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, StreamingResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 from pydantic import BaseModel, Field, ValidationError
@@ -31,6 +32,10 @@ from starlette.concurrency import run_in_threadpool
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from rootline.agent import IncidentInput
+from rootline.agent.schema import IncidentReport
+from rootline.agent.trace import trace_listener
+from rootline.api import schemas as out
+from rootline.api.schemas import DiagnoseResult
 from rootline.auth import TOKEN_TTL, AuthError, authenticate, decode_token, get_user, issue_token, token_still_valid
 from rootline.db.store import NotFoundError, ReviewConflictError
 from rootline.observability import HTTP_LATENCY, RATE_LIMITED, bound, configure_logging
@@ -133,6 +138,7 @@ def create_app(service: RootlineService | None = None, limiter: RateLimiter | No
                               "Synthetic data prototype: suggestions only, a human approves every result.")
     app.add_middleware(BodySizeLimit)
     state: dict[str, Any] = {}
+    running: set[asyncio.Task[None]] = set()      # streamed diagnoses still in progress
     lock = threading.Lock()
     bearer = HTTPBearer(auto_error=False)
 
@@ -235,7 +241,7 @@ def create_app(service: RootlineService | None = None, limiter: RateLimiter | No
 
     v1 = APIRouter(prefix=API)
 
-    @v1.post("/auth/token")
+    @v1.post("/auth/token", response_model=out.TokenResponse)
     def token(body: TokenRequest, request: Request) -> dict[str, Any]:
         # per client address and per attempted name (guessing one account from many addresses)
         rate_limit("login", f"addr:{request.client.host if request.client else '?'}")
@@ -250,14 +256,12 @@ def create_app(service: RootlineService | None = None, limiter: RateLimiter | No
         return {"access_token": issue_token(row.username, row.role, row.password_hash), "token_type": "bearer",
                 "expires_in": int(TOKEN_TTL.total_seconds()), "username": row.username, "role": row.role}
 
-    @v1.get("/auth/me")
+    @v1.get("/auth/me", response_model=out.Me)
     def me(p: Principal = as_user) -> dict[str, str]:
         return {"username": p.username, "role": p.role}
 
-    @v1.post("/diagnose", response_model=DiagnoseResponse)
-    async def diagnose(request: Request, p: Principal = as_user) -> DiagnoseResponse:
-        """JSON body (IncidentInput), or multipart form with the same fields plus `files` uploads.
-        Uploaded files are validated (type, size, content) and attached as untrusted text."""
+    async def read_incident(request: Request) -> tuple[IncidentInput, list[Upload]]:
+        """JSON body (IncidentInput), or multipart form with the same fields plus `files` uploads."""
         ctype = request.headers.get("content-type", "")
         uploads: list[Upload] = []
         if ctype.startswith("multipart/form-data"):
@@ -297,47 +301,108 @@ def create_app(service: RootlineService | None = None, limiter: RateLimiter | No
             incident = IncidentInput.model_validate(body)
         else:
             raise HTTPException(status_code=415, detail="use application/json or multipart/form-data")
-        rate_limit("diagnose", p.username)
-        result = await run_in_threadpool(svc().diagnose, incident, uploads, p.username)
+        return incident, uploads
+
+    def diagnose_result(result: Any) -> DiagnoseResponse:
         return DiagnoseResponse(run_id=result.run_id, outcome=result.outcome,
                                 follow_up_questions=result.follow_up_questions,
                                 report=result.report.model_dump(mode="json") if result.report else None,
                                 retries=result.retries, latency_ms=result.latency_ms,
                                 awaiting_approval=result.awaiting_approval, usage=result.usage)
 
-    @v1.get("/reports")
+    @v1.post("/diagnose", response_model=DiagnoseResult)
+    async def diagnose(request: Request, p: Principal = as_user) -> DiagnoseResponse:
+        """JSON body (IncidentInput), or multipart form with the same fields plus `files` uploads.
+        Uploaded files are validated (type, size, content) and attached as untrusted text."""
+        incident, uploads = await read_incident(request)
+        rate_limit("diagnose", p.username)
+        result = await run_in_threadpool(svc().diagnose, incident, uploads, p.username)
+        return diagnose_result(result)
+
+    @v1.post("/diagnose/stream", response_class=StreamingResponse,
+             responses={200: {"content": {"text/event-stream": {}},
+                              "description": "Server-sent events: `trace` (one per agent node, tool call and "
+                                             "check, TraceEvent JSON with run_id), then `result` "
+                                             "(DiagnoseResult JSON) or `error` ({status, detail})."}})
+    async def diagnose_stream(request: Request, p: Principal = as_user) -> StreamingResponse:
+        """The same diagnosis as POST /diagnose, streamed node by node while the agent runs."""
+        incident, uploads = await read_incident(request)
+        rate_limit("diagnose", p.username)
+        loop = asyncio.get_running_loop()
+        queue: asyncio.Queue[tuple[str, Any]] = asyncio.Queue()
+
+        def on_event(run_id: str, ev: Any) -> None:
+            loop.call_soon_threadsafe(queue.put_nowait, ("trace", {"run_id": run_id, **ev.model_dump(mode="json")}))
+
+        def work() -> Any:
+            with trace_listener(on_event):
+                return svc().diagnose(incident, uploads, p.username)
+
+        async def run() -> None:
+            try:
+                result = await run_in_threadpool(work)
+                await queue.put(("result", diagnose_result(result).model_dump(mode="json")))
+            except HTTPException as exc:
+                await queue.put(("error", {"status": exc.status_code, "detail": exc.detail}))
+            except UploadError as exc:
+                await queue.put(("error", {"status": exc.status_code, "detail": str(exc)}))
+            except (ValidationError, ValueError) as exc:
+                await queue.put(("error", {"status": 422, "detail": str(exc)[:500]}))
+            except Exception:  # noqa: BLE001 - reported to the client, logged with the traceback
+                log.exception("streamed diagnosis failed")
+                await queue.put(("error", {"status": 500, "detail": "diagnosis failed"}))
+
+        async def events() -> AsyncIterator[str]:
+            # a closed connection does not cancel the run: it finishes and is stored as usual
+            task = asyncio.create_task(run())
+            running.add(task)
+            task.add_done_callback(running.discard)
+            while True:
+                try:
+                    kind, data = await asyncio.wait_for(queue.get(), timeout=15)
+                except TimeoutError:
+                    yield ": keep-alive\n\n"             # comment line: keeps proxies from timing out
+                    continue
+                yield f"event: {kind}\ndata: {json.dumps(data)}\n\n"
+                if kind in ("result", "error"):
+                    return
+
+        return StreamingResponse(events(), media_type="text/event-stream",
+                                 headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
+
+    @v1.get("/reports", response_model=list[IncidentReport])
     def list_reports(p: Principal = as_user, status: str | None = None,
                      limit: int = Query(100, ge=1, le=500)) -> list[dict[str, Any]]:
         return svc().store.list_reports(status=status, limit=limit)
 
-    @v1.get("/reports/{report_id}")
+    @v1.get("/reports/{report_id}", response_model=IncidentReport)
     def get_report(report_id: str, p: Principal = as_user) -> dict[str, Any]:
         return svc().get_report(report_id).model_dump(mode="json")
 
-    @v1.post("/reports/{report_id}/approve")
+    @v1.post("/reports/{report_id}/approve", response_model=out.ReviewResult)
     def approve(report_id: str, body: ApproveRequest, p: Principal = as_reviewer) -> dict[str, Any]:
         """Confirm the agent's top suggested cause. Creates a trusted incident in the KB."""
         return svc().review(report_id, "approve", p.username, resolution=body.resolution, comment=body.comment,
                             downtime_min=body.downtime_min)
 
-    @v1.post("/reports/{report_id}/edit")
+    @v1.post("/reports/{report_id}/edit", response_model=out.ReviewResult)
     def edit(report_id: str, body: EditRequest, p: Principal = as_reviewer) -> dict[str, Any]:
         """Confirm a cause chosen or corrected by the reviewer. Creates a trusted incident in the KB."""
         return svc().review(report_id, "edit", p.username, resolution=body.resolution, comment=body.comment,
                             downtime_min=body.downtime_min, confirmed_cause_id=body.confirmed_cause_id,
                             confirmed_cause=body.confirmed_cause)
 
-    @v1.post("/reports/{report_id}/reject")
+    @v1.post("/reports/{report_id}/reject", response_model=out.ReviewResult)
     def reject(report_id: str, body: RejectRequest, p: Principal = as_reviewer) -> dict[str, Any]:
         """Reject the report. Nothing is added to the knowledge base."""
         return svc().review(report_id, "reject", p.username, comment=body.comment)
 
-    @v1.get("/reports/{report_id}/feedback")
+    @v1.get("/reports/{report_id}/feedback", response_model=list[out.FeedbackOut])
     def feedback(report_id: str, p: Principal = as_user) -> list[dict[str, Any]]:
         svc().get_report(report_id)
         return svc().store.list_feedback(report_id)
 
-    @v1.get("/incidents")
+    @v1.get("/incidents", response_model=list[out.IncidentOut])
     def incidents(p: Principal = as_user, q: str | None = None, machine_id: str | None = None,
                   error_code: str | None = None, root_cause_id: str | None = None, category: str | None = None,
                   trusted: bool | None = None, limit: int = Query(200, ge=1, le=1000)) -> list[dict[str, Any]]:
@@ -345,18 +410,18 @@ def create_app(service: RootlineService | None = None, limiter: RateLimiter | No
                                           root_cause_id=root_cause_id, category=category, trusted=trusted,
                                           limit=limit)
 
-    @v1.get("/documents")
+    @v1.get("/documents", response_model=list[out.DocumentOut])
     def documents(p: Principal = as_user, doc_type: str | None = None,
                   limit: int = Query(200, ge=1, le=1000)) -> list[dict[str, Any]]:
         return svc().store.list_documents(doc_type=doc_type, limit=limit)
 
-    @v1.get("/search")
+    @v1.get("/search", response_model=list[out.SearchHit])
     def search(p: Principal = as_user, q: str = Query(min_length=1, max_length=2000), k: int = Query(10, ge=1, le=50),
                doc_type: list[str] | None = Query(None),
                retriever: Literal["bm25", "vector", "hybrid"] = "hybrid") -> list[dict[str, Any]]:
         return svc().search_knowledge(q, k=k, doc_types=doc_type, retriever=retriever)
 
-    @v1.get("/chunks/{chunk_id:path}")
+    @v1.get("/chunks/{chunk_id:path}", response_model=out.ChunkOut)
     def chunk(chunk_id: str, p: Principal = as_user) -> dict[str, Any]:
         """The KB chunk behind a citation (text, source, section, page)."""
         c = svc().index.get(chunk_id)
@@ -378,15 +443,30 @@ def create_app(service: RootlineService | None = None, limiter: RateLimiter | No
         from rootline.benchmark.runner import list_suites
         return list_suites()
 
-    @v1.get("/runs")
+    @v1.get("/eval/runs", response_model=list[out.EvalRunSummary])
+    def eval_runs(p: Principal = as_user) -> list[dict[str, Any]]:
+        """Logged evaluation runs (eval/results/<suite>_<split>_<time>/), newest first."""
+        from rootline.eval_results import list_runs
+        return list_runs()
+
+    @v1.get("/eval/runs/{name}", response_model=out.EvalRun)
+    def eval_run(name: str, p: Principal = as_user) -> dict[str, Any]:
+        """One logged run: its metrics.json as written by the evaluation (the UI computes no numbers)."""
+        from rootline.eval_results import get_run
+        try:
+            return get_run(name)
+        except KeyError:
+            raise NotFoundError(f"evaluation run {name} not found") from None
+
+    @v1.get("/runs", response_model=list[out.RunSummary])
     def runs(p: Principal = as_user, limit: int = Query(100, ge=1, le=500)) -> list[dict[str, Any]]:
         return svc().store.list_runs(limit=limit)
 
-    @v1.get("/runs/{run_id}")
+    @v1.get("/runs/{run_id}", response_model=out.RunDetail)
     def run(run_id: str, p: Principal = as_user) -> dict[str, Any]:
         return svc().store.get_run(run_id)
 
-    @v1.get("/audit")
+    @v1.get("/audit", response_model=list[out.AuditEntry])
     def audit(p: Principal = as_reviewer, entity_id: str | None = None,
               limit: int = Query(200, ge=1, le=1000)) -> list[dict[str, Any]]:
         return svc().store.list_audit(entity_id=entity_id, limit=limit)

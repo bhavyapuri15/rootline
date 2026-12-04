@@ -567,3 +567,51 @@ def test_one_bad_approved_record_does_not_break_the_service(service, kb_chunks):
     assert service.diagnose(SPRING).report is not None
     restarted = RootlineService(url=service.store.url, index=KnowledgeIndex(kb_chunks), use_llm=False)
     assert restarted.index.get("INC-HBAD00001") is None
+
+
+# --- Phase 5: server-sent progress and logged evaluation runs ------------------------------------
+
+def sse(lines: Any) -> list[tuple[str, dict[str, Any]]]:
+    events, kind = [], None
+    for line in lines:
+        if line.startswith("event: "):
+            kind = line[len("event: "):]
+        elif line.startswith("data: ") and kind:
+            events.append((kind, json.loads(line[len("data: "):])))
+    return events
+
+
+def test_diagnose_stream_sends_each_node_then_the_stored_result(client):
+    with client.stream("POST", "/api/v1/diagnose/stream", json=SPRING) as r:
+        assert r.status_code == 200 and r.headers["content-type"].startswith("text/event-stream")
+        events = sse(r.iter_lines())
+    kinds = [k for k, _ in events]
+    assert kinds[-1] == "result" and kinds.count("result") == 1 and "error" not in kinds
+    trace = [d for k, d in events if k == "trace"]
+    nodes = [d["name"] for d in trace if d["kind"] == "node"]
+    assert nodes[:3] == ["parse_incident", "check_missing_info", "retrieve"] and "verify" in nodes
+    assert [d["seq"] for d in trace] == list(range(1, len(trace) + 1))          # in order, none lost
+    result = events[-1][1]
+    assert {d["run_id"] for d in trace} == {result["run_id"]}
+    stored = client.get(f"/runs/{result['run_id']}").json()                      # the same run is stored
+    assert [e["seq"] for e in stored["trace"]][: len(trace)] == [d["seq"] for d in trace]
+    assert result["report"]["status"] == "SUGGESTED" and result["synthetic_data"] is True
+
+
+def test_diagnose_stream_reports_invalid_uploads_as_errors_and_needs_a_token(app, client):
+    bad = {**SPRING, "attachments": [{"name": "x.exe", "content": "MZ"}]}
+    with client.stream("POST", "/api/v1/diagnose/stream", json=bad) as r:
+        events = sse(r.iter_lines())
+    assert events == [("error", {"status": 415, "detail": events[0][1]["detail"]})]
+    assert TestClient(app).post("/api/v1/diagnose/stream", json=SPRING).status_code == 401
+
+
+def test_eval_runs_are_read_from_logged_results_only(client):
+    runs = client.get("/eval/runs").json()
+    names = {r["name"] for r in runs}
+    assert "diagnosis_test_20261204T001106Z" in names and all(r["split"] in ("dev", "test") for r in runs)
+    run = client.get("/eval/runs/diagnosis_test_20261204T001106Z").json()
+    logged = json.loads((EVAL_DIR / "results" / "diagnosis_test_20261204T001106Z" / "metrics.json").read_text())
+    assert run["metrics"] == logged and run["suite"] == "diagnosis"                # served as logged (C3)
+    for bad in ("../thresholds", "archive", "diagnosis_test_20261204T001106Z/../x", "nope_test_20990101T000000Z"):
+        assert client.get(f"/eval/runs/{bad}").status_code == 404, bad
