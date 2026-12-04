@@ -932,4 +932,11 @@ synthetic.
 - **K21. The edit form takes a typed cause ID.** The Streamlit form offered the catalogue causes in a
   list; the API has no catalogue endpoint, so a reviewer types the ID (checked against the cause ID
   pattern) or describes a new cause.
+- **K22. The end-to-end test adds trusted incidents.** `make e2e` approves a real diagnosis of the
+  synthetic example, so each run adds a reviewer-approved incident (its resolution says it came from
+  the end-to-end test) to the local knowledge base, and later diagnoses of the same fault may cite
+  it. Reset with `make down` and a fresh volume before measuring anything on the stack.
+- **K23. Model confidence is the diagnoser's own number.** The diagnosis agent has no calibrator (K15),
+  so the report shows the top cause's confidence as stated by the model, labelled uncalibrated; the
+  3B model sometimes omits it, which is stored and shown as 0.00.
 

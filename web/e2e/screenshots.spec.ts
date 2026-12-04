@@ -43,6 +43,7 @@ test('screenshots of every page', async ({ page }) => {
 })
 
 async function diagnosisOption(page: Page): Promise<string> {
+  await page.getByLabel('Logged run').locator('option', { hasText: /^diagnosis ·/ }).first().waitFor({ state: 'attached' })
   const labels = await page.getByLabel('Logged run').locator('option').allTextContents()
   const label = labels.find((l) => l.startsWith('diagnosis ·'))
   if (!label) throw new Error('no logged diagnosis run to show')
