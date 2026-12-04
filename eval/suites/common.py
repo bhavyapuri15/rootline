@@ -31,7 +31,7 @@ from rootline.ml.runlog import ML_RESULTS_DIR, file_hashes, latest_run, manifest
 
 RESULTS_DIR = EVAL_DIR / "results"
 N_BOOT = 1000
-LLM_CACHE_DIR = VAR_DIR / "cache" / "llm"
+LLM_CACHE_DIR = VAR_DIR / "cache" / "llm"         # the disk response cache (rootline/llm/gateway.py)
 NOTICE = ("Real-world public datasets D1-D4 (docs/DATASETS.md) and the synthetic adversarial set D5. "
           "Trained components were fitted on train and selected on dev; this run reads the split named below.")
 
@@ -199,10 +199,12 @@ def manifests(*keys: str) -> dict[str, str]:
 
 
 def llm_client() -> tuple[Any, dict[str, Any]]:
-    """The configured model behind the on-disk response cache, and its settings for the run config."""
+    """The configured model behind the model gateway and its response cache (Redis, or the disk
+    cache when LLM_CACHE=disk or Redis is down; same keys), and its settings for the run config."""
     from rootline.benchmark.runner import model_digest
     from rootline.config import LLMSettings
-    from rootline.llm.client import CachedLLM, get_llm
+    from rootline.llm.client import get_llm
+    from rootline.llm.gateway import ModelGateway, response_cache
 
     settings = LLMSettings()
     inner = get_llm(settings)
@@ -210,5 +212,8 @@ def llm_client() -> tuple[Any, dict[str, Any]]:
         raise SystemExit("this suite needs a model endpoint (LLM_BASE_URL, LLM_MODEL, LLM_API_KEY in .env)")
     digest = model_digest(settings)
     inner.complete("Reply with {}.", "{}", max_tokens=5)     # load the model before anything is timed
-    return CachedLLM(inner, LLM_CACHE_DIR, digest), {"model": settings.model, "digest": digest,
-                                                       "temperature": 0.0, "seed": settings.seed}
+    cache = response_cache()
+    gateway = ModelGateway(inner, cache, digest, retries=settings.retries, backoff_s=settings.backoff_s,
+                           deadline_s=settings.deadline_s)
+    return gateway, {"model": settings.model, "digest": digest, "temperature": 0.0, "seed": settings.seed,
+                     "gateway": {"cache": getattr(cache, "backend", None), "retries": settings.retries}}

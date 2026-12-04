@@ -12,7 +12,6 @@ evidence-ranking components instead.
 
 from __future__ import annotations
 
-import hashlib
 import json
 import re
 import time
@@ -29,29 +28,50 @@ from rootline.config import LLMSettings
 
 
 class LLMError(RuntimeError):
-    pass
+    """`retryable` marks transient failures (timeouts, connection errors, 429 and 5xx)."""
+
+    def __init__(self, message: str, retryable: bool = False):
+        super().__init__(message)
+        self.retryable = retryable
 
 
-_CALLS: ContextVar[list[dict[str, Any]] | None] = ContextVar("rootline_llm_calls", default=None)
+# the stack of active recorders: a call is recorded in every enclosing `recording_llm_calls` block,
+# so a run-level block sees the calls that a node-level block records too
+_CALLS: ContextVar[tuple[list[dict[str, Any]], ...]] = ContextVar("rootline_llm_calls", default=())
 
 
 @contextmanager
 def recording_llm_calls() -> Iterator[list[dict[str, Any]]]:
     """Collect provider, model, latency and token usage of every LLM call made inside the block."""
     calls: list[dict[str, Any]] = []
-    token = _CALLS.set(calls)
+    token = _CALLS.set((*_CALLS.get(), calls))
     try:
         yield calls
     finally:
         _CALLS.reset(token)
 
 
+@contextmanager
+def isolated_llm_calls() -> Iterator[list[dict[str, Any]]]:
+    """Collect the calls made inside the block without passing them to the enclosing recorders
+    (the model gateway re-emits them with cache, retry and cost details)."""
+    calls: list[dict[str, Any]] = []
+    token = _CALLS.set((calls,))
+    try:
+        yield calls
+    finally:
+        _CALLS.reset(token)
+
+
+def emit_call(entry: dict[str, Any]) -> None:
+    for calls in _CALLS.get():
+        calls.append(dict(entry))
+
+
 def _record(provider: str, model: str, latency_ms: float, usage: dict[str, Any] | None = None,
             error: str | None = None) -> None:
-    calls = _CALLS.get()
-    if calls is not None:
-        calls.append({"provider": provider, "model": model, "latency_ms": round(latency_ms, 3),
-                      "usage": usage or {}, **({"error": error} if error else {})})
+    emit_call({"provider": provider, "model": model, "latency_ms": round(latency_ms, 3),
+               "usage": usage or {}, **({"error": error} if error else {})})
 
 
 class LLMResponse(BaseModel):
@@ -106,7 +126,11 @@ class ChatCompletionsClient:
             text = data["choices"][0]["message"]["content"] or ""
         except (httpx.HTTPError, KeyError, IndexError, ValueError) as exc:
             _record(self.provider, self.model, (time.perf_counter() - start) * 1000, error=type(exc).__name__)
-            raise LLMError(f"LLM request failed: {type(exc).__name__}") from exc
+            status = exc.response.status_code if isinstance(exc, httpx.HTTPStatusError) else None
+            retryable = (isinstance(exc, httpx.TransportError)          # timeouts, refused connections
+                         or (status is not None and (status == 429 or status >= 500)))
+            raise LLMError(f"LLM request failed: {type(exc).__name__}"
+                           + (f" (HTTP {status})" if status else ""), retryable=retryable) from exc
         out = LLMResponse(text=text, provider=self.provider, model=self.model,
                           latency_ms=(time.perf_counter() - start) * 1000, usage=data.get("usage") or {})
         _record(out.provider, out.model, out.latency_ms, out.usage)
@@ -140,37 +164,13 @@ class ScriptedLLM:
 
 
 class CachedLLM:
-    """Wraps a client and stores each response on disk under a SHA-256 of the full request (model,
-    prompts, decoding settings), so an interrupted evaluation resumes without repeating calls. A cache
-    hit is recorded with its original token usage, its original latency and `cached: true`."""
+    """The model gateway with the on-disk response cache and no retries (Phase 2-3 behaviour): an
+    interrupted evaluation resumes without repeating calls. See rootline/llm/gateway.py."""
 
-    def __init__(self, inner: LLMClient, cache_dir: Path, model_digest: str | None = None):
-        self.inner, self.cache_dir, self.model_digest = inner, cache_dir, model_digest
-        self.provider, self.model = inner.provider, inner.model
-        cache_dir.mkdir(parents=True, exist_ok=True)
+    def __new__(cls, inner: LLMClient, cache_dir: Path, model_digest: str | None = None) -> Any:
+        from rootline.llm.gateway import DiskCache, ModelGateway
 
-    def _key(self, **request: Any) -> str:
-        blob = json.dumps({"model": self.model, "digest": self.model_digest, **request}, sort_keys=True)
-        return hashlib.sha256(blob.encode()).hexdigest()
-
-    def complete(self, system: str, user: str, *, max_tokens: int = 1200, temperature: float = 0.0,
-                 json_mode: bool = False, seed: int | None = None) -> LLMResponse:
-        key = self._key(system=system, user=user, max_tokens=max_tokens, temperature=temperature,
-                        json_mode=json_mode, seed=seed)
-        path = self.cache_dir / f"{key}.json"
-        if path.exists():
-            out = LLMResponse.model_validate_json(path.read_text())
-            calls = _CALLS.get()
-            if calls is not None:
-                calls.append({"provider": out.provider, "model": out.model, "latency_ms": out.latency_ms,
-                              "usage": out.usage, "cached": True})
-            return out
-        out = self.inner.complete(system, user, max_tokens=max_tokens, temperature=temperature,
-                                  json_mode=json_mode, seed=seed)
-        tmp = path.with_suffix(".part")
-        tmp.write_text(out.model_dump_json())
-        tmp.replace(path)
-        return out
+        return ModelGateway(inner, DiskCache(cache_dir), model_digest=model_digest, retries=0)
 
 
 def get_llm(settings: LLMSettings | None = None) -> LLMClient | None:

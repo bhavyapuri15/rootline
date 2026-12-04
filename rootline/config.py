@@ -37,6 +37,13 @@ class LLMSettings:
     model: str = field(default_factory=lambda: os.getenv("LLM_MODEL", ""))
     timeout_s: float = field(default_factory=lambda: float(os.getenv("LLM_TIMEOUT_S", "60")))
     seed: int = field(default_factory=lambda: int(os.getenv("LLM_SEED", "0")))
+    # model gateway (rootline/llm/gateway.py): retries for transient failures, total deadline per
+    # call, prices in USD per million tokens (0 for a local model)
+    retries: int = field(default_factory=lambda: int(os.getenv("LLM_RETRIES", "2")))
+    backoff_s: float = field(default_factory=lambda: float(os.getenv("LLM_BACKOFF_S", "0.5")))
+    deadline_s: float = field(default_factory=lambda: float(os.getenv("LLM_DEADLINE_S", "180")))
+    price_in: float = field(default_factory=lambda: float(os.getenv("LLM_PRICE_IN", "0")))
+    price_out: float = field(default_factory=lambda: float(os.getenv("LLM_PRICE_OUT", "0")))
 
     @property
     def configured(self) -> bool:
