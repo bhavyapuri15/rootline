@@ -497,7 +497,7 @@ synthetic.
 - **Latency:** one item at a time against the local model. Requests shared between systems are
   answered from the response cache and charged their originally measured latency, so a system is not
   made faster by running after another one.
-- **Alternatives:** a full dev re-run of every ablation to fit a calibrator per variant (about 6,000
+- **Alternatives:** a full dev re-run of every ablation to fit a calibrator per variant (thousands of
   extra model calls for metrics that the answer-level comparison already covers); evaluating the
   LangGraph agent on D1/D4 through an adapter (it would need a new prompt written for the task,
   i.e. a different system from the one developed on dev).

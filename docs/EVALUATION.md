@@ -29,7 +29,7 @@ cases were written for this prototype and are not plant data.
 
 ## Headline results
 
-1. **Calibrated confidence makes the agent's D4 answers trustworthy when it answers.** On 500
+1. **Calibrated confidence makes the agent's D4 answers much more reliable when it answers.** On 500
    FailureSensorIQ test questions, the dev-fitted calibrator (M4) cuts expected calibration error
    from 0.259 (raw self-consistency) to 0.034, a paired difference of **-0.225 [-0.274, -0.137]**.
    Answering only the 60% most confident questions raises accuracy from 0.727 to 0.897
@@ -447,8 +447,8 @@ dataset is not redistributed. MaintIE (MIT) and FailureSensorIQ (Apache-2.0) ite
 - **Two agent loops.** The task agent (D1, D4) and the LangGraph agent (D5) share retrieval,
   untrusted-content wrapping and the verify-then-retry design, but they are different code (K10).
   Results of one do not transfer to the other automatically.
-- **Latency** was measured on a laptop, one request at a time, and is indicative only. Phase 3 ran
-  for about 17 h with other work on the machine.
+- **Latency** was measured on a laptop, one request at a time, and is indicative only. Other work
+  ran on the machine during the runs (written between 2026-12-03 20:52 and 2026-12-04 13:34 UTC).
 
 ## Test-split handling (C1)
 
@@ -457,8 +457,9 @@ dataset is not redistributed. MaintIE (MIT) and FailureSensorIQ (Apache-2.0) ite
   suite checks the SHA-256 of the artefacts it loads against the Phase 2 run that logged them. A
   test asserts that no suite calls a fit, train, threshold or selection function
   (`tests/test_eval_suites.py`).
-- The test split was read only by `python -m eval.run --suite all`. Nothing was changed after the
-  test runs except the analysis module, which only reads the logged outputs, and this document.
+- The test split was read only by `python -m eval.run --suite all`. No system code, prompt, model
+  or threshold was changed after the test runs; only the analysis module (which reads the logged
+  outputs), make targets, documentation references and the docs.
 - Where the test results suggest a different choice (the reranker on D4, a dictionary + model
   combination on D2), it is recorded as a known issue for a later dev-based decision, not applied.
 
@@ -479,8 +480,8 @@ reproduces every non-latency metric. Each run writes `config.json` (commit, code
 dataset manifests, model and digest, sample ids, artefact hashes), `metrics.json` and
 `outputs/<system>.jsonl` (IDs, answers, cited IDs and scores per item; no record text).
 
-**Re-run check.** The retrieval, logs and diagnosis suites were re-run from the same code into a
-scratch directory, with the diagnosis model calls served from the cache. Every metric (412, 50 and
+**Re-run check.** The retrieval, logs and diagnosis suites were re-run with the diagnosis model
+calls served from the cache (`eval/results/rerun_check/`, see its README). Every metric (412, 50 and
 565 values; latency and cache-hit counts excluded) and every diagnosis answer and citation list
 matched the logged runs.
 

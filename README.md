@@ -182,6 +182,6 @@ Headline test results (Qwen2.5-3B, 95% bootstrap intervals; runs listed in docs/
 | Fine-tuned retriever (M1), D1 | MRR@10 0.920 -> 0.965 (+0.045 [+0.024, +0.079]); agent accuracy +0.043 [+0.019, +0.085] |
 
 Where the agent does not beat a baseline: on D1 it equals one-pass vector RAG; on D4 novel
-questions the model alone scores higher; on D2 the dictionary baseline beats few-shot entity
+questions the model alone scores higher (point estimate; the intervals overlap); on D2 the dictionary baseline beats few-shot entity
 extraction; on D5 no LLM system abstains when it should. Details and eight analysed errors are in
 docs/EVALUATION.md.
