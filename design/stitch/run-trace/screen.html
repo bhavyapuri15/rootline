@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Rootline — Run Trace (RUN-c0e2f4a8c6b6)</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#0f4c81",
+            "background-light": "#f6f7f8",
+            "background-dark": "#111a21",
+          },
+          fontFamily: {
+            "display": ["Public Sans"]
+          },
+          borderRadius: {"DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem"},
+        },
+      },
+    }
+  </script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;family=Public+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+    body {
+      font-family: 'IBM Plex Sans', 'Public Sans', system-ui, -apple-system, sans-serif;
+    }
+    .font-mono-code {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+    }
+  </style>
+</head>
+<body class="bg-background-light text-slate-900 antialiased min-h-screen flex flex-col">
+<!-- Top Persistent Amber Banner -->
+<div class="w-full bg-amber-50 border-b border-amber-200 text-amber-900 px-4 py-1.5 flex items-center justify-center gap-2 text-xs font-medium z-30">
+<span aria-hidden="true" class="material-symbols-outlined text-amber-700 text-base leading-none">warning</span>
+<span>Prototype — decision support only</span>
+</div>
+<!-- Main App Shell -->
+<div class="flex flex-1 min-h-0">
+<!-- Left Sidebar Navigation -->
+<aside class="w-60 shrink-0 bg-white border-r border-slate-200 flex flex-col justify-between">
+<div>
+<!-- Brand Header -->
+<div class="h-14 px-5 flex items-center gap-2.5 border-b border-slate-200">
+<div class="w-7 h-7 rounded bg-primary flex items-center justify-center text-white font-bold text-sm tracking-tight shadow-sm">
+            R
+          </div>
+<span class="font-bold text-slate-900 text-base tracking-tight">Rootline</span>
+</div>
+<!-- Navigation Links -->
+<nav aria-label="Primary Navigation" class="p-3 space-y-1">
+<a class="flex items-center gap-3 px-3 py-2 rounded text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-colors focus:outline-none focus:ring-2 focus:ring-primary" href="#">
+<span aria-hidden="true" class="material-symbols-outlined text-lg text-slate-500">troubleshoot</span>
+<span>Diagnose</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-colors focus:outline-none focus:ring-2 focus:ring-primary" href="#">
+<span aria-hidden="true" class="material-symbols-outlined text-lg text-slate-500">menu_book</span>
+<span>Knowledge Base</span>
+</a>
+<a aria-current="page" class="flex items-center gap-3 px-3 py-2 rounded text-sm font-semibold bg-primary/10 text-primary transition-colors focus:outline-none focus:ring-2 focus:ring-primary" href="#">
+<span aria-hidden="true" class="material-symbols-outlined text-lg text-primary">timeline</span>
+<span>Run Trace</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-colors focus:outline-none focus:ring-2 focus:ring-primary" href="#">
+<span aria-hidden="true" class="material-symbols-outlined text-lg text-slate-500">fact_check</span>
+<span>Evaluation</span>
+</a>
+</nav>
+</div>
+<!-- Bottom User Profile -->
+<div class="p-3 border-t border-slate-200 bg-slate-50/60">
+<div class="flex items-center justify-between gap-2 px-2 py-1.5">
+<div class="flex items-center gap-2.5 min-w-0">
+<div class="w-8 h-8 rounded-full bg-primary text-white text-xs font-semibold flex items-center justify-center shrink-0">
+              JD
+            </div>
+<div class="min-w-0">
+<p class="text-xs font-semibold text-slate-900 truncate font-mono-code">j.doe</p>
+<p class="text-[11px] text-slate-500 truncate">Maintenance Eng.</p>
+</div>
+</div>
+<span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-slate-200/80 text-slate-700 shrink-0">
+            reviewer
+          </span>
+</div>
+</div>
+</aside>
+<!-- Main Content Area -->
+<div class="flex-1 flex flex-col min-w-0">
+<main class="flex-1 w-full max-w-[1280px] mx-auto px-6 py-6 space-y-6">
+<!-- Page Header -->
+<header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-slate-200">
+<div class="space-y-1.5">
+<div class="flex flex-wrap items-center gap-2.5">
+<h1 class="text-xl font-bold text-slate-900 tracking-tight">
+                Run <span class="font-mono-code font-semibold text-slate-900">RUN-c0e2f4a8c6b6</span>
+</h1>
+<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-slate-100 text-slate-700 border border-slate-300 font-mono-code">
+                report
+              </span>
+<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded text-xs font-semibold bg-primary/10 text-primary border border-primary/20">
+<span aria-hidden="true" class="material-symbols-outlined text-sm">lightbulb</span>
+                SUGGESTED
+              </span>
+<span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-slate-100 text-slate-600 border border-slate-200">
+                Synthetic data
+              </span>
+</div>
+<div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-600">
+<span class="inline-flex items-center gap-1.5">
+<span aria-hidden="true" class="material-symbols-outlined text-sm text-slate-400">person</span>
+                Created by <span class="font-mono-code font-medium text-slate-800">j.doe</span>
+</span>
+<span class="inline-flex items-center gap-1.5">
+<span aria-hidden="true" class="material-symbols-outlined text-sm text-slate-400">schedule</span>
+<span class="font-mono-code text-slate-700">2025-02-14 14:22:08 UTC</span>
+</span>
+</div>
+</div>
+<div class="flex items-center gap-2 shrink-0">
+<button class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-slate-300 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors focus:outline-none focus:ring-2 focus:ring-primary" type="button">
+<span aria-hidden="true" class="material-symbols-outlined text-sm text-slate-500">download</span>
+              Export JSON
+            </button>
+<button class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-primary text-white text-xs font-medium hover:bg-primary/90 transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-1" type="button">
+<span aria-hidden="true" class="material-symbols-outlined text-sm">open_in_new</span>
+              View Diagnosis
+            </button>
+</div>
+</header>
+<!-- 5 Metric Cards Row -->
+<section aria-label="Run Metrics" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+<div class="bg-white border border-slate-200 rounded p-4 hover:shadow-sm transition-shadow">
+<div class="flex items-center justify-between text-xs font-medium text-slate-500 mb-1.5">
+<span>Total latency</span>
+<span aria-hidden="true" class="material-symbols-outlined text-base text-slate-400">timer</span>
+</div>
+<div class="text-2xl font-semibold text-slate-900 font-mono-code tabular-nums">36.2 s</div>
+</div>
+<div class="bg-white border border-slate-200 rounded p-4 hover:shadow-sm transition-shadow">
+<div class="flex items-center justify-between text-xs font-medium text-slate-500 mb-1.5">
+<span>LLM calls</span>
+<span aria-hidden="true" class="material-symbols-outlined text-base text-slate-400">neurology</span>
+</div>
+<div class="text-2xl font-semibold text-slate-900 font-mono-code tabular-nums">5</div>
+</div>
+<div class="bg-white border border-slate-200 rounded p-4 hover:shadow-sm transition-shadow">
+<div class="flex items-center justify-between text-xs font-medium text-slate-500 mb-1.5">
+<span>Tokens</span>
+<span aria-hidden="true" class="material-symbols-outlined text-base text-slate-400">token</span>
+</div>
+<div class="text-2xl font-semibold text-slate-900 font-mono-code tabular-nums">5,737</div>
+</div>
+<div class="bg-white border border-slate-200 rounded p-4 hover:shadow-sm transition-shadow">
+<div class="flex items-center justify-between text-xs font-medium text-slate-500 mb-1.5">
+<span>Cost</span>
+<span aria-hidden="true" class="material-symbols-outlined text-base text-slate-400">payments</span>
+</div>
+<div class="text-2xl font-semibold text-slate-900 font-mono-code tabular-nums">$0.00</div>
+</div>
+<div class="bg-white border border-slate-200 rounded p-4 hover:shadow-sm transition-shadow col-span-2 sm:col-span-1">
+<div class="flex items-center justify-between text-xs font-medium text-slate-500 mb-1.5">
+<span>Retries</span>
+<span aria-hidden="true" class="material-symbols-outlined text-base text-slate-400">replay</span>
+</div>
+<div class="text-2xl font-semibold text-slate-900 font-mono-code tabular-nums">0</div>
+</div>
+</section>
+<!-- Two-Column Main Content Area -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+<!-- Left/Main Column: Agent Event Timeline (8 cols) -->
+<section aria-label="Agent Execution Timeline" class="lg:col-span-8 bg-white border border-slate-200 rounded">
+<div class="px-4 py-3 border-b border-slate-200 flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span aria-hidden="true" class="material-symbols-outlined text-lg text-primary">account_tree</span>
+<h2 class="text-sm font-semibold text-slate-900">Execution Timeline</h2>
+</div>
+<span class="text-xs text-slate-500 font-mono-code">8 nodes · 2 tool calls</span>
+</div>
+<!-- Timeline Header -->
+<div class="grid grid-cols-12 gap-2 px-4 py-2 bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+<div class="col-span-2 sm:col-span-1">Offset</div>
+<div class="col-span-5 sm:col-span-5">Step / Tool</div>
+<div class="col-span-3 sm:col-span-4">Latency</div>
+<div class="col-span-2 text-right">Duration</div>
+</div>
+<!-- Timeline Rows -->
+<div class="divide-y divide-slate-200 text-xs">
+<!-- 1. parse_incident -->
+<div class="grid grid-cols-12 gap-2 px-4 h-9 items-center hover:bg-slate-50 transition-colors">
+<div class="col-span-2 sm:col-span-1 font-mono-code text-slate-500 tabular-nums">+0.00s</div>
+<div class="col-span-5 sm:col-span-5 flex items-center gap-2 min-w-0">
+<span aria-label="Completed" class="material-symbols-outlined text-base text-teal-700 shrink-0">check_circle</span>
+<span class="font-mono-code font-medium text-slate-900 truncate">parse_incident</span>
+</div>
+<div class="col-span-3 sm:col-span-4 flex items-center">
+<div class="w-full bg-slate-100 h-2 rounded-sm overflow-hidden relative">
+<div class="bg-teal-600 h-full rounded-sm" style="width: 2%; margin-left: 0%;"></div>
+</div>
+</div>
+<div class="col-span-2 text-right font-mono-code text-slate-700 tabular-nums">0.12 s</div>
+</div>
+<!-- 2. check_missing_info -->
+<div class="grid grid-cols-12 gap-2 px-4 h-9 items-center hover:bg-slate-50 transition-colors">
+<div class="col-span-2 sm:col-span-1 font-mono-code text-slate-500 tabular-nums">+0.12s</div>
+<div class="col-span-5 sm:col-span-5 flex items-center gap-2 min-w-0">
+<span aria-label="Completed" class="material-symbols-outlined text-base text-teal-700 shrink-0">check_circle</span>
+<span class="font-mono-code font-medium text-slate-900 truncate">check_missing_info</span>
+</div>
+<div class="col-span-3 sm:col-span-4 flex items-center">
+<div class="w-full bg-slate-100 h-2 rounded-sm overflow-hidden relative">
+<div class="bg-teal-600 h-full rounded-sm" style="width: 5%; margin-left: 0.5%;"></div>
+</div>
+</div>
+<div class="col-span-2 text-right font-mono-code text-slate-700 tabular-nums">1.84 s</div>
+</div>
+<!-- 3. retrieve (with expanded details) -->
+<div class="bg-slate-50/40">
+<div class="grid grid-cols-12 gap-2 px-4 h-9 items-center hover:bg-slate-50 transition-colors">
+<div class="col-span-2 sm:col-span-1 font-mono-code text-slate-500 tabular-nums">+1.96s</div>
+<div class="col-span-5 sm:col-span-5 flex items-center gap-2 min-w-0">
+<span aria-label="Completed" class="material-symbols-outlined text-base text-teal-700 shrink-0">check_circle</span>
+<span class="font-mono-code font-semibold text-slate-900 truncate">retrieve</span>
+</div>
+<div class="col-span-3 sm:col-span-4 flex items-center">
+<div class="w-full bg-slate-100 h-2 rounded-sm overflow-hidden relative">
+<div class="bg-teal-600 h-full rounded-sm" style="width: 11%; margin-left: 5.5%;"></div>
+</div>
+</div>
+<div class="col-span-2 text-right font-mono-code text-slate-700 tabular-nums">3.95 s</div>
+</div>
+<!-- Nested tool:hybrid.search -->
+<div class="grid grid-cols-12 gap-2 px-4 h-9 items-center hover:bg-slate-50 transition-colors border-t border-slate-100">
+<div class="col-span-2 sm:col-span-1 font-mono-code text-slate-400 tabular-nums pl-2">+2.04s</div>
+<div class="col-span-5 sm:col-span-5 flex items-center gap-2 pl-5 min-w-0">
+<span aria-hidden="true" class="material-symbols-outlined text-sm text-slate-400 shrink-0">subdirectory_arrow_right</span>
+<span class="font-mono-code text-slate-700 truncate">tool:hybrid.search</span>
+</div>
+<div class="col-span-3 sm:col-span-4 flex items-center">
+<div class="w-full bg-slate-100 h-1.5 rounded-sm overflow-hidden relative">
+<div class="bg-primary/70 h-full rounded-sm" style="width: 9%; margin-left: 6%;"></div>
+</div>
+</div>
+<div class="col-span-2 text-right font-mono-code text-slate-600 tabular-nums">3.41 s</div>
+</div>
+<!-- Expanded details for retrieve -->
+<div class="px-4 py-2.5 pl-10 border-t border-slate-100 bg-white flex flex-wrap items-center justify-between gap-2">
+<div class="flex flex-wrap items-center gap-1.5">
+<span class="text-[11px] font-medium text-slate-500 mr-1">Retrieved chunks:</span>
+<span class="inline-flex items-center px-2 py-0.5 rounded bg-slate-100 border border-slate-200 font-mono-code text-[11px] text-slate-800">DOC#3.1</span>
+<span class="inline-flex items-center px-2 py-0.5 rounded bg-slate-100 border border-slate-200 font-mono-code text-[11px] text-slate-800">INC-0007</span>
+<span class="inline-flex items-center px-2 py-0.5 rounded bg-slate-100 border border-slate-200 font-mono-code text-[11px] text-slate-800">LOG#44-52</span>
+</div>
+<span class="text-[11px] text-slate-500 font-mono-code">retries: 0</span>
+</div>
+</div>
+<!-- 4. diagnose -->
+<div class="bg-slate-50/40">
+<div class="grid grid-cols-12 gap-2 px-4 h-9 items-center hover:bg-slate-50 transition-colors">
+<div class="col-span-2 sm:col-span-1 font-mono-code text-slate-500 tabular-nums">+5.91s</div>
+<div class="col-span-5 sm:col-span-5 flex items-center gap-2 min-w-0">
+<span aria-label="Completed" class="material-symbols-outlined text-base text-teal-700 shrink-0">check_circle</span>
+<span class="font-mono-code font-semibold text-slate-900 truncate">diagnose</span>
+</div>
+<div class="col-span-3 sm:col-span-4 flex items-center">
+<div class="w-full bg-slate-100 h-2 rounded-sm overflow-hidden relative">
+<div class="bg-teal-600 h-full rounded-sm" style="width: 44%; margin-left: 16.5%;"></div>
+</div>
+</div>
+<div class="col-span-2 text-right font-mono-code text-slate-700 tabular-nums">15.80 s</div>
+</div>
+<!-- Nested llm:diagnoser -->
+<div class="grid grid-cols-12 gap-2 px-4 h-9 items-center hover:bg-slate-50 transition-colors border-t border-slate-100">
+<div class="col-span-2 sm:col-span-1 font-mono-code text-slate-400 tabular-nums pl-2">+6.02s</div>
+<div class="col-span-5 sm:col-span-5 flex items-center gap-2 pl-5 min-w-0">
+<span aria-hidden="true" class="material-symbols-outlined text-sm text-slate-400 shrink-0">subdirectory_arrow_right</span>
+<span class="font-mono-code text-slate-700 truncate">llm:diagnoser</span>
+</div>
+<div class="col-span-3 sm:col-span-4 flex items-center">
+<div class="w-full bg-slate-100 h-1.5 rounded-sm overflow-hidden relative">
+<div class="bg-primary/70 h-full rounded-sm" style="width: 42%; margin-left: 17%;"></div>
+</div>
+</div>
+<div class="col-span-2 text-right font-mono-code text-slate-600 tabular-nums">15.42 s</div>
+</div>
+</div>
+<!-- 5. verify (with expanded details) -->
+<div class="bg-slate-50/40">
+<div class="grid grid-cols-12 gap-2 px-4 h-9 items-center hover:bg-slate-50 transition-colors">
+<div class="col-span-2 sm:col-span-1 font-mono-code text-slate-500 tabular-nums">+21.71s</div>
+<div class="col-span-5 sm:col-span-5 flex items-center gap-2 min-w-0">
+<span aria-label="Completed" class="material-symbols-outlined text-base text-teal-700 shrink-0">check_circle</span>
+<span class="font-mono-code font-semibold text-slate-900 truncate">verify</span>
+</div>
+<div class="col-span-3 sm:col-span-4 flex items-center">
+<div class="w-full bg-slate-100 h-2 rounded-sm overflow-hidden relative">
+<div class="bg-teal-600 h-full rounded-sm" style="width: 24%; margin-left: 60%;"></div>
+</div>
+</div>
+<div class="col-span-2 text-right font-mono-code text-slate-700 tabular-nums">8.65 s</div>
+</div>
+<!-- Expanded details for verify -->
+<div class="px-4 py-2.5 pl-10 border-t border-slate-100 bg-white flex flex-wrap items-center justify-between gap-2">
+<div class="flex flex-wrap items-center gap-2">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-teal-50 border border-teal-200 text-teal-800 text-[11px] font-medium">
+<span aria-hidden="true" class="material-symbols-outlined text-xs">verified</span>
+                      citation check passed
+                    </span>
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-teal-50 border border-teal-200 text-teal-800 text-[11px] font-medium font-mono-code">
+                      support check 2/2
+                    </span>
+</div>
+<span class="text-[11px] text-slate-500 font-mono-code">retries: 0</span>
+</div>
+</div>
+<!-- 6. calibrate -->
+<div class="grid grid-cols-12 gap-2 px-4 h-9 items-center hover:bg-slate-50 transition-colors">
+<div class="col-span-2 sm:col-span-1 font-mono-code text-slate-500 tabular-nums">+30.36s</div>
+<div class="col-span-5 sm:col-span-5 flex items-center gap-2 min-w-0">
+<span aria-label="Completed" class="material-symbols-outlined text-base text-teal-700 shrink-0">check_circle</span>
+<span class="font-mono-code font-medium text-slate-900 truncate">calibrate</span>
+</div>
+<div class="col-span-3 sm:col-span-4 flex items-center">
+<div class="w-full bg-slate-100 h-2 rounded-sm overflow-hidden relative">
+<div class="bg-teal-600 h-full rounded-sm" style="width: 10%; margin-left: 84%;"></div>
+</div>
+</div>
+<div class="col-span-2 text-right font-mono-code text-slate-700 tabular-nums">3.72 s</div>
+</div>
+<!-- 7. finalize -->
+<div class="grid grid-cols-12 gap-2 px-4 h-9 items-center hover:bg-slate-50 transition-colors">
+<div class="col-span-2 sm:col-span-1 font-mono-code text-slate-500 tabular-nums">+34.08s</div>
+<div class="col-span-5 sm:col-span-5 flex items-center gap-2 min-w-0">
+<span aria-label="Completed" class="material-symbols-outlined text-base text-teal-700 shrink-0">check_circle</span>
+<span class="font-mono-code font-medium text-slate-900 truncate">finalize</span>
+</div>
+<div class="col-span-3 sm:col-span-4 flex items-center">
+<div class="w-full bg-slate-100 h-2 rounded-sm overflow-hidden relative">
+<div class="bg-teal-600 h-full rounded-sm" style="width: 6%; margin-left: 94%;"></div>
+</div>
+</div>
+<div class="col-span-2 text-right font-mono-code text-slate-700 tabular-nums">2.12 s</div>
+</div>
+<!-- 8. await_approval -->
+<div class="grid grid-cols-12 gap-2 px-4 h-9 items-center bg-amber-50/40 hover:bg-amber-50/70 transition-colors">
+<div class="col-span-2 sm:col-span-1 font-mono-code text-slate-500 tabular-nums">+36.20s</div>
+<div class="col-span-5 sm:col-span-5 flex items-center gap-2 min-w-0">
+<span aria-label="Awaiting approval" class="material-symbols-outlined text-base text-amber-700 shrink-0">hourglass_top</span>
+<span class="font-mono-code font-semibold text-amber-900 truncate">await_approval</span>
+</div>
+<div class="col-span-3 sm:col-span-4 flex items-center">
+<div class="w-full bg-slate-100 h-2 rounded-sm overflow-hidden relative">
+<div class="bg-amber-600 h-full rounded-sm" style="width: 2%; margin-left: 98%;"></div>
+</div>
+</div>
+<div class="col-span-2 text-right font-mono-code text-amber-800 font-medium tabular-nums">pending</div>
+</div>
+</div>
+</section>
+<!-- Right Column: Verification & Usage Cards (4 cols) -->
+<aside class="lg:col-span-4 space-y-6">
+<!-- Verification Summary Card -->
+<section aria-label="Verification Summary" class="bg-white border border-slate-200 rounded">
+<div class="px-4 py-3 border-b border-slate-200 flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span aria-hidden="true" class="material-symbols-outlined text-lg text-teal-700">verified_user</span>
+<h2 class="text-sm font-semibold text-slate-900">Verification</h2>
+</div>
+<span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold bg-teal-50 text-teal-800 border border-teal-200">
+                  PASSED
+                </span>
+</div>
+<div class="p-4 space-y-3 text-xs">
+<div class="flex items-center justify-between py-1 border-b border-slate-100">
+<span class="text-slate-600">Citation check</span>
+<span class="inline-flex items-center gap-1 font-medium text-teal-800">
+<span aria-hidden="true" class="material-symbols-outlined text-sm">check_circle</span>
+                    citation check passed
+                  </span>
+</div>
+<div class="flex items-center justify-between py-1 border-b border-slate-100">
+<span class="text-slate-600">Support check</span>
+<span class="font-mono-code font-semibold text-slate-900">2/2</span>
+</div>
+<div class="flex items-center justify-between py-1 border-b border-slate-100">
+<span class="text-slate-600">Grounding status</span>
+<span class="inline-flex items-center gap-1 font-medium text-teal-800">
+<span aria-hidden="true" class="material-symbols-outlined text-sm">link</span>
+                    Evidence-grounded
+                  </span>
+</div>
+<div class="pt-1">
+<div class="flex items-center justify-between mb-1.5">
+<span class="text-slate-600">Confidence calibration</span>
+<span class="font-mono-code font-semibold text-primary">0.84 (Calibrated)</span>
+</div>
+<div class="w-full bg-slate-100 h-2 rounded-sm overflow-hidden">
+<div class="bg-primary h-full rounded-sm" style="width: 84%;"></div>
+</div>
+<p class="mt-2 text-[11px] text-slate-500 leading-relaxed">
+                    All diagnostic claims map to retrieved maintenance logs and OEM specifications.
+                  </p>
+</div>
+</div>
+</section>
+<!-- Usage Card -->
+<section aria-label="Token and Cache Usage" class="bg-white border border-slate-200 rounded">
+<div class="px-4 py-3 border-b border-slate-200 flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span aria-hidden="true" class="material-symbols-outlined text-lg text-primary">data_usage</span>
+<h2 class="text-sm font-semibold text-slate-900">Usage</h2>
+</div>
+<span class="text-[11px] font-mono-code text-slate-500">5,737 total</span>
+</div>
+<div class="divide-y divide-slate-100 text-xs">
+<div class="px-4 py-2.5 flex items-center justify-between">
+<span class="text-slate-600">Prompt tokens</span>
+<span class="font-mono-code font-semibold text-slate-900 tabular-nums">4,210</span>
+</div>
+<div class="px-4 py-2.5 flex items-center justify-between">
+<span class="text-slate-600">Completion tokens</span>
+<span class="font-mono-code font-semibold text-slate-900 tabular-nums">1,527</span>
+</div>
+<div class="px-4 py-2.5 flex items-center justify-between">
+<span class="text-slate-600">Cached calls</span>
+<span class="font-mono-code font-semibold text-slate-900 tabular-nums">2</span>
+</div>
+</div>
+</section>
+</aside>
+</div>
+</main>
+<!-- Minimal Footer (from Shared Components JSON) -->
+<footer class="bg-white border-t border-slate-200 w-full mt-auto">
+<div class="w-full max-w-7xl mx-auto px-6 py-3 flex flex-col sm:flex-row justify-between items-center gap-2 text-xs text-slate-500">
+<p>Rootline — Prototype decision support only. Verify all diagnoses against physical inspection.</p>
+<div class="flex items-center gap-5">
+<a class="text-slate-500 hover:text-primary transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-primary rounded" href="#">Documentation</a>
+<a class="text-slate-500 hover:text-primary transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-primary rounded" href="#">Safety Guidelines</a>
+</div>
+</div>
+</footer>
+</div>
+</div>
+</body></html>

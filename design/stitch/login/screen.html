@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Sign in — Rootline</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;family=Public+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#0f4c81",
+            "background-light": "#f6f7f8",
+            "background-dark": "#111a21",
+          },
+          fontFamily: {
+            "display": ["Public Sans"]
+          },
+          borderRadius: {"DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem"},
+        },
+      },
+    }
+  </script>
+<style>
+    body {
+      font-family: 'IBM Plex Sans', 'Public Sans', system-ui, -apple-system, sans-serif;
+    }
+    .font-mono-code {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    .blueprint-grid {
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+        linear-gradient(to right, rgba(255, 255, 255, 0.12) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.12) 1px, transparent 1px);
+      background-size: 24px 24px, 24px 24px, 120px 120px, 120px 120px;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-background-light text-slate-900 antialiased">
+<!-- Top Persistent Amber Banner -->
+<header class="w-full bg-amber-50 border-b border-amber-200 px-4 py-1.5 flex items-center justify-center gap-2 text-amber-900 text-xs font-medium shrink-0">
+<span aria-hidden="true" class="material-symbols-outlined text-amber-700 text-[16px]">warning</span>
+<span>Prototype — decision support only</span>
+</header>
+<!-- Main 50/50 Split Layout -->
+<main class="flex-1 grid grid-cols-1 lg:grid-cols-2">
+<!-- Left Half: Dark Industrial-Blue Panel with Blueprint Grid -->
+<section class="relative bg-primary text-white blueprint-grid flex flex-col justify-between p-8 sm:p-12 lg:p-16 overflow-hidden">
+<div class="relative z-10 max-w-lg">
+<!-- Wordmark -->
+<div class="flex items-center gap-3 mb-12">
+<div class="w-9 h-9 rounded bg-white/10 border border-white/20 flex items-center justify-center">
+<span aria-hidden="true" class="material-symbols-outlined text-white text-[20px]">precision_manufacturing</span>
+</div>
+<span class="font-display font-bold text-2xl tracking-tight text-white">Rootline</span>
+</div>
+<!-- Tagline -->
+<h1 class="font-display text-2xl sm:text-3xl font-semibold leading-snug text-white mb-8">
+          Evidence-grounded fault diagnosis for maintenance engineers
+        </h1>
+<!-- Three Short Bullet Points -->
+<ul class="space-y-4 text-sm sm:text-base text-slate-100">
+<li class="flex items-start gap-3">
+<span aria-hidden="true" class="material-symbols-outlined text-sky-300 text-[20px] mt-0.5 shrink-0">description</span>
+<span>Cited causes from manuals and past incidents</span>
+</li>
+<li class="flex items-start gap-3">
+<span aria-hidden="true" class="material-symbols-outlined text-amber-300 text-[20px] mt-0.5 shrink-0">pause_circle</span>
+<span>Abstains when evidence is weak</span>
+</li>
+<li class="flex items-start gap-3">
+<span aria-hidden="true" class="material-symbols-outlined text-teal-300 text-[20px] mt-0.5 shrink-0">verified_user</span>
+<span>Every decision reviewed by an engineer</span>
+</li>
+</ul>
+</div>
+<!-- Bottom Area: Synthetic Data Badge -->
+<div class="relative z-10 mt-12 pt-6 border-t border-white/15 flex items-center justify-between">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-white/10 border border-white/20 font-mono-code text-xs text-slate-100">
+<span aria-hidden="true" class="w-1.5 h-1.5 rounded-full bg-amber-300"></span>
+          Synthetic data
+        </span>
+<span class="font-mono-code text-xs text-slate-300">CONSOLE v0.4.2</span>
+</div>
+</section>
+<!-- Right Half: Clean Light Surface with Centered Sign-In Card -->
+<section class="bg-background-light flex flex-col items-center justify-center p-6 sm:p-12">
+<div class="w-full max-w-md">
+<div class="bg-white border border-slate-200 rounded-lg p-8 shadow-sm">
+<h2 class="font-display text-xl font-semibold text-slate-900 mb-6">Sign in</h2>
+<!-- Inline Error Message Area -->
+<div class="mb-5 rounded border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-800 flex items-start gap-2.5" id="login-error" role="alert">
+<span aria-hidden="true" class="material-symbols-outlined text-red-700 text-[18px] shrink-0 mt-0.5">error</span>
+<div>
+<p class="font-medium">Authentication required</p>
+<p class="text-red-700 mt-0.5">Enter your assigned console username and password to continue.</p>
+</div>
+</div>
+<form class="space-y-5" id="login-form" novalidate="">
+<div>
+<label class="block text-sm font-medium text-slate-700 mb-1.5" for="username">Username</label>
+<input autocomplete="username" class="w-full rounded border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-primary focus:ring-primary" id="username" name="username" placeholder="e.g. m.chen" type="text"/>
+</div>
+<div>
+<label class="block text-sm font-medium text-slate-700 mb-1.5" for="password">Password</label>
+<div class="relative">
+<input autocomplete="current-password" class="w-full rounded border-slate-300 bg-white px-3 py-2 pr-10 text-sm text-slate-900 placeholder:text-slate-400 focus:border-primary focus:ring-primary" id="password" name="password" placeholder="••••••••••••" type="password"/>
+<button aria-label="Toggle password visibility" class="absolute inset-y-0 right-0 px-2.5 flex items-center text-slate-400 hover:text-slate-600 focus:outline-none focus:text-primary" id="toggle-password" type="button">
+<span class="material-symbols-outlined text-[18px]" id="toggle-password-icon">visibility</span>
+</button>
+</div>
+</div>
+<button class="w-full rounded bg-primary px-4 py-2.5 text-sm font-medium text-white hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 transition-colors" type="submit">
+              Sign in
+            </button>
+</form>
+<!-- Helper Text -->
+<p class="mt-5 pt-4 border-t border-slate-100 text-xs text-slate-500 text-center">
+            Roles: <span class="font-mono-code text-slate-700">engineer</span> (diagnose) · <span class="font-mono-code text-slate-700">reviewer</span> (approve, edit, reject)
+          </p>
+</div>
+<!-- Footer Note Below Card -->
+<p class="mt-4 text-center text-xs text-slate-500">
+          No machine commands are executed. Suggestions require human review.
+        </p>
+</div>
+</section>
+</main>
+<!-- Shared Component: Minimal Footer -->
+<footer class="bg-white border-t border-slate-200 w-full bottom-0 shrink-0">
+<div class="w-full max-w-7xl mx-auto px-6 py-3 flex flex-col sm:flex-row justify-between items-center gap-2 text-xs text-slate-500">
+<span>Rootline — Prototype decision support only. Verify all diagnoses against physical inspection.</span>
+<nav class="flex items-center gap-5">
+<a class="text-slate-500 hover:text-primary transition-colors duration-150" href="#documentation">Documentation</a>
+<a class="text-slate-500 hover:text-primary transition-colors duration-150" href="#safety-guidelines">Safety Guidelines</a>
+</nav>
+</div>
+</footer>
+<script>
+    (function () {
+      const form = document.getElementById('login-form');
+      const usernameInput = document.getElementById('username');
+      const passwordInput = document.getElementById('password');
+      const errorBox = document.getElementById('login-error');
+      const toggleBtn = document.getElementById('toggle-password');
+      const toggleIcon = document.getElementById('toggle-password-icon');
+
+      toggleBtn.addEventListener('click', function () {
+        const isPassword = passwordInput.type === 'password';
+        passwordInput.type = isPassword ? 'text' : 'password';
+        toggleIcon.textContent = isPassword ? 'visibility_off' : 'visibility';
+      });
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const userVal = usernameInput.value.trim();
+        const passVal = passwordInput.value;
+
+        if (!userVal || !passVal) {
+          errorBox.classList.remove('hidden');
+          errorBox.querySelector('p.font-medium').textContent = 'Missing credentials';
+          errorBox.querySelector('p.text-red-700').textContent = 'Both username and password are required to sign in.';
+          return;
+        }
+
+        errorBox.classList.remove('hidden');
+        errorBox.querySelector('p.font-medium').textContent = 'Invalid credentials';
+        errorBox.querySelector('p.text-red-700').textContent = 'Username or password not recognized in this prototype environment.';
+      });
+    })();
+  </script>
+</body></html>
