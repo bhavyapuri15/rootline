@@ -15,6 +15,7 @@ from __future__ import annotations
 import json
 import logging
 import os
+import re
 import sys
 from collections.abc import Iterator
 from contextlib import contextmanager
@@ -112,18 +113,28 @@ def tracer() -> Any:
     return trace.get_tracer("rootline")
 
 
+# a span attribute string must look like an identifier (chunk/cause/run ids, statuses, retriever
+# names): free text such as model output, error messages, rationales or entity mentions has spaces or
+# punctuation and is never exported, whatever its key
+_IDENTIFIER = re.compile(r"^[A-Za-z0-9_.:#@/+-]+$")
+_NEVER = frozenset({"query", "draft", "llm_calls", "reason", "raw_response", "entities", "error", "problems",
+                    "rationale", "description", "text"})
+
+
 def span_attributes(data: dict[str, Any]) -> dict[str, Any]:
-    """Scalar details as span attributes (lists of scalars allowed); text is cut to 256 characters.
-    Incident text is untrusted, so only identifiers, counts and flags are exported, never prompts."""
+    """Allow-list of details exported as span attributes: numbers, flags and identifier-like strings
+    (or lists of them; at most 256 characters, 50 items). Incident, document and model text is
+    untrusted (C8), so it is never exported."""
     out: dict[str, Any] = {}
     for k, v in data.items():
-        if k in ("query", "draft", "llm_calls", "reason", "raw_response"):
+        if k in _NEVER:
             continue
         if isinstance(v, bool | int | float):
             out[f"rootline.{k}"] = v
-        elif isinstance(v, str):
+        elif isinstance(v, str) and _IDENTIFIER.match(v):
             out[f"rootline.{k}"] = v[:256]
-        elif isinstance(v, list | tuple) and all(isinstance(x, str | int | float | bool) for x in v):
+        elif (isinstance(v, list | tuple) and v and all(isinstance(x, bool | int | float)
+                                                       or (isinstance(x, str) and _IDENTIFIER.match(x)) for x in v)):
             out[f"rootline.{k}"] = [str(x)[:128] for x in v][:50]
     return out
 

@@ -8,7 +8,7 @@ from __future__ import annotations
 import argparse
 
 import rootline  # noqa: F401  (single-threaded OpenMP before torch loads)
-from rootline.jobs import QUEUE, get_queue, redis_connection
+from rootline.jobs import QUEUE, get_queue, redis_connection, serializer
 from rootline.observability import configure_logging
 
 
@@ -21,7 +21,8 @@ def main(argv: list[str] | None = None) -> None:
     from rq import Worker
 
     conn = redis_connection()
-    Worker([get_queue(args.queue, conn)], connection=conn).work(burst=args.burst, with_scheduler=False)
+    worker = Worker([get_queue(args.queue, conn)], connection=conn, serializer=serializer())
+    worker.work(burst=args.burst, with_scheduler=False)
 
 
 if __name__ == "__main__":

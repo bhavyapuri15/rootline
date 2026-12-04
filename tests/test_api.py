@@ -292,7 +292,28 @@ def test_login_refuses_bad_passwords_and_audits(app, service):
     r = TestClient(app).post("/api/v1/auth/token", json={"username": "j.doe", "password": "wrong-password"})
     assert r.status_code == 401
     assert TestClient(app).post("/api/v1/auth/token", json={"username": "nobody", "password": "x"}).status_code == 401
-    assert "login_failed" in [a["action"] for a in service.store.list_audit(entity_id="j.doe")]
+    failed = [a for a in service.store.list_audit(entity_id="login") if a["action"] == "login_failed"]
+    # an unauthenticated caller is never the actor; the attempted name is kept as data
+    assert {a["details"]["attempted_username"] for a in failed} >= {"j.doe", "nobody"}
+    assert {a["actor"] for a in failed} == {"anonymous"}
+    assert all(a["action"] != "login_failed" for a in service.store.list_audit(entity_id="j.doe"))
+
+
+def test_a_password_change_invalidates_old_tokens(app, service):
+    create_user(service.store, "temp.pw", "engineer", "first-pass-123")
+    token = TestClient(app).post("/api/v1/auth/token", json={"username": "temp.pw", "password": "first-pass-123"}
+                                 ).json()["access_token"]
+    assert ApiClient(app, token).get("/auth/me").status_code == 200
+    create_user(service.store, "temp.pw", "engineer", "second-pass-123", replace=True)   # same role, new password
+    assert ApiClient(app, token).get("/auth/me").status_code == 401
+
+
+def test_login_is_limited_per_attempted_name_across_addresses(service):
+    app = create_app(service, limiter=RateLimiter(prefix=f"rootline:test:{uuid.uuid4().hex}",
+                                                  limits={"login": 2, "diagnose": 10, "api": 1000}))
+    codes = [TestClient(app, client=(f"10.0.0.{i}", 5000)).post(
+        "/api/v1/auth/token", json={"username": "j.doe", "password": "wrong-password"}).status_code for i in range(3)]
+    assert codes == [401, 401, 429]
 
 
 def test_only_reviewers_approve_edit_reject_and_see_the_audit_log(client, engineer):

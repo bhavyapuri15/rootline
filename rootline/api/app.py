@@ -31,7 +31,7 @@ from starlette.concurrency import run_in_threadpool
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from rootline.agent import IncidentInput
-from rootline.auth import TOKEN_TTL, AuthError, authenticate, decode_token, get_user, issue_token
+from rootline.auth import TOKEN_TTL, AuthError, authenticate, decode_token, get_user, issue_token, token_still_valid
 from rootline.db.store import NotFoundError, ReviewConflictError
 from rootline.observability import HTTP_LATENCY, RATE_LIMITED, bound, configure_logging
 from rootline.ratelimit import RateLimiter
@@ -198,7 +198,7 @@ def create_app(service: RootlineService | None = None, limiter: RateLimiter | No
         except AuthError as exc:
             raise HTTPException(401, str(exc), headers={"WWW-Authenticate": "Bearer"}) from exc
         user = get_user(svc().store, claims["sub"])
-        if user is None or user.role != claims["role"]:      # deleted users and changed roles lose access
+        if user is None or not token_still_valid(claims, user):    # deleted user, changed role or password
             raise HTTPException(401, "token no longer valid", headers={"WWW-Authenticate": "Bearer"})
         request.state.user = user.username
         return Principal(user.username, user.role)
@@ -237,13 +237,17 @@ def create_app(service: RootlineService | None = None, limiter: RateLimiter | No
 
     @v1.post("/auth/token")
     def token(body: TokenRequest, request: Request) -> dict[str, Any]:
-        rate_limit("login", request.client.host if request.client else "?")
+        # per client address and per attempted name (guessing one account from many addresses)
+        rate_limit("login", f"addr:{request.client.host if request.client else '?'}")
+        rate_limit("login", f"name:{body.username[:100]}")
         try:
             row = authenticate(svc().store, body.username, body.password)
         except AuthError as exc:
-            svc().store.audit(f"user:{body.username[:100]}", "login_failed", "user", body.username[:100], "auth")
+            # the caller is not authenticated: the attempted name is recorded as data, not as the actor
+            svc().store.audit("anonymous", "login_failed", "auth", "login", "auth",
+                              attempted_username=body.username[:100])
             raise HTTPException(401, "invalid username or password") from exc
-        return {"access_token": issue_token(row.username, row.role), "token_type": "bearer",
+        return {"access_token": issue_token(row.username, row.role, row.password_hash), "token_type": "bearer",
                 "expires_in": int(TOKEN_TTL.total_seconds()), "username": row.username, "role": row.role}
 
     @v1.get("/auth/me")

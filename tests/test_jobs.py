@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import json
 import uuid
+import zlib
 
 import pytest
 from rq import Queue, SimpleWorker
@@ -29,6 +31,12 @@ def test_job_requests_are_validated(kind, params, error):
         jobs.validate(kind, params)
 
 
+def test_jobs_are_stored_as_json_not_pickle(queue):
+    job = jobs.enqueue("index", {"corpus": "kb"}, requested_by="r.view", queue=queue)
+    raw = queue.connection.hget(f"rq:job:{job}", "data")
+    assert json.loads(zlib.decompress(raw)) is not None          # plain JSON; a pickle would not parse
+
+
 def test_evaluation_jobs_default_to_the_dev_split():
     assert jobs.validate("evaluate", {"suite": "logs"}) == {"suite": "logs", "split": "dev"}
 
@@ -36,14 +44,14 @@ def test_evaluation_jobs_default_to_the_dev_split():
 @pytest.fixture()
 def queue():
     conn = jobs.redis_connection()
-    q = Queue(f"rootline-test-{uuid.uuid4().hex}", connection=conn)
+    q = jobs.get_queue(f"rootline-test-{uuid.uuid4().hex}", conn)
     yield q
     q.empty()
     q.delete(delete_jobs=True)
 
 
 def run_queue(q: Queue) -> None:
-    SimpleWorker([q], connection=q.connection).work(burst=True, with_scheduler=False)
+    SimpleWorker([q], connection=q.connection, serializer=jobs.serializer()).work(burst=True, with_scheduler=False)
 
 
 def test_a_worker_runs_an_index_job_and_reports_it(pg_url, monkeypatch, queue):

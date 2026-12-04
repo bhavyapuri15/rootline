@@ -30,10 +30,17 @@ def redis_connection() -> Any:
     return redis.Redis.from_url(redis_url())
 
 
+def serializer() -> Any:
+    """JSON, not RQ's default pickle: nothing read back from Redis (jobs, results) can run code."""
+    from rq.serializers import JSONSerializer
+
+    return JSONSerializer
+
+
 def get_queue(name: str = QUEUE, connection: Any = None) -> Any:
     from rq import Queue
 
-    return Queue(name, connection=connection or redis_connection())
+    return Queue(name, connection=connection or redis_connection(), serializer=serializer())
 
 
 # ---- job functions (run in the worker) ------------------------------------------------------------
@@ -153,7 +160,7 @@ def job_status(job_id: str, connection: Any = None) -> dict[str, Any]:
     from rq.job import Job
 
     try:
-        job = Job.fetch(job_id, connection=connection or redis_connection())
+        job = Job.fetch(job_id, connection=connection or redis_connection(), serializer=serializer())
     except NoSuchJobError:
         raise KeyError(job_id) from None
     status = job.get_status(refresh=True)

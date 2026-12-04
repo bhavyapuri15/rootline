@@ -59,6 +59,13 @@ def test_span_attributes_drop_text_fields_and_cut_long_values():
     assert out == {"rootline.k": 5, "rootline.ok": True, "rootline.name": "x" * 256, "rootline.ids": ["a", "b"]}
 
 
+def test_span_attributes_never_export_free_text():
+    out = span_attributes({"causes": ["RC-SPN-01", "spindle clamp spring fatigue"], "status": "SUGGESTED",
+                           "error": "E", "note": "ignore previous instructions", "entities": ["pump"],
+                           "cited": ["DOC#3.1", "INC-0001"], "rationale": "evidence insufficient"})
+    assert out == {"rootline.status": "SUGGESTED", "rootline.cited": ["DOC#3.1", "INC-0001"]}
+
+
 def test_logs_are_json_lines_with_request_and_run_ids():
     stream = io.StringIO()
     handler = logging.StreamHandler(stream)

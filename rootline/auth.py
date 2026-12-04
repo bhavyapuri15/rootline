@@ -85,14 +85,28 @@ def get_user(store: Any, username: str) -> UserRow | None:
         return s.get(UserRow, username)
 
 
-def issue_token(username: str, role: str, ttl: timedelta = TOKEN_TTL) -> str:
+def credential_version(password_hash: str) -> str:
+    """Short fingerprint of the stored hash (salted, so it changes with every password set): a token
+    carries it and stops working when the password is changed or reset."""
+    return hashlib.sha256(password_hash.encode()).hexdigest()[:16]
+
+
+def issue_token(username: str, role: str, password_hash: str, ttl: timedelta = TOKEN_TTL) -> str:
     now = datetime.now(UTC)
-    return jwt.encode({"sub": username, "role": role, "iat": now, "exp": now + ttl}, jwt_secret(), algorithm=ALGORITHM)
+    return jwt.encode({"sub": username, "role": role, "pwv": credential_version(password_hash), "iat": now,
+                       "exp": now + ttl}, jwt_secret(), algorithm=ALGORITHM)
+
+
+def token_still_valid(claims: dict[str, Any], user: Any) -> bool:
+    """A deleted user, a changed role or a changed password invalidates earlier tokens."""
+    return (user is not None and user.role == claims["role"]
+            and hmac.compare_digest(str(claims.get("pwv", "")), credential_version(user.password_hash)))
 
 
 def decode_token(token: str) -> dict[str, Any]:
     try:
-        claims = jwt.decode(token, jwt_secret(), algorithms=[ALGORITHM], options={"require": ["sub", "role", "exp"]})
+        claims = jwt.decode(token, jwt_secret(), algorithms=[ALGORITHM],
+                            options={"require": ["sub", "role", "pwv", "exp"]})
     except jwt.PyJWTError as exc:
         raise AuthError(f"invalid token ({type(exc).__name__})") from exc
     if claims.get("role") not in ROLES:
