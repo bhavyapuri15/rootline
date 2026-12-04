@@ -1,4 +1,6 @@
 'use client';
+// From React Bits (https://github.com/DavidHDev/react-bits), Copyright (c) 2026 David Haz,
+// MIT + Commons Clause License Condition v1.0. Added with the shadcn CLI; see docs/DECISIONS.md D45.
 
 import { animate, cubicBezier, useInView } from 'motion/react';
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';

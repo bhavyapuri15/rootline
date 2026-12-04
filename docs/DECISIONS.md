@@ -790,10 +790,14 @@ synthetic.
   is not. Rootline uses them in its own UI and does not sell them.
 - **Components:** installed with the shadcn CLI as TypeScript + Tailwind variants
   (`npx shadcn@latest add @react-bits/<Name>-TS-TW`; registry entry in `web/components.json`) and
-  kept unmodified in `web/src/components/`: `CountUp` (headline numbers on the Run trace and
+  kept unmodified apart from a copyright and licence header in `web/src/components/`: `CountUp` (headline numbers on the Run trace and
   Evaluation metric cards), `SpotlightCard` (a faint hover light on the same cards) and `DotGrid`
   (the sign-in panel background). None is used on tables, reports, citations or review controls.
   CountUp brings the `motion` package (MIT).
+- **Other runtime dependencies of the web client** (licence as declared in each package): React,
+  React DOM, React Router, TanStack Query, Recharts, openapi-fetch, clsx, motion and Tailwind CSS
+  are MIT; lucide-react is ISC; the IBM Plex Sans, Public Sans and JetBrains Mono fonts
+  (`@fontsource/*`) are SIL Open Font License 1.1. All allow use in this application.
 - **Reduced motion and performance:** all three check `prefers-reduced-motion` (CountUp shows the
   final value at once; SpotlightCard and DotGrid stop their effects), DotGrid is not mounted at all
   under reduced motion, and a global rule shortens CSS animations. The animated number is

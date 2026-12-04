@@ -6,7 +6,7 @@
 - Surfaces: page #f6f8fb (exports use #f6f7f8), cards white, borders #d9dee7 (exports use slate-200)
 - Type: IBM Plex Sans (headlines, body), JetBrains Mono (labels, IDs, codes, numbers, log lines)
 
-## Brief (design.md as given to Stitch)
+## Brief (design.md)
 
 An evidence-grounded decision-support console for maintenance engineers diagnosing industrial
 faults (CNC spindles, hydraulic presses, conveyors). Users are engineers and reviewers working at a

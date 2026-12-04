@@ -40,15 +40,16 @@ export function ReviewPanel({ report, onReviewed }: { report: IncidentReport; on
             body: { resolution: resolution.trim(), comment, confirmed_cause_id: causeId.trim() || null, confirmed_cause: cause.trim() || null },
           }),
         )
-      return unwrap(api.POST('/api/v1/reports/{report_id}/reject', { ...path, body: { comment } }))
+      return unwrap(api.POST('/api/v1/reports/{report_id}/reject', { ...path, body: { comment: comment.trim() } }))
     },
     onSuccess: (result) => {
       let msg = `Saved: the report is now ${result.report.status}.`
       if (result.incident) msg += ` Trusted incident ${result.incident.incident_id} was added to the knowledge base.`
       setSaved(msg)
       setMode('idle')
-      void queryClient.invalidateQueries({ queryKey: ['incidents'] })
-      void queryClient.invalidateQueries({ queryKey: ['runs'] })
+      for (const key of ['incidents', 'reports', 'report', 'runs', 'run', 'audit']) {
+        void queryClient.invalidateQueries({ queryKey: [key] })
+      }
       onReviewed(result)
     },
   })
