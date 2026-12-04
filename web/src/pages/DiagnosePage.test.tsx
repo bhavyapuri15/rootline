@@ -35,7 +35,8 @@ describe('Diagnose page', () => {
     expect(within(progress).getAllByRole('listitem').map((li) => li.textContent)).toEqual(
       expect.arrayContaining([expect.stringContaining('parse_incident'), expect.stringContaining('retrieve3.43 s'), expect.stringContaining('verify10.55 s')]),
     )
-    expect(within(progress).getByText('6 steps · 1 calls')).toBeInTheDocument()
+    expect(within(progress).getByText('6 steps')).toBeInTheDocument()
+    expect(within(progress).getByText('1 tool and model calls')).toBeInTheDocument()
 
     // the request: JSON with the example's fields and one symptom per entry
     expect(calls[0].body).toMatchObject({ machine_id: 'CNC-SP-03', error_code: 'E-SPN-115', symptoms: ['drawbar force gauge reads 15 kN', 'tools pulling out during heavy cuts', 'unclamping works normally'] })
@@ -46,6 +47,7 @@ describe('Diagnose page', () => {
     expect(within(reportCard).getByText('RC-SPN-DRAWBAR-SPRING')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'RUN-0001' })).toHaveAttribute('href', '/runs/RUN-0001')
 
+    await user.type(within(reportCard).getByLabelText('Resolution (required to approve or edit)'), 'Replaced the disc spring stack')
     await user.click(within(reportCard).getByRole('button', { name: /approve/i }))
     expect(await within(reportCard).findByText(/Trusted incident INC-0071 was added/)).toBeInTheDocument()
     expect(within(reportCard).getByText('CONFIRMED')).toBeInTheDocument()

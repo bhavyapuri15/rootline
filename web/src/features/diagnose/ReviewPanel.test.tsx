@@ -20,12 +20,14 @@ describe('ReviewPanel', () => {
     const user = userEvent.setup()
     renderApp(<ReviewPanel report={report()} onReviewed={onReviewed} />)
     expect(screen.getByText('r.view')).toBeInTheDocument()
-    await user.type(screen.getByLabelText('Resolution (what was done)'), 'Replaced the disc spring stack')
+    // the API requires a resolution to approve (ApproveRequest.resolution, min_length 1)
+    expect(screen.getByRole('button', { name: /approve/i })).toBeDisabled()
+    await user.type(screen.getByLabelText('Resolution (required to approve or edit)'), 'Replaced the disc spring stack')
     await user.click(screen.getByRole('button', { name: /approve/i }))
     expect(await screen.findByRole('status')).toHaveTextContent(
       'Saved: the report is now CONFIRMED. Trusted incident INC-0071 was added to the knowledge base.',
     )
-    expect(calls[0].body).toEqual({ resolution: 'Replaced the disc spring stack', comment: null })
+    expect(calls[0].body).toEqual({ resolution: 'Replaced the disc spring stack', comment: '' }) // the API's types: strings, never null
     expect(calls[0].headers.get('Authorization')).toBe('Bearer token-reviewer')
     expect(onReviewed).toHaveBeenCalledWith(expect.objectContaining({ added_to_knowledge_base: ['INC-0071'] }))
   })
@@ -56,6 +58,7 @@ describe('ReviewPanel', () => {
     const { calls } = mockApi({ 'POST /api/v1/reports/RPT-0001/edit': confirmed })
     const user = userEvent.setup()
     renderApp(<ReviewPanel report={report()} onReviewed={() => {}} />)
+    await user.type(screen.getByLabelText('Resolution (required to approve or edit)'), 'Replaced the air regulator')
     await user.click(screen.getByRole('button', { name: /^edit/i }))
     const id = screen.getByLabelText('Cause ID (optional)')
     await user.clear(id)
@@ -65,7 +68,7 @@ describe('ReviewPanel', () => {
     await user.type(id, 'rc-pne-regulator-drift')
     await user.click(screen.getByRole('button', { name: 'Save edited cause' }))
     await screen.findByRole('status')
-    expect(calls[0].body).toMatchObject({ confirmed_cause_id: 'RC-PNE-REGULATOR-DRIFT', confirmed_cause: 'Fatigue of the disc spring stack' })
+    expect(calls[0].body).toEqual({ resolution: 'Replaced the air regulator', comment: '', confirmed_cause_id: 'RC-PNE-REGULATOR-DRIFT', confirmed_cause: 'Fatigue of the disc spring stack' })
   })
 
   it('shows the API error when a decision is not saved', async () => {
@@ -73,6 +76,7 @@ describe('ReviewPanel', () => {
     mockApi({ 'POST /api/v1/reports/RPT-0001/approve': () => json({ detail: 'report RPT-0001 was already reviewed' }, 409) })
     const user = userEvent.setup()
     renderApp(<ReviewPanel report={report()} onReviewed={() => {}} />)
+    await user.type(screen.getByLabelText('Resolution (required to approve or edit)'), 'Fixed')
     await user.click(screen.getByRole('button', { name: /approve/i }))
     expect(await screen.findByRole('alert')).toHaveTextContent('report RPT-0001 was already reviewed')
   })

@@ -32,12 +32,12 @@ export function ReviewPanel({ report, onReviewed }: { report: IncidentReport; on
     mutationFn: async (action: 'approve' | 'edit' | 'reject') => {
       const path = { params: { path: { report_id: report.incident_id } } }
       if (action === 'approve')
-        return unwrap(api.POST('/api/v1/reports/{report_id}/approve', { ...path, body: { resolution: resolution || null, comment: comment || null } }))
+        return unwrap(api.POST('/api/v1/reports/{report_id}/approve', { ...path, body: { resolution: resolution.trim(), comment } }))
       if (action === 'edit')
         return unwrap(
           api.POST('/api/v1/reports/{report_id}/edit', {
             ...path,
-            body: { resolution: resolution || null, comment: comment || null, confirmed_cause_id: causeId.trim() || null, confirmed_cause: cause.trim() || null },
+            body: { resolution: resolution.trim(), comment, confirmed_cause_id: causeId.trim() || null, confirmed_cause: cause.trim() || null },
           }),
         )
       return unwrap(api.POST('/api/v1/reports/{report_id}/reject', { ...path, body: { comment } }))
@@ -78,7 +78,7 @@ export function ReviewPanel({ report, onReviewed }: { report: IncidentReport; on
             Reviewing as <span className="font-mono text-slate-800">{session?.username}</span>. Approve or edit to record the confirmed cause (the incident then becomes
             trusted evidence for future diagnoses); reject to discard it.
           </p>
-          <TextAreaField label="Resolution (what was done)" rows={2} value={resolution} onChange={(e) => setResolution(e.target.value)} maxLength={4000} />
+          <TextAreaField label={mode === 'reject' ? 'Resolution (not needed to reject)' : 'Resolution (required to approve or edit)'} rows={2} value={resolution} onChange={(e) => setResolution(e.target.value)} maxLength={4000} />
           <TextField label={mode === 'reject' ? 'Reason for rejecting (required)' : 'Comment (optional)'} value={comment} onChange={(e) => setComment(e.target.value)} maxLength={4000} required={mode === 'reject'} />
 
           {mode === 'edit' && (
@@ -87,7 +87,7 @@ export function ReviewPanel({ report, onReviewed }: { report: IncidentReport; on
               <TextField label="Cause ID (optional)" mono value={causeId} onChange={(e) => setCauseId(e.target.value.toUpperCase())} placeholder="e.g. RC-SPN-DRAWBAR-SPRING" hint="Format RC-AREA-NAME; leave empty to describe a new cause." />
               <TextAreaField label="Cause description" rows={2} value={cause} onChange={(e) => setCause(e.target.value)} maxLength={1000} />
               <div className="flex gap-2">
-                <Button size="sm" disabled={review.isPending || (!cause.trim() && !causeId.trim()) || (!!causeId.trim() && !CAUSE_ID.test(causeId.trim()))} onClick={() => review.mutate('edit')}>
+                <Button size="sm" disabled={review.isPending || !resolution.trim() || (!cause.trim() && !causeId.trim()) || (!!causeId.trim() && !CAUSE_ID.test(causeId.trim()))} onClick={() => review.mutate('edit')}>
                   Save edited cause
                 </Button>
                 <Button size="sm" variant="secondary" onClick={() => setMode('idle')}>
@@ -110,7 +110,7 @@ export function ReviewPanel({ report, onReviewed }: { report: IncidentReport; on
 
           {mode === 'idle' && (
             <div className="flex flex-wrap items-center gap-2">
-              <Button variant="approve" size="sm" className="flex-1" disabled={review.isPending || !top} onClick={() => review.mutate('approve')} title={top ? `Confirm ${top.cause_id ?? 'the top suggestion'}` : 'No suggestion to approve: use Edit'}>
+              <Button variant="approve" size="sm" className="flex-1" disabled={review.isPending || !top || !resolution.trim()} onClick={() => review.mutate('approve')} title={top ? `Confirm ${top.cause_id ?? 'the top suggestion'}` : 'No suggestion to approve: use Edit'}>
                 <Check aria-hidden="true" className="size-4" /> Approve
               </Button>
               <Button variant="secondary" size="sm" className="flex-1" disabled={review.isPending} onClick={() => setMode('edit')}>

@@ -50,7 +50,7 @@ export function Documents() {
                 <Td mono>{d.doc_type ?? '—'}</Td>
                 <Td className="max-w-[18rem] truncate" title={d.title ?? ''}>{d.title ?? d.name}</Td>
                 <Td mono>{d.revision ?? '—'}</Td>
-                <Td numeric>{d.chunk_ids.length}</Td>
+                <Td numeric>{d.chunk_ids?.length ?? 0}</Td>
                 <Td>{d.in_knowledge_base ? 'yes' : <span className="text-slate-500">no (untrusted upload)</span>}</Td>
                 <Td mono>{d.provenance ?? '—'}</Td>
                 <Td mono className="text-slate-500" title={d.sha256 ?? ''}>{d.sha256 ? d.sha256.slice(0, 12) : '—'}</Td>

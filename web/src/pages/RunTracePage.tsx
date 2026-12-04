@@ -86,7 +86,10 @@ function download(run: RunDetail) {
 }
 
 function RunView({ run }: { run: RunDetail }) {
-  const timeline = useMemo(() => buildTimeline(run.trace), [run.trace])
+  const trace = useMemo(() => run.trace ?? [], [run.trace])
+  const uploads = run.uploads ?? []
+  const questions = run.follow_up_questions ?? []
+  const timeline = useMemo(() => buildTimeline(trace), [trace])
   const tokens = run.prompt_tokens != null || run.completion_tokens != null ? (run.prompt_tokens ?? 0) + (run.completion_tokens ?? 0) : null
   return (
     <>
@@ -104,17 +107,17 @@ function RunView({ run }: { run: RunDetail }) {
         <MetricCard label="Cost" value={run.cost_usd} decimals={4} prefix="$" icon={Coins} />
         <MetricCard label="Retries" value={run.retries} icon={RotateCcw} />
       </section>
-      {run.trace.length === 0 ? (
+      {trace.length === 0 ? (
         <Empty title="No trace events were recorded for this run" />
       ) : (
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
           <TimelineView timeline={timeline} />
           <div className="space-y-6 lg:col-span-4">
-            <Verification trace={run.trace} />
+            <Verification trace={trace} />
             <Card aria-labelledby="components-title">
               <CardHeader id="components-title" title="Components" />
               <dl className="grid grid-cols-[8rem_1fr] gap-x-3 gap-y-1 text-xs">
-                {Object.entries(run.components).map(([k, v]) => (
+                {Object.entries(run.components ?? {}).map(([k, v]) => (
                   <div key={k} className="contents">
                     <dt className="text-slate-500">{k}</dt>
                     <dd className="font-mono text-slate-800">{String(v)}</dd>
@@ -122,21 +125,21 @@ function RunView({ run }: { run: RunDetail }) {
                 ))}
               </dl>
             </Card>
-            {(run.follow_up_questions.length > 0 || run.uploads.length > 0) && (
+            {(questions.length > 0 || uploads.length > 0) && (
               <Card aria-labelledby="inputs-title">
                 <CardHeader id="inputs-title" title="Inputs" />
-                {run.uploads.length > 0 && (
+                {uploads.length > 0 && (
                   <ul className="mb-3 space-y-1 text-xs">
-                    {run.uploads.map((u) => (
+                    {uploads.map((u) => (
                       <li key={u.id} className="font-mono text-slate-700">
                         {u.name} · {u.size_bytes ?? '?'} bytes · untrusted upload
                       </li>
                     ))}
                   </ul>
                 )}
-                {run.follow_up_questions.length > 0 && (
+                {questions.length > 0 && (
                   <ul className="list-inside list-disc space-y-1 text-xs text-slate-700">
-                    {run.follow_up_questions.map((q) => (
+                    {questions.map((q) => (
                       <li key={q}>{q}</li>
                     ))}
                   </ul>
