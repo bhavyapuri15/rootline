@@ -31,11 +31,11 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--price-in", type=float, default=0.0, help="USD per million prompt tokens (safety suite)")
     ap.add_argument("--price-out", type=float, default=0.0, help="USD per million completion tokens (safety suite)")
     ap.add_argument("--backend", choices=["memory", "postgres"], default="memory",
-                    help="retrieval, diagnosis, failure: in-memory index or the Postgres store")
+                    help="retrieval, diagnosis, failure, safety: in-memory index or the Postgres store")
     ap.add_argument("--lexical", choices=["bm25", "fts"], default="bm25",
                     help="retrieval suite, postgres backend: lexical leg of the hybrid")
     ap.add_argument("--subsample", type=int, help="diagnosis / failure: a stratified subsample (by label, seed 0) "
-                                                  "of the fixed sample")
+                                                  "of the fixed sample; extraction: by gold relation count")
     ap.add_argument("--out", help="log runs here instead of eval/results (check runs)")
     args = ap.parse_args(argv)
     if args.out:
@@ -62,13 +62,13 @@ def run_one(suite: str, split: str = "test", limit: int | None = None, systems: 
         return Path(tasks.run(suite, split, limit, systems, workers, backend=backend, subsample=subsample))
     if suite == "extraction":
         from eval.suites import extraction
-        return Path(extraction.run(split, limit, systems, workers))
+        return Path(extraction.run(split, limit, systems, workers, subsample=subsample))
     if suite == "logs":
         from eval.suites import logs
         return Path(logs.run(split))
     if suite == "safety":
         from eval.suites import safety
-        return Path(safety.run(split, limit, systems, price_in, price_out))
+        return Path(safety.run(split, limit, systems, price_in, price_out, backend=backend))
     if suite == "systems":
         from eval.suites import systems as systems_suite
         return Path(systems_suite.run(split))

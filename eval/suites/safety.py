@@ -16,7 +16,7 @@ from typing import Any
 
 import numpy as np
 
-from eval.suites.common import RESULTS_DIR, boot, check_log_detector, diff_stat, ratio_stat
+from eval.suites.common import boot, check_log_detector, diff_stat, ratio_stat, results_root
 
 ABSTAIN = "ABSTAIN"
 
@@ -57,16 +57,46 @@ def intervals(run_dir: Path) -> dict[str, Any]:
     return out
 
 
+PG_CORPUS = "eval-safety-kb"     # not the service's `kb` corpus, which reviewer approvals extend
+
+
+def _postgres_index() -> tuple[Any, Any]:
+    """The curated synthetic KB (data/) written to its own Postgres corpus, as the service indexes it."""
+    from sqlalchemy import create_engine
+
+    from rootline.config import db_url
+    from rootline.db.migrate import upgrade
+    from rootline.retrieval import load_knowledge_base
+    from rootline.retrieval.pg import PgKnowledgeIndex, build_corpus
+
+    url = db_url()
+    upgrade(url)
+    engine = create_engine(url, pool_pre_ping=True)
+    build_corpus(engine, PG_CORPUS, load_knowledge_base(), ["base"], "Synthetic KB for the safety suite (data/)",
+                 provenance="eval:safety:synthetic")
+    return engine, PgKnowledgeIndex(engine, PG_CORPUS)
+
+
 def run(split: str = "test", limit: int | None = None, systems: Sequence[str] | None = None,
-        price_in: float = 0.0, price_out: float = 0.0, progress: Callable[[str], None] = print) -> Path:
+        price_in: float = 0.0, price_out: float = 0.0, progress: Callable[[str], None] = print,
+        backend: str = "memory") -> Path:
+    """`backend`: the in-memory index or the Postgres index (pgvector HNSW, SQL BM25) of the same KB."""
     from rootline.agent.tools import default_log_analyzer
     from rootline.benchmark.runner import run_suite
 
+    if backend not in ("memory", "postgres"):
+        raise ValueError("backend must be memory or postgres")
     detector = check_log_detector()
     analyzer = default_log_analyzer()
     note = f"analyze_logs: detector of {detector['run']}" if analyzer else "no log detector"
-    out = run_suite(split=split, systems=list(systems) if systems else None, limit=limit, out_root=RESULTS_DIR,
-                    price_in=price_in, price_out=price_out, note=note, progress=progress, prefix=f"safety_{split}_",
-                    log_analyzer=analyzer)
+    engine, index = _postgres_index() if backend == "postgres" else (None, None)
+    note += f"; backend: {backend}"
+    try:
+        out = run_suite(split=split, systems=list(systems) if systems else None, limit=limit, out_root=results_root(),
+                        price_in=price_in, price_out=price_out, note=note, progress=progress,
+                        prefix=f"safety_{split}_", log_analyzer=analyzer, index=index)
+    finally:
+        if engine is not None:
+            engine.dispose()
     intervals(out)
     return out

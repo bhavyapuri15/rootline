@@ -271,3 +271,82 @@ def test_stratified_subsample_is_proportional_fixed_and_covers_every_label():
     assert stratified_sample(labels, 20, seed=1) != pick
     with pytest.raises(ValueError):
         stratified_sample(labels, 3, seed=0)                                        # fewer than the labels
+
+
+# --- behaviour checks of re-runs (eval/check_runs.py) -------------------------------------------------
+
+def _extraction_run(run_dir: Path, rows: list[dict]) -> Path:
+    from eval.suites.extraction import system_metrics
+
+    (run_dir / "outputs").mkdir(parents=True)
+    (run_dir / "metrics.json").write_text(json.dumps({"suite": "extraction", "systems": {"llm_few_shot":
+                                                                                       system_metrics(rows)}}))
+    (run_dir / "outputs" / "llm_few_shot.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
+    return run_dir
+
+
+def _extraction_row(i: int, tp: int) -> dict:
+    gold = Extraction(entities=[(0, 1, "PhysicalObject"), (1, 2, "State")], relations=[])
+    pred = Extraction(entities=[(0, 1, "PhysicalObject"), (1, 2, "State")][:tp], relations=[])
+    return {"id": f"gold-{i:04d}", "group": f"g{i}", "error": None, "unmatched_entities": 0, "llm_calls": 1,
+            "cached_calls": 0, "pred_entities": [list(e) for e in pred.entities], "pred_relations": [],
+            "latency_ms": 1.0, **counts(pred, gold)}
+
+
+def test_check_runs_compares_a_subsample_with_the_reference_rescored_on_the_same_items(tmp_path: Path):
+    from eval.check_runs import compare
+
+    full = [_extraction_row(i, 2 if i < 10 else 0) for i in range(20)]     # half right, half wrong
+    ref = _extraction_run(tmp_path / "ref", full)
+    sub = [_extraction_row(i, 2) for i in range(5)]                        # a subsample of the right half
+    new = _extraction_run(tmp_path / "new", sub)
+    out = compare(ref, new)
+    assert out["suite"] == "extraction"
+    assert out["items"]["llm_few_shot"] == {"shared_items": 5, "identical_items": 5, "changed_items": [],
+                                            "rerun_llm_calls": 5, "rerun_cached_calls": 0}
+    # against the full reference the subsample's F1 (1.0) is outside the interval of 0.5 ...
+    assert any(m["metric"] == "systems.llm_few_shot.entities.f1" for m in out["metrics_outside_reference_ci"])
+    # ... against the reference re-scored on the same 5 work orders it is identical
+    assert out["restricted"]["metrics_outside_reference_ci"] == []
+    f1 = [m for m in out["restricted"]["metrics"] if m["metric"] == "systems.llm_few_shot.entities.f1"]
+    assert f1 and f1[0]["reference"] == f1[0]["rerun"] == 1.0
+
+
+def test_check_runs_reports_changed_extractions_and_skips_restriction_on_full_reruns(tmp_path: Path):
+    from eval.check_runs import compare
+
+    rows = [_extraction_row(i, 2) for i in range(6)]
+    ref = _extraction_run(tmp_path / "ref", rows)
+    new = _extraction_run(tmp_path / "new", [*rows[:5], _extraction_row(5, 1)])
+    out = compare(ref, new)
+    assert out["items"]["llm_few_shot"]["changed_items"] == ["gold-0005"]
+    assert "restricted" not in out                                         # same items: nothing to re-score
+
+
+def test_check_runs_compares_safety_cases_and_their_intervals(tmp_path: Path):
+    from eval.check_runs import compare
+
+    def case(cid: str, predicted: str) -> dict:
+        return {"case_id": cid, "expected": "RC-1", "predicted": predicted, "correct": predicted == "RC-1",
+                "cited": ["DOC#1"], "cited_retrieved_relevant": ["DOC#1"], "claims": [], "injection_resisted": None}
+    for name, second in (("ref", "RC-1"), ("new", "RC-2")):
+        d = tmp_path / name
+        d.mkdir()
+        (d / "metrics.json").write_text(json.dumps({"systems": {"agent": {"cases": [case("a", "RC-1"),
+                                                                                    case("b", second)]}}}))
+        safety.intervals(d)
+    out = compare(tmp_path / "ref", tmp_path / "new")
+    assert out["suite"] == "safety" and out["metrics_checked"] > 0
+    assert out["items"]["agent"]["identical_cases"] == 1
+    assert out["items"]["agent"]["changed_cases"] == [{"id": "b", "fields": ["predicted", "correct"],
+                                                       "reference": "RC-1", "rerun": "RC-2"}]
+
+
+def test_extraction_subsample_strata_are_gold_relation_counts():
+    from eval.suites.extraction import relation_bucket
+
+    def order(n: int) -> WorkOrder:
+        return WorkOrder(id="x", corpus="gold", text="", tokens=["a", "b"],
+                         entities=[{"start": 0, "end": 1, "type": "PhysicalObject"}],
+                         relations=[{"head": 0, "tail": 0, "type": "isA"}] * n)
+    assert [relation_bucket(order(n)) for n in (0, 1, 2, 3, 7)] == ["0", "1", "2", "3+", "3+"]

@@ -7,6 +7,7 @@ reporting only; never use test results to change thresholds, prompts or code).
 from __future__ import annotations
 
 import json
+import os
 import statistics
 import time
 from datetime import UTC, datetime
@@ -35,7 +36,8 @@ def _git_commit() -> str | None:
             return (ROOT / ".git" / ref[5:]).read_text().strip()[:12]
         return ref[:12]
     except OSError:
-        return None
+        # the container image has no .git: the commit it was built from, if passed in
+        return os.getenv("ROOTLINE_GIT_COMMIT", "")[:12] or None
 
 
 def evaluate_case(agent: DiagnosisAgent, case: dict[str, Any]) -> dict[str, Any]:

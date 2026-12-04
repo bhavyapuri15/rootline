@@ -22,7 +22,16 @@ from typing import Any
 
 import numpy as np
 
-from eval.suites.common import boot, call_usage, cost_block, diff_stat, llm_client, manifests, write_run
+from eval.suites.common import (
+    boot,
+    call_usage,
+    cost_block,
+    diff_stat,
+    llm_client,
+    manifests,
+    stratified_sample,
+    write_run,
+)
 from rootline.agent.extraction import (
     ENTITY_TYPES,
     K_EXAMPLES,
@@ -104,8 +113,15 @@ def run_system(name: str, ex: Any, docs: Sequence[maintie.WorkOrder], workers: i
         return list(pool.map(one, docs))
 
 
+def relation_bucket(order: maintie.WorkOrder) -> str:
+    """Stratum of a work order for subsamples: its number of gold relations (0, 1, 2, 3+)."""
+    n = len(gold_extraction(order).relations)
+    return str(n) if n < 3 else "3+"
+
+
 def run(split: str = "test", limit: int | None = None, systems: Sequence[str] | None = None, workers: int = 1,
-        progress: Callable[[str], None] = print) -> Any:
+        progress: Callable[[str], None] = print, subsample: int | None = None) -> Any:
+    """`subsample`: a stratified subsample (by gold relation count, seed 0) of the split (behaviour checks)."""
     from rootline.retrieval.models import Chunk
     from rootline.retrieval.retrievers import KnowledgeIndex
 
@@ -114,7 +130,10 @@ def run(split: str = "test", limit: int | None = None, systems: Sequence[str] | 
     assert_train_only("maintie", train_ids)
     train = [every[i] for i in train_ids]
     train_gold = [o for o in train if o.corpus == "gold"]
-    docs = [every[i] for i in read_split_ids("maintie", split)][:limit]
+    docs = [every[i] for i in read_split_ids("maintie", split)]
+    if subsample:
+        docs = [docs[i] for i in stratified_sample([relation_bucket(o) for o in docs], subsample, seed=0)]
+    docs = docs[:limit]
     chosen = [s for s in SYSTEMS if systems is None or s in systems]
     llm, llm_cfg = llm_client() if any(s.startswith("llm") for s in chosen) else (None, None)
 
@@ -142,6 +161,7 @@ def run(split: str = "test", limit: int | None = None, systems: Sequence[str] | 
                 f"{what}_f1": boot(diff_stat(_prf(by[a], prefix, "f1"), _prf(by[b], prefix, "f1")), len(docs), groups)
                 for prefix, what in (("ent", "entity"), ("rel", "relation"))}
     config = {"dataset": "maintie", "corpus": "gold", "limit": limit, "manifest_sha256": manifests("maintie"),
+              "stratified_subsample": subsample, "item_ids": [o.id for o in docs],
               "llm": llm_cfg, "few_shot_examples": K_EXAMPLES,
               "example_retrieval": "hybrid (BM25 + base embedder, RRF) over train gold work orders",
               "gazetteer": "train gold and silver entity surface forms, most frequent top-level class, longest match",
