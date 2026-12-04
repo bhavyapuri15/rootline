@@ -1,0 +1,19 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": [
+    "react",
+    "typescript",
+    "jsx-a11y",
+    "oxc"
+  ],
+  "ignorePatterns": [
+    "dist",
+    "src/api/schema.d.ts",
+    "src/components/CountUp.tsx",
+    "src/components/DotGrid.tsx",
+    "src/components/SpotlightCard.tsx"
+  ],
+  "rules": {
+    "jsx-a11y/prefer-tag-over-role": "off"
+  }
+}
