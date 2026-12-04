@@ -66,7 +66,9 @@ def document_to_dict(row: DocumentRow) -> dict[str, Any]:
 
 def run_to_dict(row: AgentRunRow, with_trace: bool = True) -> dict[str, Any]:
     out = {c: getattr(row, c) for c in ("run_id", "outcome", "status", "report_id", "retries", "latency_ms",
-                                        "components", "incident_input", "follow_up_questions")}
+                                        "components", "incident_input", "follow_up_questions", "llm_calls",
+                                        "prompt_tokens", "completion_tokens", "cost_usd", "awaiting_approval",
+                                        "created_by")}
     out["created_at"] = row.created_at.isoformat() if row.created_at else None
     if with_trace:
         out["trace"] = row.trace
@@ -166,8 +168,11 @@ class Store:
                         size_bytes=len(data), in_knowledge_base=False)
             return document_to_dict(row)
 
-    def save_run(self, result: Any, incident: IncidentInput, components: dict[str, Any]) -> None:
-        """Store an agent run with its full trace, plus the report it produced (if any)."""
+    def save_run(self, result: Any, incident: IncidentInput, components: dict[str, Any],
+                 created_by: str | None = None) -> None:
+        """Store an agent run with its full trace, token / cost usage and whether it waits for a
+        reviewer, plus the report it produced (if any)."""
+        usage = getattr(result, "usage", None) or {}
         report: IncidentReport | None = result.report
         with self.Session.begin() as s:
             if report is not None:
@@ -183,9 +188,32 @@ class Store:
                               report_id=report.incident_id if report else None, retries=result.retries,
                               latency_ms=result.latency_ms, components=components,
                               incident_input=incident.model_dump(mode="json"),
-                              follow_up_questions=result.follow_up_questions, trace=result.trace))
+                              follow_up_questions=result.follow_up_questions, trace=result.trace,
+                              llm_calls=int(usage.get("llm_calls", 0)),
+                              prompt_tokens=int(usage.get("prompt_tokens", 0)),
+                              completion_tokens=int(usage.get("completion_tokens", 0)),
+                              cost_usd=float(usage.get("cost_usd", 0.0)),
+                              awaiting_approval=bool(getattr(result, "awaiting_approval", False)),
+                              created_by=created_by))
             self._audit(s, "agent", "agent_run", "agent_run", result.run_id, f"agent:{result.run_id}",
-                        outcome=result.outcome, retries=result.retries)
+                        outcome=result.outcome, retries=result.retries, created_by=created_by)
+
+    def run_awaiting_approval(self, run_id: str) -> bool:
+        with self.Session() as s:
+            row = s.get(AgentRunRow, run_id)
+            return bool(row is not None and row.awaiting_approval)
+
+    def close_approval(self, run_id: str, decision: dict[str, Any], trace: list[dict[str, Any]]) -> None:
+        """Record that a paused run was resumed with a reviewer's decision (its trace is extended)."""
+        with self.Session.begin() as s:
+            row = s.get(AgentRunRow, run_id)
+            if row is None:
+                raise NotFoundError(f"run {run_id} not found")
+            offset = len(row.trace or [])
+            row.trace = [*(row.trace or []), *({**e, "seq": offset + i + 1} for i, e in enumerate(trace))]
+            row.awaiting_approval = False
+            self._audit(s, f"human:{decision.get('reviewer', '?')}", "resume_run", "agent_run", run_id,
+                        f"agent:{run_id}", decision=decision.get("action"), report_id=decision.get("report_id"))
 
     def get_report(self, report_id: str) -> IncidentReport:
         with self.Session() as s:

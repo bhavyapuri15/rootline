@@ -39,6 +39,7 @@ class ParsedIncident:
     log_excerpt: str                      # injection lines removed
     attachments_text: str = ""            # injection lines removed
     flagged: list[str] = field(default_factory=list)
+    entities: list[dict[str, str]] = field(default_factory=list)   # extractor mentions: {text, type}
 
     @property
     def observations(self) -> str:

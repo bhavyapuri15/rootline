@@ -2,12 +2,20 @@
 
 parse_incident -> check_missing_info -(missing)-> END (follow-up questions)
                                      -> retrieve [-> analyze_logs] -> generate_diagnosis -> verify
-verify -(ok)-> finalize -> END
+verify -(ok)-> calibrate -(confident)-> finalize -> [await_approval ->] END
+                         -(below the calibrated threshold)-> abstain
        -(failed, retries < max)-> rewrite_query -> retrieve
-       -(failed, retries exhausted)-> abstain -> END
+       -(failed, retries exhausted)-> abstain -> [await_approval ->] END
 
+parse_incident extracts identifiers, symptoms and (with an extractor, D2-trained) entity mentions.
 analyze_logs (M3) runs once, when the incident has a log excerpt and a trained log-anomaly detector
-is configured; its result is attached to the report and the trace.
+is configured; its result is attached to the report and the trace. calibrate records the confidence
+signals of the verified draft and, when a calibrator is configured, its P(correct) (abstaining below
+`abstain_below`); no calibrator is fitted for the synthetic KB (docs/DECISIONS.md K13).
+
+With a checkpointer (Postgres in the service) and `require_approval`, every report run pauses in
+await_approval (a LangGraph interrupt). The paused state is stored in Postgres, so a reviewer's
+decision resumes the run after the API process restarted (`resume`).
 
 The agent only reads: it has no tool that writes to the KB or talks to machines. Its output is a
 SUGGESTED or ABSTAINED report; only a human can confirm or reject it.
@@ -24,7 +32,9 @@ from functools import lru_cache
 from typing import Any, Literal, TypedDict
 
 from langchain_core.runnables import RunnableConfig
+from langgraph.checkpoint.base import BaseCheckpointSaver
 from langgraph.graph import END, START, StateGraph
+from langgraph.types import Command, interrupt
 from pydantic import BaseModel, Field
 
 from rootline.agent.components import (
@@ -56,6 +66,7 @@ from rootline.agent.tools import LogAnalyzer
 from rootline.agent.trace import Trace
 from rootline.config import CATALOG_FILE
 from rootline.llm.client import LLMClient, recording_llm_calls
+from rootline.observability import tracer
 from rootline.retrieval.models import RetrievedChunk
 from rootline.retrieval.retrievers import SearchIndex
 
@@ -83,7 +94,9 @@ class AgentState(TypedDict, total=False):
     warnings: list[str]
     log_analysis: LogAnalysis | None
     logs_analysed: bool
+    calibration: dict[str, Any]
     report: IncidentReport
+    decision: dict[str, Any]
 
 
 class AgentResult(BaseModel):
@@ -94,6 +107,12 @@ class AgentResult(BaseModel):
     retries: int = 0
     latency_ms: float = 0.0
     trace: list[dict[str, Any]] = Field(default_factory=list)
+    awaiting_approval: bool = False          # paused in await_approval until a reviewer decides
+    usage: dict[str, Any] = Field(default_factory=dict)    # model calls, tokens and cost of the run
+
+
+class NotAwaitingApproval(ValueError):
+    pass
 
 
 @lru_cache(maxsize=1)
@@ -112,7 +131,9 @@ class DiagnosisAgent:
     def __init__(self, index: SearchIndex, diagnoser: Diagnoser | None = None, judge: SupportJudge | None = None,
                  rewriter: QueryRewriter | None = None, retriever: str = "hybrid", k_manuals: int = 5,
                  k_incidents: int = 5, max_retries: int = MAX_RETRIES, verification: bool = True,
-                 log_analyzer: LogAnalyzer | None = None):
+                 log_analyzer: LogAnalyzer | None = None, extractor: Any = None,
+                 calibrator: Any = None, abstain_below: float | None = None,
+                 checkpointer: BaseCheckpointSaver | None = None, require_approval: bool = False):
         self.index = index
         self.diagnoser = diagnoser or EvidenceRankDiagnoser()
         self.judge = judge or LexicalSupportJudge()
@@ -123,6 +144,12 @@ class DiagnosisAgent:
         # verification=False is an evaluation ablation: the first draft is reported unchecked
         self.verification = verification
         self.log_analyzer = log_analyzer
+        self.extractor = extractor
+        # calibrator: signals dict -> P(correct); abstain_below: abstain when P(correct) is lower
+        self.calibrator, self.abstain_below = calibrator, abstain_below
+        if require_approval and checkpointer is None:
+            raise ValueError("require_approval needs a checkpointer (the paused run must be stored)")
+        self.checkpointer, self.require_approval = checkpointer, require_approval
         self.graph = self._build()
 
     # ---- graph ---------------------------------------------------------------------------
@@ -130,12 +157,14 @@ class DiagnosisAgent:
     def _build(self):
         g = StateGraph(AgentState)
         nodes = ["parse_incident", "check_missing_info", "retrieve", "generate_diagnosis", "rewrite_query",
-                 "abstain", "finalize"]
+                 "calibrate", "abstain", "finalize"]
         nodes.insert(4, "verify" if self.verification else "accept_unverified")
         if self.log_analyzer is not None:
             nodes.insert(3, "analyze_logs")
         for name in nodes:
             g.add_node(name, self._wrap(name, getattr(self, f"_{name}")))
+        if self.require_approval:
+            g.add_node("await_approval", self._await_approval)
         g.add_edge(START, "parse_incident")
         g.add_edge("parse_incident", "check_missing_info")
         g.add_conditional_edges("check_missing_info", lambda s: "ask" if s.get("missing") else "go",
@@ -149,11 +178,16 @@ class DiagnosisAgent:
         check = "verify" if self.verification else "accept_unverified"
         g.add_edge("generate_diagnosis", check)
         g.add_conditional_edges(check, self._route_after_verify,
-                                {"ok": "finalize", "retry": "rewrite_query", "abstain": "abstain"})
+                                {"ok": "calibrate", "retry": "rewrite_query", "abstain": "abstain"})
+        g.add_conditional_edges("calibrate", lambda s: "abstain" if s.get("failure") else "report",
+                                {"report": "finalize", "abstain": "abstain"})
         g.add_edge("rewrite_query", "retrieve")
-        g.add_edge("finalize", END)
-        g.add_edge("abstain", END)
-        return g.compile()
+        after = "await_approval" if self.require_approval else END
+        g.add_edge("finalize", after)
+        g.add_edge("abstain", after)
+        if self.require_approval:
+            g.add_edge("await_approval", END)
+        return g.compile(checkpointer=self.checkpointer)
 
     @staticmethod
     def _route_after_retrieve(state: AgentState) -> str:
@@ -184,17 +218,24 @@ class DiagnosisAgent:
         trace.log("decision", "start", diagnoser=self.diagnoser.name, judge=self.judge.name,
                   rewriter=self.rewriter.name, retriever=self.retriever_name, max_retries=self.max_retries,
                   verification=self.verification)
-        # every node visit is at most: 2 + (retrieve, generate, verify, rewrite) * (retries + 1) + 1
-        limit = 4 + 4 * (self.max_retries + 1) + 2 + (1 if self.log_analyzer is not None else 0)
-        try:
-            state = self.graph.invoke({"incident": incident, "retries": 0, "warnings": []},
-                                      config={"configurable": {"trace": trace, "nonce": nonce or new_nonce(),
-                                                               "run_id": run_id},
-                                              "recursion_limit": limit})
-        except Exception as exc:  # any failure becomes an abstention with the trace kept
-            trace.log("decision", "error", error=f"{type(exc).__name__}: {exc}"[:300])
-            retries = len(trace.of_kind("retry"))
-            state = {"retries": retries, "report": self._error_report(incident, run_id, exc, retries)}
+        # node visits: 2 + (retrieve, generate, verify, rewrite) * (retries + 1) + calibrate, report,
+        # approval (+ logs)
+        limit = 4 + 4 * (self.max_retries + 1) + 4 + (1 if self.log_analyzer is not None else 0)
+        configurable: dict[str, Any] = {"trace": trace, "nonce": nonce or new_nonce(), "run_id": run_id}
+        if self.checkpointer is not None:
+            configurable["thread_id"] = run_id
+        with recording_llm_calls() as calls, \
+                tracer().start_as_current_span("agent.run", attributes={"rootline.run_id": run_id}):
+            try:
+                state = self.graph.invoke({"incident": incident, "retries": 0, "warnings": []},
+                                          config={"configurable": configurable, "recursion_limit": limit})
+            except Exception as exc:  # any failure becomes an abstention with the trace kept
+                trace.log("decision", "error", error=f"{type(exc).__name__}: {exc}"[:300])
+                retries = len(trace.of_kind("retry"))
+                state = {"retries": retries, "report": self._error_report(incident, run_id, exc, retries)}
+        awaiting = bool(state.get("__interrupt__"))
+        if awaiting:
+            trace.log("decision", "awaiting_approval", report_id=state["report"].incident_id)
         latency = (time.perf_counter() - start) * 1000
         report = state.get("report")
         if report is not None:
@@ -203,8 +244,33 @@ class DiagnosisAgent:
         questions = [FOLLOW_UP[m] for m in state.get("missing", [])]
         trace.log("decision", "end", latency_ms=latency, outcome=outcome,
                   status=report.status.value if report else None, retries=state.get("retries", 0))
+        from rootline.llm.gateway import usage_summary
+
         return AgentResult(run_id=run_id, outcome=outcome, follow_up_questions=questions, report=report,
-                           retries=state.get("retries", 0), latency_ms=latency, trace=trace.to_list())
+                           retries=state.get("retries", 0), latency_ms=latency, trace=trace.to_list(),
+                           awaiting_approval=awaiting, usage=usage_summary(calls))
+
+    def awaiting_approval(self, run_id: str) -> bool:
+        if self.checkpointer is None or not self.require_approval:
+            return False
+        snap = self.graph.get_state({"configurable": {"thread_id": run_id}})
+        return "await_approval" in snap.next
+
+    def resume(self, run_id: str, decision: dict[str, Any]) -> dict[str, Any]:
+        """Resume a run paused in await_approval with a reviewer's decision (from the checkpoint, so
+        it works in a new process). Returns the decision as recorded by the graph and the trace of
+        the resumed part."""
+        if not self.awaiting_approval(run_id):
+            raise NotAwaitingApproval(f"run {run_id} is not waiting for approval")
+        trace = Trace(run_id)
+        config: dict[str, Any] = {"configurable": {"thread_id": run_id, "trace": trace, "nonce": "",
+                                                   "run_id": run_id}}
+        with tracer().start_as_current_span("agent.resume", attributes={"rootline.run_id": run_id}):
+            state = self.graph.invoke(Command(resume=decision), config=config)
+        if self.awaiting_approval(run_id):          # pragma: no cover - the graph ends after approval
+            raise RuntimeError(f"run {run_id} did not finish after the decision")
+        return {"decision": state.get("decision"), "report_id": state["report"].incident_id,
+                "trace": trace.to_list()}
 
     @staticmethod
     def _error_report(incident: IncidentInput, run_id: str, exc: Exception, retries: int) -> IncidentReport:
@@ -248,14 +314,24 @@ class DiagnosisAgent:
                                             if re.search(rf"\b{re.escape(m)}\b", searchable)), None)
         if not symptoms and len(description.split()) >= 6:
             symptoms = [s.strip() for s in re.split(r"(?<=[.;!?])\s+", description) if s.strip()]
+        entities = self._entities(description, symptoms)
         parsed = ParsedIncident(machine_id=machine_id or "", error_code=(error_code or "").upper(),
                                 description=description.strip(), symptoms=symptoms, log_excerpt=log_text,
-                                attachments_text="\n".join(att_parts), flagged=flagged)
+                                attachments_text="\n".join(att_parts), flagged=flagged, entities=entities)
         for f in flagged:
             warnings.append(f"Ignored instruction-like text in incident input: {_short(f)!r}")
         details.update(machine_id=parsed.machine_id, error_code=parsed.error_code,
-                       n_symptoms=len(symptoms), injection_flags=len(flagged))
+                       n_symptoms=len(symptoms), injection_flags=len(flagged),
+                       entities=[f"{e['type']}:{e['text']}" for e in entities][:20])
         return {"parsed": parsed, "warnings": warnings}
+
+    def _entities(self, description: str, symptoms: list[str]) -> list[dict[str, str]]:
+        """Entity mentions (MaintIE classes) found by the extractor; recorded, not used for retrieval."""
+        if self.extractor is None:
+            return []
+        tokens = re.findall(r"[A-Za-z0-9]+(?:[-/][A-Za-z0-9]+)*|[^\sA-Za-z0-9]", " ".join([description, *symptoms]))
+        ex = self.extractor.extract(tokens[:400])
+        return [{"text": " ".join(tokens[a:b]), "type": t} for a, b, t in ex.entities][:50]
 
     def _check_missing_info(self, state: AgentState, ctx: dict, details: dict) -> dict:
         p = state["parsed"]
@@ -434,6 +510,36 @@ class DiagnosisAgent:
         details.update(verified=verified, skipped=True)
         return {"causes": causes, "steps": steps, "verified": verified, "failure": failure}
 
+    def _calibrate(self, state: AgentState, ctx: dict, details: dict) -> dict:
+        """Confidence signals of the verified draft; P(correct) and abstention when a calibrator is set."""
+        causes, draft = state.get("causes", []), state["draft"]
+        signals: dict[str, float] = {
+            "top_confidence": float(causes[0].confidence) if causes else 0.0,
+            "verified_causes": float(len(causes)), "dropped_causes": float(len(draft.causes) - len(causes)),
+            "top_citations": float(len(causes[0].citations)) if causes else 0.0,
+            "retries": float(state.get("retries", 0)),
+            "partial_evidence": float(draft.evidence_sufficiency == EvidenceSufficiency.PARTIAL)}
+        p = float(self.calibrator(signals)) if self.calibrator is not None else None
+        calibration = {"signals": signals, "calibrated_confidence": p,
+                       "calibrator": getattr(self.calibrator, "name", None) if self.calibrator else None,
+                       "abstain_below": self.abstain_below}
+        details.update(calibrated_confidence=p)
+        out: dict[str, Any] = {"calibration": calibration}
+        if p is not None and self.abstain_below is not None and p < self.abstain_below:
+            out["failure"] = f"calibrated confidence {p:.2f} is below {self.abstain_below:.2f}"
+        return out
+
+    def _await_approval(self, state: AgentState, config: RunnableConfig) -> dict:
+        """Pause until a reviewer decides (LangGraph interrupt; the state is checkpointed). On resume
+        the node runs again and `interrupt` returns the decision."""
+        report = state["report"]
+        decision = interrupt({"run_id": config["configurable"]["run_id"], "report_id": report.incident_id,
+                              "status": report.status.value})
+        trace: Trace = config["configurable"]["trace"]
+        trace.log("node", "await_approval", resumed=True, action=decision.get("action"),
+                  reviewer=decision.get("reviewer"), report_id=report.incident_id)
+        return {"decision": decision}
+
     def _rewrite_query(self, state: AgentState, ctx: dict, details: dict) -> dict:
         trace: Trace = ctx["trace"]
         retries = state.get("retries", 0) + 1
@@ -450,7 +556,8 @@ class DiagnosisAgent:
         p = state["parsed"]
         return dict(incident_id=f"RPT-{uuid.uuid4().hex[:10]}", run_id=ctx["run_id"], machine_id=p.machine_id,
                     error_code=p.error_code, description=p.description[:10_000],
-                    symptoms=p.symptoms, warnings=state.get("warnings", []), log_analysis=state.get("log_analysis"))
+                    symptoms=p.symptoms, warnings=state.get("warnings", []), log_analysis=state.get("log_analysis"),
+                    entities=p.entities, calibration=state.get("calibration"))
 
     def _finalize(self, state: AgentState, ctx: dict, details: dict) -> dict:
         draft = state["draft"]
@@ -478,6 +585,21 @@ class DiagnosisAgent:
                                 abstention_reason=_short(reason, 1000))
         details.update(status=report.status.value)
         return {"report": report}
+
+
+def checkpoint_serde() -> Any:
+    """Checkpoint serializer that may only rebuild the agent's own state types (not arbitrary classes)."""
+    from enum import Enum
+
+    from langgraph.checkpoint.serde.jsonplus import JsonPlusSerializer
+
+    from rootline.agent import components, schema
+    from rootline.retrieval import models
+
+    allowed = sorted({(m.__name__, name) for m in (schema, components, models) for name, obj in vars(m).items()
+                      if isinstance(obj, type) and obj.__module__ == m.__name__
+                      and (issubclass(obj, (BaseModel, Enum)) or hasattr(obj, "__dataclass_fields__"))})
+    return JsonPlusSerializer(allowed_msgpack_modules=allowed)
 
 
 def build_agent(index: SearchIndex, llm: LLMClient | None = None, **kwargs: Any) -> DiagnosisAgent:

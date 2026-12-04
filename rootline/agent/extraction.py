@@ -216,3 +216,16 @@ def span_sets(ex: Extraction) -> tuple[set[tuple[int, int, str]], set[tuple[tupl
         if 0 <= h < len(ex.entities) and 0 <= t < len(ex.entities):
             rels.add(((ex.entities[h][0], ex.entities[h][1]), (ex.entities[t][0], ex.entities[t][1]), rtype))
     return ents, rels
+
+
+def default_extractor() -> GazetteerExtractor | None:
+    """The gazetteer extractor built from the MaintIE train gold (best D2 entity F1 on dev, Phase 3),
+    or None when the dataset is not downloaded."""
+    from rootline.datasets import maintie
+    from rootline.datasets.splits import read_split_ids
+
+    try:
+        train_ids = set(read_split_ids("maintie", "train"))
+        return GazetteerExtractor([o for o in maintie.load_gold() if o.id in train_ids])
+    except (OSError, ValueError, KeyError):
+        return None

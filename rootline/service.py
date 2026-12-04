@@ -8,22 +8,29 @@ from __future__ import annotations
 
 import io
 import json
+import logging
 import threading
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 from rootline.agent import AgentResult, DiagnosisAgent, IncidentInput, IncidentReport, build_agent
+from rootline.agent.extraction import default_extractor
+from rootline.agent.graph import checkpoint_serde
 from rootline.agent.schema import Attachment
 from rootline.agent.tools import default_log_analyzer
 from rootline.config import CATALOG_FILE, INCIDENTS_FILE, MANUALS_DIR, db_url
+from rootline.db.migrate import psycopg_url
 from rootline.db.store import ReviewAction, Store, chunks_for_incidents
-from rootline.llm.client import LLMClient, get_llm
+from rootline.llm.client import LLMClient, recording_llm_calls
+from rootline.llm.gateway import get_gateway
+from rootline.observability import observe_run
 from rootline.retrieval import load_knowledge_base
 from rootline.retrieval.pg import PgKnowledgeIndex, build_corpus
 from rootline.retrieval.retrievers import SearchIndex
 
 KB_CORPUS = "kb"
+log = logging.getLogger(__name__)
 
 MAX_UPLOAD_BYTES = 1_000_000
 MAX_UPLOADS = 5
@@ -100,19 +107,42 @@ def known_causes() -> dict[str, str]:
 
 
 class RootlineService:
+    """`agent=None` builds the diagnosis agent with the Postgres checkpointer, so every report run
+    pauses for a reviewer (LangGraph interrupt) and resumes from Postgres, also after a restart."""
+
     def __init__(self, url: str | None = None, index: SearchIndex | None = None,
                  llm: LLMClient | None = None, use_llm: bool = True, agent: DiagnosisAgent | None = None):
         self.store = Store(url or db_url())
+        self._pool: Any = None
         self._unindexable: set[str] = set()
         self.index = index if index is not None else self._pg_index()
         # approved incidents are added one by one, so a single bad record cannot block start-up
         self.sync_index()
         self.store.seed(INCIDENTS_FILE, MANUALS_DIR, self.index.chunks)
-        self.llm = llm if llm is not None else (get_llm() if use_llm else None)
-        self.agent = agent or build_agent(self.index, llm=self.llm, log_analyzer=default_log_analyzer())
+        self.llm = llm if llm is not None else (get_gateway() if use_llm else None)
+        if agent is None:
+            self._pool, checkpointer = self._checkpointer()
+            agent = build_agent(self.index, llm=self.llm, log_analyzer=default_log_analyzer(),
+                                extractor=default_extractor(), checkpointer=checkpointer, require_approval=True)
+        self.agent = agent
         self._review_lock = threading.Lock()
         self.cause_descriptions = known_causes()
         self.cause_ids = set(self.cause_descriptions)
+
+    def _checkpointer(self) -> tuple[Any, Any]:
+        from langgraph.checkpoint.postgres import PostgresSaver
+        from psycopg.rows import dict_row
+        from psycopg_pool import ConnectionPool
+
+        pool = ConnectionPool(psycopg_url(self.store.url), min_size=1, max_size=5, open=True,
+                              kwargs={"autocommit": True, "prepare_threshold": 0, "row_factory": dict_row})
+        return pool, PostgresSaver(cast(Any, pool), serde=checkpoint_serde())   # tables: alembic migration 0002
+
+    def close(self) -> None:
+        if self._pool is not None:
+            self._pool.close()
+            self._pool = None
+        self.store.engine.dispose()
 
     def _pg_index(self) -> PgKnowledgeIndex:
         """The synthetic KB corpus in Postgres; built from data/ on first start if `make seed` has
@@ -145,10 +175,11 @@ class RootlineService:
         a = self.agent
         return {"diagnoser": a.diagnoser.name, "judge": a.judge.name, "rewriter": a.rewriter.name,
                 "retriever": a.retriever_name, "max_retries": a.max_retries,
-                "llm_model": getattr(self.llm, "model", None)}
+                "llm_model": getattr(self.llm, "model", None), "approval": "interrupt" if a.require_approval else None,
+                "extractor": getattr(a.extractor, "name", None)}
 
-    def diagnose(self, incident: IncidentInput | dict[str, Any], uploads: list[Upload] | tuple[Upload, ...] = ()
-                 ) -> AgentResult:
+    def diagnose(self, incident: IncidentInput | dict[str, Any], uploads: list[Upload] | tuple[Upload, ...] = (),
+                 user: str | None = None) -> AgentResult:
         incident = incident if isinstance(incident, IncidentInput) else IncidentInput.model_validate(incident)
         if len(uploads) + len(incident.attachments) > MAX_UPLOADS:
             raise UploadError(f"at most {MAX_UPLOADS} files per incident", 413)
@@ -158,10 +189,15 @@ class RootlineService:
                                                      "attachments": [*incident.model_dump()["attachments"],
                                                                      *(a.model_dump() for a in attachments)]})
         self.sync_index()
-        result = self.agent.run(incident)
+        with recording_llm_calls() as calls:
+            result = self.agent.run(incident)
         for u in uploads:
             self.store.record_upload(Path(u.name).name, u.media_type, u.data, result.run_id)
-        self.store.save_run(result, incident, self.components)
+        self.store.save_run(result, incident, self.components, created_by=user)
+        observe_run(result.outcome, result.report.status.value if result.report else None, result.latency_ms, calls)
+        log.info("agent run", extra={"run_id": result.run_id, "outcome": result.outcome,
+                                     "status": result.report.status.value if result.report else None,
+                                     "latency_ms": round(result.latency_ms, 1), **result.usage})
         return result
 
     def review(self, report_id: str, action: ReviewAction, reviewer: str, **kwargs: Any) -> dict[str, Any]:
@@ -194,6 +230,7 @@ class RootlineService:
     def _review(self, report_id: str, action: ReviewAction, reviewer: str, **kwargs: Any) -> dict[str, Any]:
         with self._review_lock:
             report, incident = self.store.review(report_id, action, reviewer, **kwargs)
+            self._resume_run(report, action, reviewer, kwargs)
             added: list[str] = []
             if incident is not None:
                 # the DB is the source of truth (committed above); the index is rebuilt from it on
@@ -204,6 +241,22 @@ class RootlineService:
                     self.store.audit("system", "index_add_failed", "incident", incident["incident_id"],
                                      incident["provenance"], error=f"{type(exc).__name__}: {exc}"[:300])
         return {"report": report.model_dump(mode="json"), "incident": incident, "added_to_knowledge_base": added}
+
+    def _resume_run(self, report: IncidentReport, action: str, reviewer: str, kwargs: dict[str, Any]) -> None:
+        """Hand the committed decision to the paused agent run (await_approval) and close it. The
+        review itself is already stored; a failure here is audited and the run stays open."""
+        run_id = report.run_id
+        if not run_id or not self.store.run_awaiting_approval(run_id) or not self.agent.require_approval:
+            return
+        decision = {"action": action, "reviewer": reviewer, "report_id": report.incident_id,
+                    "status": report.status.value, "confirmed_cause_id": kwargs.get("confirmed_cause_id")}
+        try:
+            out = self.agent.resume(run_id, decision)
+            self.store.close_approval(run_id, out["decision"], out["trace"])
+        except Exception as exc:  # noqa: BLE001 - the stored review must stand
+            log.exception("resuming run %s failed", run_id)
+            self.store.audit("system", "resume_run_failed", "agent_run", run_id, f"agent:{run_id}",
+                             error=f"{type(exc).__name__}: {exc}"[:300])
 
     def get_report(self, report_id: str) -> IncidentReport:
         return self.store.get_report(report_id)

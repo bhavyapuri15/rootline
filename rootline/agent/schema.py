@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 from enum import Enum
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field, field_validator, model_validator
 
@@ -115,6 +115,8 @@ class IncidentReport(BaseModel):
     abstention_reason: str | None = None
     warnings: list[str] = Field(default_factory=list)
     log_analysis: LogAnalysis | None = None
+    entities: list[dict[str, str]] = Field(default_factory=list)    # extracted mentions {text, type}
+    calibration: dict[str, Any] | None = None   # confidence signals and calibrated P(correct), if any
     # set only by a human reviewer, never by the agent
     confirmed_cause_id: str | None = Field(default=None, pattern=CAUSE_ID_PATTERN)
     confirmed_cause: str | None = None

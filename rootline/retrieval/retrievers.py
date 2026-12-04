@@ -272,6 +272,9 @@ class SearchIndex(Protocol):
 
     def add(self, chunks: Sequence[Chunk]) -> list[Chunk]: ...
 
+    @property
+    def embedder(self) -> Embedder: ...      # the embedder of the vector leg
+
 
 class KnowledgeIndex:
     """Holds the KB chunks and the three retrievers built over them.
@@ -292,6 +295,10 @@ class KnowledgeIndex:
     @property
     def chunks(self) -> list[Chunk]:
         return self.bm25.chunks
+
+    @property
+    def embedder(self) -> Embedder:
+        return self.vector.embedder
 
     def retriever(self, name: str) -> Retriever:
         options: dict[str, Retriever] = {"bm25": self.bm25, "vector": self.vector, "hybrid": self.hybrid}

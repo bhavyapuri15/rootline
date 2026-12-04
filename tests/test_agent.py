@@ -141,7 +141,7 @@ def test_suggested_report_with_valid_citations(agent, kb_index):
 def test_trace_records_nodes_tools_and_latency(agent):
     res = agent.run(DRAWBAR)
     assert node_names(res) == ["parse_incident", "check_missing_info", "retrieve", "generate_diagnosis",
-                               "verify", "finalize"]
+                               "verify", "calibrate", "finalize"]
     searches = events(res, "tool")
     assert any(e["name"] == "hybrid.search" and e["data"]["retrieved_ids"] for e in searches)
     assert events(res, "verify", "citation_check")[0]["data"]["ok"] is True
