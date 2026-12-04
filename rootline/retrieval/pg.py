@@ -8,7 +8,9 @@ One corpus (the synthetic KB, D1 train records, D4 train facts, ...) per `PgKnow
 - `fts`    Postgres full-text search: the generated `tsvector` column (GIN index) matched with an OR
            query of the tokens and ranked by `ts_rank_cd` (cover density; no IDF)
 - `vector` pgvector cosine distance over the chosen embedder's vectors, HNSW index per
-           (corpus, embedder), `hnsw.ef_search` 200 with iterative scans for filtered queries; k + 50
+           (corpus, embedder) built with m 32 / ef_construction 200 (the default 16 / 64 missed
+           true neighbours among MaintNet's duplicate records on dev; docs/DECISIONS.md D35),
+           `hnsw.ef_search` 200 with iterative scans for filtered queries; k + 50
            candidates are re-sorted by (score, insertion order) so exact ties (duplicate records)
            are cut as the in-memory index cuts them
 - `hybrid` Reciprocal Rank Fusion (k = 60) of the lexical leg and `vector`; `hybrid_rerank` adds
@@ -38,6 +40,7 @@ from rootline.retrieval.retrievers import Embedder, HybridRetriever, RerankedRet
 
 K1, B, EPSILON = 1.5, 0.75, 0.25        # rank_bm25.BM25Okapi defaults
 EF_SEARCH = 200
+HNSW_M, HNSW_EF_CONSTRUCTION = 32, 200
 TIE_MARGIN = 50          # extra vector candidates, so ties (duplicate records) are cut by insertion order
 _NAME = re.compile(r"^[a-z0-9][a-z0-9_\-]{0,62}$")
 LEXICAL_LEGS = ("bm25", "fts")
@@ -169,6 +172,8 @@ class PgVectorRetriever(_PgLeg):
             ORDER BY e.embedding <=> CAST(:q AS vector)
             LIMIT :n""")
         with self.index.engine.begin() as conn:
+            if self.index.exact_vector:     # exhaustive scan: the reference for the HNSW agreement check
+                conn.execute(text("SET LOCAL enable_indexscan = off"))
             conn.execute(text(f"SET LOCAL hnsw.ef_search = {max(EF_SEARCH, k + TIE_MARGIN)}"))
             conn.execute(text("SET LOCAL hnsw.iterative_scan = relaxed_order"))
             rows = conn.execute(sql, {"q": q, "n": k + TIE_MARGIN, **params}).all()
@@ -180,7 +185,8 @@ class PgKnowledgeIndex:
 
     def __init__(self, engine: Engine | str, corpus: str, embedder: Embedder | None = None,
                  embedder_name: str = "base", reranker: Reranker | None = None, lexical: str = "bm25",
-                 rrf_k: int = RRF_K):
+                 rrf_k: int = RRF_K, exact_vector: bool = False):
+        self.exact_vector = exact_vector
         self.engine = create_engine(engine, pool_pre_ping=True) if isinstance(engine, str) else engine
         self.corpus = _check_name(corpus, "corpus")
         self.embedder_name = _check_name(embedder_name, "embedder")
@@ -268,6 +274,8 @@ class PgKnowledgeIndex:
                 [c.text for c in added]) for name in embedders}
             with self.engine.begin() as conn:
                 insert_chunks(conn, self.corpus, added, vectors)
+                for name in embedders:      # no-op when the corpus was built by build_corpus
+                    ensure_hnsw(conn, self.corpus, name)
                 refresh_bm25(conn, self.corpus)
             self._invalidate()
             return added
@@ -292,10 +300,17 @@ def ensure_corpus(conn: Connection, corpus: str, description: str, provenance: s
                  {"c": _check_name(corpus, "corpus"), "d": description, "p": provenance})
 
 
-def ensure_hnsw(conn: Connection, corpus: str, embedder: str) -> None:
-    name = f"ix_hnsw_{_check_name(corpus, 'corpus')}_{_check_name(embedder, 'embedder')}".replace("-", "_")
+def hnsw_name(corpus: str, embedder: str) -> str:
+    return f"ix_hnsw_{_check_name(corpus, 'corpus')}_{_check_name(embedder, 'embedder')}".replace("-", "_")
+
+
+def ensure_hnsw(conn: Connection, corpus: str, embedder: str, rebuild: bool = False) -> None:
+    name = hnsw_name(corpus, embedder)
+    if rebuild:
+        conn.execute(text(f"DROP INDEX IF EXISTS {name}"))
     conn.execute(text(f"""CREATE INDEX IF NOT EXISTS {name} ON kb_embeddings
-                          USING hnsw (embedding vector_cosine_ops) WITH (m = 16, ef_construction = 64)
+                          USING hnsw (embedding vector_cosine_ops)
+                          WITH (m = {HNSW_M}, ef_construction = {HNSW_EF_CONSTRUCTION})
                           WHERE corpus = '{corpus}' AND embedder = '{embedder}'"""))
 
 
@@ -319,8 +334,6 @@ def insert_chunks(conn: Connection, corpus: str, chunks: Sequence[Chunk], vector
             conn.execute(text("""INSERT INTO kb_embeddings (chunk_pk, embedder, corpus, embedding)
                                  VALUES (:pk, :e, :c, CAST(:v AS vector))"""),
                          {"pk": pk, "e": name, "c": corpus, "v": _vec(vecs[i])})
-    for name in vectors:
-        ensure_hnsw(conn, corpus, name)
 
 
 def refresh_bm25(conn: Connection, corpus: str) -> None:
@@ -348,5 +361,7 @@ def build_corpus(engine: Engine, corpus: str, chunks: Sequence[Chunk], embedders
         for start in range(0, len(chunks), batch):
             insert_chunks(conn, corpus, chunks[start:start + batch],
                           {n: v[start:start + batch] for n, v in vectors.items()})
+        for name in embedders:          # built once over the whole corpus, with the current parameters
+            ensure_hnsw(conn, corpus, name, rebuild=True)
         refresh_bm25(conn, corpus)
     return len(chunks)
