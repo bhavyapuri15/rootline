@@ -4,7 +4,6 @@
 name: rootline
 
 x-app: &app
-  build: .
   image: rootline-app:dev
   env_file: .env
   environment:
@@ -15,7 +14,8 @@ x-app: &app
     OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
     HF_HOME: /app/var/cache/huggingface
   volumes:
-    - ./var:/app/var            # trained models, raw datasets, caches (git-ignored)
+    - ./var:/app/var                        # trained models, raw datasets, caches (git-ignored)
+    - ./eval/results:/app/eval/results      # runs logged by evaluation jobs
   extra_hosts:
     - "host.docker.internal:host-gateway"
   depends_on:
@@ -50,6 +50,7 @@ services:
 
   api:
     <<: *app
+    build: .                                # the one image for api and worker (built once, not twice)
     command: ["sh", "-c", "alembic upgrade head && uvicorn rootline.api.app:app --host 0.0.0.0 --port 8000"]
     ports: ["127.0.0.1:8000:8000"]
     healthcheck:
@@ -60,6 +61,11 @@ services:
 
   worker:
     <<: *app
+    pull_policy: never                      # uses the image the api service builds
+    depends_on:
+      postgres: {condition: service_healthy}
+      redis: {condition: service_healthy}
+      api: {condition: service_started}
     command: ["python", "-m", "rootline.worker"]
 
   jaeger:
