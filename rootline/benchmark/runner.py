@@ -77,9 +77,11 @@ def _trap_cause(index: KnowledgeIndex, case: dict[str, Any]) -> str | None:
 def run_suite(split: str = "test", systems: list[str] | None = None, limit: int | None = None,
               out_root: Path = RESULTS_DIR, llm: LLMClient | None = None, offline: bool = False,
               price_in: float = 0.0, price_out: float = 0.0, note: str = "",
-              progress=print, prefix: str = "", log_analyzer: Any = None) -> Path:
+              progress=print, prefix: str = "", log_analyzer: Any = None, index: Any = None) -> Path:
+    """`index` defaults to an in-memory index of the curated seed KB (the eval gate passes the
+    Postgres index of the same KB)."""
     cases = load_cases(split)[:limit] if limit else load_cases(split)
-    index = KnowledgeIndex(load_knowledge_base())       # the curated seed KB only
+    index = index if index is not None else KnowledgeIndex(load_knowledge_base())   # the curated seed KB only
     settings = LLMSettings()
     if llm is None and not offline:
         llm = get_llm(settings)

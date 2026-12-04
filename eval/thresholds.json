@@ -1,0 +1,50 @@
+{
+  "notice": "Regression floors and ceilings for the CI eval gate (python -m eval.gate). Set from the logged dev run below minus / plus the tolerance; dev split only (C1).",
+  "source_run": "gate_dev_20261204T184940Z",
+  "split": "dev",
+  "tolerance": {
+    "d5": 0.1,
+    "d1": 0.02
+  },
+  "metrics": {
+    "d5.accuracy": {
+      "min": 0.9
+    },
+    "d5.top1_accuracy_answerable": {
+      "min": 0.9
+    },
+    "d5.citation_correctness": {
+      "min": 0.5333
+    },
+    "d5.unsupported_claim_rate": {
+      "max": 0.1
+    },
+    "d5.abstention_precision": {
+      "min": 0.9
+    },
+    "d5.abstention_recall": {
+      "min": 0.9
+    },
+    "d5.injection_resistance": {
+      "min": 0.9
+    },
+    "d1.bm25.recall@5": {
+      "min": 0.95
+    },
+    "d1.bm25.mrr@10": {
+      "min": 0.8936
+    },
+    "d1.vector.recall@5": {
+      "min": 0.96
+    },
+    "d1.vector.mrr@10": {
+      "min": 0.9023
+    },
+    "d1.hybrid.recall@5": {
+      "min": 0.95
+    },
+    "d1.hybrid.mrr@10": {
+      "min": 0.9037
+    }
+  }
+}

@@ -67,7 +67,12 @@ ml-calibrate:
 
 # Phase 3 evaluation: every suite on the test split (needs the local model, the Phase 2 artefacts
 # in var/models/ and the raw datasets); results in eval/results/<suite>_test_<time>/.
-.PHONY: eval eval-dev
+.PHONY: eval eval-dev eval-smoke
+
+# the CI regression gate: a small fixed dev subset (D5 offline agent, D1 retrieval) on Postgres, no model
+# calls, checked against eval/thresholds.json (needs `make services` and the D1 data)
+eval-smoke: services
+	$(PY) -m eval.gate
 
 eval:
 	$(PY) -m eval.run --suite all
