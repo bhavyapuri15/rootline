@@ -54,6 +54,7 @@ class DiagnoseResult(_Out):
     run_id: str
     outcome: Literal["NEEDS_INFO", "REPORT"]
     follow_up_questions: list[str] = Field(default_factory=list)
+    follow_up_fields: list[Literal["machine_id", "error_code", "symptoms"]] = Field(default_factory=list)
     report: IncidentReport | None = None
     retries: int
     latency_ms: float

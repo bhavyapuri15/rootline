@@ -13,7 +13,7 @@ from sqlalchemy import inspect
 
 from rootline.api.app import create_app
 from rootline.auth import create_user
-from rootline.config import EVAL_DIR
+from rootline.config import EVAL_DIR, ROOT
 from rootline.ratelimit import RateLimiter
 from rootline.retrieval import KnowledgeIndex
 from rootline.service import MAX_UPLOAD_BYTES, MAX_UPLOADS, RootlineService
@@ -134,6 +134,7 @@ def test_diagnose_creates_report_run_and_audit(client):
 def test_diagnose_needs_info_is_stored_without_report(client):
     out = diagnose(client, {"description": "It broke"})
     assert out["outcome"] == "NEEDS_INFO" and out["report"] is None and len(out["follow_up_questions"]) == 3
+    assert out["follow_up_fields"] == ["machine_id", "error_code", "symptoms"]   # what each question asks for
     run = client.get(f"/runs/{out['run_id']}").json()
     assert run["report_id"] is None and run["follow_up_questions"] == out["follow_up_questions"]
 
@@ -615,3 +616,16 @@ def test_eval_runs_are_read_from_logged_results_only(client):
     assert run["metrics"] == logged and run["suite"] == "diagnosis"                # served as logged (C3)
     for bad in ("../thresholds", "archive", "diagnosis_test_20261204T001106Z/../x", "nope_test_20990101T000000Z"):
         assert client.get(f"/eval/runs/{bad}").status_code == 404, bad
+
+
+def test_web_client_openapi_schema_is_current():
+    """web/src/api/schema.d.ts is generated from web/openapi.json; regenerate both after an API change
+    (`python scripts/export_openapi.py`, then `npm run gen:api` in web/)."""
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("export_openapi", ROOT / "scripts" / "export_openapi.py")
+    assert spec and spec.loader
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    assert (ROOT / "web" / "openapi.json").read_text() == mod.schema()
+    assert (ROOT / "web" / "src" / "api" / "schema.d.ts").is_file()

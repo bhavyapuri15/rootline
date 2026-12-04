@@ -103,6 +103,7 @@ class AgentResult(BaseModel):
     run_id: str
     outcome: Literal["NEEDS_INFO", "REPORT"]
     follow_up_questions: list[str] = Field(default_factory=list)
+    follow_up_fields: list[str] = Field(default_factory=list)   # the IncidentInput field each question asks for
     report: IncidentReport | None = None
     retries: int = 0
     latency_ms: float = 0.0
@@ -241,12 +242,14 @@ class DiagnosisAgent:
         if report is not None:
             report = report.model_copy(update={"run_id": run_id})
         outcome: Literal["NEEDS_INFO", "REPORT"] = "REPORT" if report is not None else "NEEDS_INFO"
-        questions = [FOLLOW_UP[m] for m in state.get("missing", [])]
+        fields = list(state.get("missing", []))
+        questions = [FOLLOW_UP[m] for m in fields]
         trace.log("decision", "end", latency_ms=latency, outcome=outcome,
                   status=report.status.value if report else None, retries=state.get("retries", 0))
         from rootline.llm.gateway import usage_summary
 
-        return AgentResult(run_id=run_id, outcome=outcome, follow_up_questions=questions, report=report,
+        return AgentResult(run_id=run_id, outcome=outcome, follow_up_questions=questions,
+                           follow_up_fields=fields, report=report,
                            retries=state.get("retries", 0), latency_ms=latency, trace=trace.to_list(),
                            awaiting_approval=awaiting, usage=usage_summary(calls))
 

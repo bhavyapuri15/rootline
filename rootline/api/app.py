@@ -114,6 +114,7 @@ class DiagnoseResponse(BaseModel):
     run_id: str
     outcome: Literal["NEEDS_INFO", "REPORT"]
     follow_up_questions: list[str] = Field(default_factory=list)
+    follow_up_fields: list[str] = Field(default_factory=list)
     report: dict[str, Any] | None = None
     retries: int
     latency_ms: float
@@ -306,6 +307,7 @@ def create_app(service: RootlineService | None = None, limiter: RateLimiter | No
     def diagnose_result(result: Any) -> DiagnoseResponse:
         return DiagnoseResponse(run_id=result.run_id, outcome=result.outcome,
                                 follow_up_questions=result.follow_up_questions,
+                                follow_up_fields=result.follow_up_fields,
                                 report=result.report.model_dump(mode="json") if result.report else None,
                                 retries=result.retries, latency_ms=result.latency_ms,
                                 awaiting_approval=result.awaiting_approval, usage=result.usage)
