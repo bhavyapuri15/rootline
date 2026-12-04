@@ -1,4 +1,7 @@
-"""Execution trace: every node, tool call, retrieval, verification result, retry and latency."""
+"""Execution trace: every node, tool call, retrieval, verification result, retry and latency.
+
+Each `span` is also an OpenTelemetry span (`<kind>:<name>`, attributes from its scalar details; see
+rootline/observability.py), so the same structure appears in Jaeger when tracing is enabled."""
 
 from __future__ import annotations
 
@@ -8,7 +11,11 @@ from contextlib import contextmanager
 from datetime import UTC, datetime
 from typing import Any
 
+from opentelemetry import trace
+from opentelemetry.trace import Status, StatusCode
 from pydantic import BaseModel, Field
+
+from rootline.observability import span_attributes, tracer
 
 
 class TraceEvent(BaseModel):
@@ -25,11 +32,14 @@ class Trace:
         self.run_id = run_id
         self.events: list[TraceEvent] = []
         self._t0 = time.perf_counter()
+        self._in_span = False
 
     def log(self, kind: str, name: str, latency_ms: float = 0.0, **data: Any) -> TraceEvent:
         ev = TraceEvent(seq=len(self.events) + 1, ts=datetime.now(UTC).isoformat(), kind=kind,
                         name=name, latency_ms=round(latency_ms, 3), data=data)
         self.events.append(ev)
+        if not self._in_span:      # a point event: attach it to the current OpenTelemetry span
+            trace.get_current_span().add_event(f"{kind}:{name}", span_attributes(data))
         return ev
 
     @contextmanager
@@ -37,13 +47,21 @@ class Trace:
         """Time a block; the yielded dict can be filled with details recorded on exit."""
         details: dict[str, Any] = dict(data)
         start = time.perf_counter()
-        try:
-            yield details
-        except Exception as exc:
-            details["error"] = f"{type(exc).__name__}: {exc}"[:300]
-            raise
-        finally:
-            self.log(kind, name, (time.perf_counter() - start) * 1000, **details)
+        with tracer().start_as_current_span(f"{kind}:{name}", attributes={"rootline.run_id": self.run_id,
+                                                                          "rootline.kind": kind}) as otel:
+            try:
+                yield details
+            except Exception as exc:
+                details["error"] = f"{type(exc).__name__}: {exc}"[:300]
+                otel.set_status(Status(StatusCode.ERROR, details["error"]))
+                raise
+            finally:
+                otel.set_attributes(span_attributes(details))
+                self._in_span = True
+                try:
+                    self.log(kind, name, (time.perf_counter() - start) * 1000, **details)
+                finally:
+                    self._in_span = False
 
     @property
     def total_ms(self) -> float:
