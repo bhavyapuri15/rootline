@@ -1,0 +1,361 @@
+{
+  "deltas": {
+    "llm_few_shot - gazetteer": {
+      "entity_f1": {
+        "ci_high": -0.05093458985484383,
+        "ci_low": -0.1341995793731309,
+        "n": 215,
+        "value": -0.09291541294611128
+      },
+      "relation_f1": {
+        "ci_high": 0.49260084914533725,
+        "ci_low": 0.3844369162113081,
+        "n": 215,
+        "value": 0.4387397899649942
+      }
+    },
+    "llm_few_shot - llm_zero_shot": {
+      "entity_f1": {
+        "ci_high": 0.5574162541568698,
+        "ci_low": 0.4617103644323492,
+        "n": 215,
+        "value": 0.5091775727085182
+      },
+      "relation_f1": {
+        "ci_high": 0.48868034662081855,
+        "ci_low": 0.3748484837326839,
+        "n": 215,
+        "value": 0.4310177822429865
+      }
+    }
+  },
+  "split": "test",
+  "suite": "extraction",
+  "systems": {
+    "gazetteer": {
+      "cost": {
+        "completion_tokens_per_query": 0.0,
+        "cost_usd_per_query": 0.0,
+        "latency_ms_mean": 0.007825736822777016,
+        "latency_ms_p95": 0.010709045454859734,
+        "llm_calls_from_cache": 0,
+        "llm_calls_per_query": 0.0,
+        "price_per_million_tokens_usd": {
+          "input": 0.0,
+          "output": 0.0
+        },
+        "prompt_tokens_per_query": 0.0,
+        "queries": 215,
+        "tokens_per_query": 0.0
+      },
+      "entities": {
+        "f1": {
+          "ci_high": 0.8722950980323532,
+          "ci_low": 0.8198876427270039,
+          "n": 215,
+          "value": 0.8465608465608465
+        },
+        "gold": 691,
+        "precision": {
+          "ci_high": 0.916139063407423,
+          "ci_low": 0.8575998734177216,
+          "n": 215,
+          "value": 0.8860759493670886
+        },
+        "predicted": 632,
+        "recall": {
+          "ci_high": 0.8414101636249213,
+          "ci_low": 0.7777777777777778,
+          "n": 215,
+          "value": 0.8104196816208393
+        }
+      },
+      "entity_f1_per_class": {
+        "Activity": {
+          "f1": 0.932475884244373,
+          "gold": 153
+        },
+        "PhysicalObject": {
+          "f1": 0.8137384412153236,
+          "gold": 415
+        },
+        "Process": {
+          "f1": 0.9803921568627451,
+          "gold": 26
+        },
+        "Property": {
+          "f1": 0.923076923076923,
+          "gold": 6
+        },
+        "State": {
+          "f1": 0.7958115183246074,
+          "gold": 91
+        }
+      },
+      "entity_spans_any_class": {
+        "f1": {
+          "ci_high": 0.8774633284013011,
+          "ci_low": 0.827791947697085,
+          "n": 215,
+          "value": 0.8526077097505669
+        },
+        "gold": 691,
+        "precision": {
+          "ci_high": 0.9206432411674347,
+          "ci_low": 0.8643519108361405,
+          "n": 215,
+          "value": 0.8924050632911392
+        },
+        "predicted": 632,
+        "recall": {
+          "ci_high": 0.8459358228980322,
+          "ci_low": 0.7847707855516719,
+          "n": 215,
+          "value": 0.8162083936324168
+        }
+      },
+      "errors": 0,
+      "relations": {
+        "f1": {
+          "ci_high": 0.0,
+          "ci_low": 0.0,
+          "n": 215,
+          "value": 0.0
+        },
+        "gold": 484,
+        "precision": {
+          "ci_high": 0.0,
+          "ci_low": 0.0,
+          "n": 215,
+          "value": 0.0
+        },
+        "predicted": 0,
+        "recall": {
+          "ci_high": 0.0,
+          "ci_low": 0.0,
+          "n": 215,
+          "value": 0.0
+        }
+      },
+      "unmatched_entities": 0,
+      "work_orders": 215
+    },
+    "llm_few_shot": {
+      "cost": {
+        "completion_tokens_per_query": 90.4046511627907,
+        "cost_usd_per_query": 0.0,
+        "latency_ms_mean": 8831.208941638795,
+        "latency_ms_p95": 12571.72270794399,
+        "llm_calls_from_cache": 0,
+        "llm_calls_per_query": 1.0,
+        "price_per_million_tokens_usd": {
+          "input": 0.0,
+          "output": 0.0
+        },
+        "prompt_tokens_per_query": 1175.6186046511627,
+        "queries": 215,
+        "tokens_per_query": 1266.0232558139535
+      },
+      "entities": {
+        "f1": {
+          "ci_high": 0.7902683744108405,
+          "ci_low": 0.7178163755895902,
+          "n": 215,
+          "value": 0.7536454336147352
+        },
+        "gold": 691,
+        "precision": {
+          "ci_high": 0.8355526103843117,
+          "ci_low": 0.7679465776293823,
+          "n": 215,
+          "value": 0.8022875816993464
+        },
+        "predicted": 612,
+        "recall": {
+          "ci_high": 0.7518764136019558,
+          "ci_low": 0.6695652173913044,
+          "n": 215,
+          "value": 0.7105643994211288
+        }
+      },
+      "entity_f1_per_class": {
+        "Activity": {
+          "f1": 0.9150326797385621,
+          "gold": 153
+        },
+        "PhysicalObject": {
+          "f1": 0.6972477064220184,
+          "gold": 415
+        },
+        "Process": {
+          "f1": 0.8400000000000001,
+          "gold": 26
+        },
+        "Property": {
+          "f1": 0.45454545454545453,
+          "gold": 6
+        },
+        "State": {
+          "f1": 0.728395061728395,
+          "gold": 91
+        }
+      },
+      "entity_spans_any_class": {
+        "f1": {
+          "ci_high": 0.8015434499155208,
+          "ci_low": 0.7312296195652174,
+          "n": 215,
+          "value": 0.7659247889485802
+        },
+        "gold": 691,
+        "precision": {
+          "ci_high": 0.8475723857382148,
+          "ci_low": 0.7819847322352069,
+          "n": 215,
+          "value": 0.815359477124183
+        },
+        "predicted": 612,
+        "recall": {
+          "ci_high": 0.7625935932476726,
+          "ci_low": 0.682925087108014,
+          "n": 215,
+          "value": 0.7221418234442837
+        }
+      },
+      "errors": 0,
+      "relations": {
+        "f1": {
+          "ci_high": 0.49260084914533725,
+          "ci_low": 0.3844369162113081,
+          "n": 215,
+          "value": 0.4387397899649942
+        },
+        "gold": 484,
+        "precision": {
+          "ci_high": 0.5689701027146001,
+          "ci_low": 0.4444444444444444,
+          "n": 215,
+          "value": 0.5040214477211796
+        },
+        "predicted": 373,
+        "recall": {
+          "ci_high": 0.4429551439979611,
+          "ci_low": 0.3361684470733645,
+          "n": 215,
+          "value": 0.3884297520661157
+        }
+      },
+      "unmatched_entities": 3,
+      "work_orders": 215
+    },
+    "llm_zero_shot": {
+      "cost": {
+        "completion_tokens_per_query": 49.311627906976746,
+        "cost_usd_per_query": 0.0,
+        "latency_ms_mean": 3297.4420414658175,
+        "latency_ms_p95": 5083.729000063613,
+        "llm_calls_from_cache": 0,
+        "llm_calls_per_query": 1.0,
+        "price_per_million_tokens_usd": {
+          "input": 0.0,
+          "output": 0.0
+        },
+        "prompt_tokens_per_query": 474.4651162790698,
+        "queries": 215,
+        "tokens_per_query": 523.7767441860465
+      },
+      "entities": {
+        "f1": {
+          "ci_high": 0.29000972500604955,
+          "ci_low": 0.20147396297979542,
+          "n": 215,
+          "value": 0.24446786090621705
+        },
+        "gold": 691,
+        "precision": {
+          "ci_high": 0.5163666333666334,
+          "ci_low": 0.3836982194767442,
+          "n": 215,
+          "value": 0.4496124031007752
+        },
+        "predicted": 258,
+        "recall": {
+          "ci_high": 0.2023302661676024,
+          "ci_low": 0.1364886835991522,
+          "n": 215,
+          "value": 0.1678726483357453
+        }
+      },
+      "entity_f1_per_class": {
+        "Activity": {
+          "f1": 0.11,
+          "gold": 153
+        },
+        "PhysicalObject": {
+          "f1": 0.31333333333333335,
+          "gold": 415
+        },
+        "Process": {
+          "f1": 0.0,
+          "gold": 26
+        },
+        "Property": {
+          "f1": 0.3333333333333333,
+          "gold": 6
+        },
+        "State": {
+          "f1": 0.16822429906542055,
+          "gold": 91
+        }
+      },
+      "entity_spans_any_class": {
+        "f1": {
+          "ci_high": 0.29980473407025865,
+          "ci_low": 0.20783303188000482,
+          "n": 215,
+          "value": 0.2528977871443625
+        },
+        "gold": 691,
+        "precision": {
+          "ci_high": 0.5345472027972028,
+          "ci_low": 0.3966807056579784,
+          "n": 215,
+          "value": 0.46511627906976744
+        },
+        "predicted": 258,
+        "recall": {
+          "ci_high": 0.20834271771771773,
+          "ci_low": 0.14066687514736856,
+          "n": 215,
+          "value": 0.1736613603473227
+        }
+      },
+      "errors": 0,
+      "relations": {
+        "f1": {
+          "ci_high": 0.01988170578124876,
+          "ci_low": 0.0,
+          "n": 215,
+          "value": 0.007722007722007722
+        },
+        "gold": 484,
+        "precision": {
+          "ci_high": 0.16666666666666666,
+          "ci_low": 0.0,
+          "n": 215,
+          "value": 0.058823529411764705
+        },
+        "predicted": 34,
+        "recall": {
+          "ci_high": 0.01059322033898305,
+          "ci_low": 0.0,
+          "n": 215,
+          "value": 0.004132231404958678
+        }
+      },
+      "unmatched_entities": 2,
+      "work_orders": 215
+    }
+  },
+  "work_orders": 215
+}

@@ -1,0 +1,27 @@
+{
+  "bootstrap": "1,000 resamples by split group, seed 0",
+  "code_sha256": "bfb7cacac7b69acc",
+  "corpus": "gold",
+  "created_at": "2026-12-04T06:40:54.818902+00:00",
+  "dataset": "maintie",
+  "example_retrieval": "hybrid (BM25 + base embedder, RRF) over train gold work orders",
+  "few_shot_examples": 5,
+  "gazetteer": "train gold and silver entity surface forms, most frequent top-level class, longest match",
+  "git_commit": "5a68a00d696e",
+  "limit": null,
+  "llm": {
+    "digest": "c78c4ee032fd452fa535962a6730fb6d2884e125bf3cbcb6f8a475aa07a8fd4e",
+    "model": "rootline-qwen2.5-3b",
+    "seed": 0,
+    "temperature": 0.0
+  },
+  "manifest_sha256": {
+    "maintie": "95e9f90e1697eb67"
+  },
+  "matching": "exact token span; entity class = top level; relation = head span, tail span, type",
+  "notice": "Real-world public datasets D1-D4 (docs/DATASETS.md) and the synthetic adversarial set D5. Trained components were fitted on train and selected on dev; this run reads the split named below.",
+  "platform": "Darwin 24.5.0 arm64",
+  "python": "3.11.14",
+  "split": "test",
+  "suite": "extraction"
+}

@@ -1,0 +1,995 @@
+{
+  "agent_calibration": {
+    "abstain_below": 0.5,
+    "abstention": {
+      "abstained": 3,
+      "accuracy_of_abstained": 0.6666666666666666,
+      "coverage": {
+        "ci_high": 1.0,
+        "ci_low": 0.9745762711864406,
+        "n": 300,
+        "value": 0.99
+      },
+      "selective_accuracy": {
+        "ci_high": 0.9904317612212349,
+        "ci_low": 0.9407370737073708,
+        "n": 300,
+        "value": 0.9696969696969697
+      },
+      "unsupported_claim_rate_shown": {
+        "ci_high": 0.0,
+        "ci_low": 0.0,
+        "n": 300,
+        "value": 0.0
+      }
+    },
+    "calibrated": {
+      "accuracy_at_60": {
+        "ci_high": 1.0,
+        "ci_low": 1.0,
+        "n": 300,
+        "value": 1.0
+      },
+      "accuracy_at_80": {
+        "ci_high": 1.0,
+        "ci_low": 1.0,
+        "n": 300,
+        "value": 1.0
+      },
+      "auroc": 0.9458620689655173,
+      "brier": 0.03166979325038321,
+      "ece": {
+        "ci_high": 0.05135528566302262,
+        "ci_low": 0.009496972159256222,
+        "n": 300,
+        "value": 0.016072865169009812
+      },
+      "risk_coverage": [
+        {
+          "accuracy": 0.9666666666666667,
+          "answered": 300,
+          "coverage": 1.0,
+          "threshold": 0.3710320085608404
+        },
+        {
+          "accuracy": 0.9925925925925926,
+          "answered": 270,
+          "coverage": 0.9,
+          "threshold": 0.9659997942294442
+        },
+        {
+          "accuracy": 1.0,
+          "answered": 240,
+          "coverage": 0.8,
+          "threshold": 0.977921870409322
+        },
+        {
+          "accuracy": 1.0,
+          "answered": 210,
+          "coverage": 0.7,
+          "threshold": 0.9790524472626979
+        },
+        {
+          "accuracy": 1.0,
+          "answered": 180,
+          "coverage": 0.6,
+          "threshold": 0.9794065824563621
+        },
+        {
+          "accuracy": 1.0,
+          "answered": 150,
+          "coverage": 0.5,
+          "threshold": 0.9795442992249578
+        },
+        {
+          "accuracy": 1.0,
+          "answered": 120,
+          "coverage": 0.4,
+          "threshold": 0.9795801995813185
+        },
+        {
+          "accuracy": 1.0,
+          "answered": 90,
+          "coverage": 0.3,
+          "threshold": 0.9796775216847116
+        },
+        {
+          "accuracy": 1.0,
+          "answered": 60,
+          "coverage": 0.2,
+          "threshold": 0.9797001332031225
+        },
+        {
+          "accuracy": 1.0,
+          "answered": 30,
+          "coverage": 0.1,
+          "threshold": 0.9797737760589972
+        }
+      ]
+    },
+    "delta_calibrated_minus_uncalibrated": {
+      "accuracy_at_60": {
+        "ci_high": 0.06435696681256103,
+        "ci_low": 0.011894499178981896,
+        "n": 300,
+        "value": 0.033333333333333326
+      },
+      "accuracy_at_80": {
+        "ci_high": 0.0638322160691732,
+        "ci_low": 0.011894499178981896,
+        "n": 300,
+        "value": 0.033333333333333326
+      },
+      "ece": {
+        "ci_high": 0.015191302543402932,
+        "ci_low": -0.025278644977934323,
+        "n": 300,
+        "value": -0.017260468164323514
+      }
+    },
+    "uncalibrated_self_consistency": {
+      "accuracy_at_60": {
+        "ci_high": 0.9881055008210181,
+        "ci_low": 0.935643033187439,
+        "n": 300,
+        "value": 0.9666666666666667
+      },
+      "accuracy_at_80": {
+        "ci_high": 0.9881055008210181,
+        "ci_low": 0.935643033187439,
+        "n": 300,
+        "value": 0.9666666666666667
+      },
+      "auroc": 0.5,
+      "brier": 0.03333333333333333,
+      "ece": {
+        "ci_high": 0.06435696681256103,
+        "ci_low": 0.011894499178981896,
+        "n": 300,
+        "value": 0.033333333333333326
+      },
+      "risk_coverage": [
+        {
+          "accuracy": 0.9666666666666667,
+          "answered": 300,
+          "coverage": 1.0,
+          "threshold": 1.0
+        },
+        {
+          "accuracy": 0.9666666666666667,
+          "answered": 270,
+          "coverage": 0.9,
+          "threshold": 1.0
+        },
+        {
+          "accuracy": 0.9666666666666667,
+          "answered": 240,
+          "coverage": 0.8,
+          "threshold": 1.0
+        },
+        {
+          "accuracy": 0.9666666666666667,
+          "answered": 210,
+          "coverage": 0.7,
+          "threshold": 1.0
+        },
+        {
+          "accuracy": 0.9666666666666667,
+          "answered": 180,
+          "coverage": 0.6,
+          "threshold": 1.0
+        },
+        {
+          "accuracy": 0.9666666666666667,
+          "answered": 150,
+          "coverage": 0.5,
+          "threshold": 1.0
+        },
+        {
+          "accuracy": 0.9666666666666667,
+          "answered": 120,
+          "coverage": 0.4,
+          "threshold": 1.0
+        },
+        {
+          "accuracy": 0.9666666666666667,
+          "answered": 90,
+          "coverage": 0.3,
+          "threshold": 1.0
+        },
+        {
+          "accuracy": 0.9666666666666667,
+          "answered": 60,
+          "coverage": 0.2,
+          "threshold": 1.0
+        },
+        {
+          "accuracy": 0.9666666666666667,
+          "answered": 30,
+          "coverage": 0.1,
+          "threshold": 1.0
+        }
+      ]
+    }
+  },
+  "dataset": "maintnet",
+  "deltas": {
+    "agent - agent_base_retriever": {
+      "accuracy": {
+        "ci_high": 0.08531821259309409,
+        "ci_low": 0.018723852498206964,
+        "n": 300,
+        "value": 0.043333333333333335
+      },
+      "citation_correctness": {
+        "ci_high": 0.12836579302739878,
+        "ci_low": 0.021505091012399544,
+        "n": 300,
+        "value": 0.05981041600949111
+      },
+      "unsupported_claim_rate": {
+        "ci_high": -0.008592953231994563,
+        "ci_low": -0.05809354960392305,
+        "n": 300,
+        "value": -0.02666666666666667
+      }
+    },
+    "agent - agent_rerank": {
+      "accuracy": {
+        "ci_high": 0.02858441558441558,
+        "ci_low": -0.003663340336134549,
+        "n": 300,
+        "value": 0.010000000000000009
+      },
+      "citation_correctness": {
+        "ci_high": 0.027249628981902987,
+        "ci_low": -0.003879326663478391,
+        "n": 300,
+        "value": 0.009254091841054524
+      },
+      "unsupported_claim_rate": {
+        "ci_high": 0.0,
+        "ci_low": 0.0,
+        "n": 300,
+        "value": 0.0
+      }
+    },
+    "agent - hybrid_rag": {
+      "accuracy": {
+        "ci_high": 0.01195826450296374,
+        "ci_low": 0.0,
+        "n": 300,
+        "value": 0.0033333333333332993
+      },
+      "citation_correctness": {
+        "ci_high": 0.0005047477173447056,
+        "ci_low": 0.0,
+        "n": 300,
+        "value": 0.00010923525567874126
+      },
+      "unsupported_claim_rate": {
+        "ci_high": 0.0,
+        "ci_low": -0.011958264502963754,
+        "n": 300,
+        "value": -0.0033333333333333335
+      }
+    },
+    "agent - llm_only": {
+      "accuracy": {
+        "ci_high": 0.18376567736847688,
+        "ci_low": 0.0743392978689984,
+        "n": 300,
+        "value": 0.13
+      },
+      "citation_correctness": {
+        "ci_high": null,
+        "ci_low": null,
+        "n": 300,
+        "value": null
+      },
+      "unsupported_claim_rate": {
+        "ci_high": -1.0,
+        "ci_low": -1.0,
+        "n": 300,
+        "value": -1.0
+      }
+    },
+    "agent - vector_rag": {
+      "accuracy": {
+        "ci_high": 0.010206711550599632,
+        "ci_low": -0.00939302481556005,
+        "n": 300,
+        "value": 0.0
+      },
+      "citation_correctness": {
+        "ci_high": 0.0019480565639530634,
+        "ci_low": -0.017749463735814177,
+        "n": 300,
+        "value": -0.006435365182051456
+      },
+      "unsupported_claim_rate": {
+        "ci_high": 0.0,
+        "ci_low": -0.01932601660334881,
+        "n": 300,
+        "value": -0.006666666666666667
+      }
+    }
+  },
+  "items": 300,
+  "split": "test",
+  "suite": "diagnosis",
+  "systems": {
+    "agent": {
+      "accuracy": {
+        "ci_high": 0.9881055008210181,
+        "ci_low": 0.935643033187439,
+        "n": 300,
+        "value": 0.9666666666666667
+      },
+      "accuracy_per_type": {
+        "abnormal_indication": {
+          "accuracy": 0.9,
+          "n": 10
+        },
+        "broken_or_damaged": {
+          "accuracy": 0.9333333333333333,
+          "n": 15
+        },
+        "compression": {
+          "accuracy": 1.0,
+          "n": 24
+        },
+        "contamination": {
+          "accuracy": 1.0,
+          "n": 4
+        },
+        "crack": {
+          "accuracy": 0.9375,
+          "n": 16
+        },
+        "installation_error": {
+          "accuracy": 0.6666666666666666,
+          "n": 3
+        },
+        "leak": {
+          "accuracy": 0.9876543209876543,
+          "n": 162
+        },
+        "loose_or_unsecured": {
+          "accuracy": 1.0,
+          "n": 14
+        },
+        "missing": {
+          "accuracy": 1.0,
+          "n": 15
+        },
+        "no_start_or_shutdown": {
+          "accuracy": 1.0,
+          "n": 3
+        },
+        "noise_smell_smoke": {
+          "accuracy": 1.0,
+          "n": 1
+        },
+        "other": {
+          "accuracy": 0.4,
+          "n": 5
+        },
+        "rough_running": {
+          "accuracy": 1.0,
+          "n": 6
+        },
+        "service_due": {
+          "accuracy": 0.8888888888888888,
+          "n": 9
+        },
+        "wear_or_chafing": {
+          "accuracy": 1.0,
+          "n": 13
+        }
+      },
+      "answered": 300,
+      "balanced_accuracy": 0.914269547325103,
+      "citation_correctness": {
+        "ci_high": 0.9822158444172243,
+        "ci_low": 0.9261074013789757,
+        "n": 300,
+        "value": 0.9609483960948396
+      },
+      "cited_ids": 1434,
+      "cost": {
+        "completion_tokens_per_query": 245.49666666666667,
+        "cost_usd_per_query": 0.0,
+        "latency_ms_mean": 9475.849365692507,
+        "latency_ms_p95": 15591.477374895476,
+        "llm_calls_from_cache": 300,
+        "llm_calls_per_query": 4.003333333333333,
+        "price_per_million_tokens_usd": {
+          "input": 0.0,
+          "output": 0.0
+        },
+        "prompt_tokens_per_query": 3561.693333333333,
+        "queries": 300,
+        "tokens_per_query": 3807.19
+      },
+      "invented_citation_rate": {
+        "ci_high": 0.0,
+        "ci_low": 0.0,
+        "n": 300,
+        "value": 0.0
+      },
+      "items": 300,
+      "retries": {
+        "0": 299,
+        "1": 1,
+        "2": 0
+      },
+      "unsupported_claim_rate": {
+        "ci_high": 0.0,
+        "ci_low": 0.0,
+        "n": 300,
+        "value": 0.0
+      }
+    },
+    "agent_base_retriever": {
+      "accuracy": {
+        "ci_high": 0.9594299667526591,
+        "ci_low": 0.8638324684951817,
+        "n": 300,
+        "value": 0.9233333333333333
+      },
+      "accuracy_per_type": {
+        "abnormal_indication": {
+          "accuracy": 0.9,
+          "n": 10
+        },
+        "broken_or_damaged": {
+          "accuracy": 0.6666666666666666,
+          "n": 15
+        },
+        "compression": {
+          "accuracy": 1.0,
+          "n": 24
+        },
+        "contamination": {
+          "accuracy": 1.0,
+          "n": 4
+        },
+        "crack": {
+          "accuracy": 0.9375,
+          "n": 16
+        },
+        "installation_error": {
+          "accuracy": 0.6666666666666666,
+          "n": 3
+        },
+        "leak": {
+          "accuracy": 0.9814814814814815,
+          "n": 162
+        },
+        "loose_or_unsecured": {
+          "accuracy": 0.9285714285714286,
+          "n": 14
+        },
+        "missing": {
+          "accuracy": 1.0,
+          "n": 15
+        },
+        "no_start_or_shutdown": {
+          "accuracy": 1.0,
+          "n": 3
+        },
+        "noise_smell_smoke": {
+          "accuracy": 0.0,
+          "n": 1
+        },
+        "other": {
+          "accuracy": 0.0,
+          "n": 5
+        },
+        "rough_running": {
+          "accuracy": 1.0,
+          "n": 6
+        },
+        "service_due": {
+          "accuracy": 0.4444444444444444,
+          "n": 9
+        },
+        "wear_or_chafing": {
+          "accuracy": 1.0,
+          "n": 13
+        }
+      },
+      "answered": 300,
+      "balanced_accuracy": 0.7683553791887124,
+      "citation_correctness": {
+        "ci_high": 0.9465694944462455,
+        "ci_low": 0.8195580904043592,
+        "n": 300,
+        "value": 0.9011379800853485
+      },
+      "cited_ids": 1406,
+      "cost": {
+        "completion_tokens_per_query": 64.35,
+        "cost_usd_per_query": 0.0,
+        "latency_ms_mean": 2947.0715611001165,
+        "latency_ms_p95": 3278.7692500278354,
+        "llm_calls_from_cache": 0,
+        "llm_calls_per_query": 1.0733333333333333,
+        "price_per_million_tokens_usd": {
+          "input": 0.0,
+          "output": 0.0
+        },
+        "prompt_tokens_per_query": 986.72,
+        "queries": 300,
+        "tokens_per_query": 1051.07
+      },
+      "invented_citation_rate": {
+        "ci_high": 0.004509488482662512,
+        "ci_low": 0.0,
+        "n": 300,
+        "value": 0.001422475106685633
+      },
+      "items": 300,
+      "retries": {
+        "0": 288,
+        "1": 2,
+        "2": 10
+      },
+      "unsupported_claim_rate": {
+        "ci_high": 0.058093549603923045,
+        "ci_low": 0.008592953231994561,
+        "n": 300,
+        "value": 0.02666666666666667
+      }
+    },
+    "agent_rerank": {
+      "accuracy": {
+        "ci_high": 0.9806786510590859,
+        "ci_low": 0.9166666666666666,
+        "n": 300,
+        "value": 0.9566666666666667
+      },
+      "accuracy_per_type": {
+        "abnormal_indication": {
+          "accuracy": 1.0,
+          "n": 10
+        },
+        "broken_or_damaged": {
+          "accuracy": 0.9333333333333333,
+          "n": 15
+        },
+        "compression": {
+          "accuracy": 1.0,
+          "n": 24
+        },
+        "contamination": {
+          "accuracy": 1.0,
+          "n": 4
+        },
+        "crack": {
+          "accuracy": 0.9375,
+          "n": 16
+        },
+        "installation_error": {
+          "accuracy": 0.6666666666666666,
+          "n": 3
+        },
+        "leak": {
+          "accuracy": 0.9876543209876543,
+          "n": 162
+        },
+        "loose_or_unsecured": {
+          "accuracy": 0.9285714285714286,
+          "n": 14
+        },
+        "missing": {
+          "accuracy": 1.0,
+          "n": 15
+        },
+        "no_start_or_shutdown": {
+          "accuracy": 1.0,
+          "n": 3
+        },
+        "noise_smell_smoke": {
+          "accuracy": 1.0,
+          "n": 1
+        },
+        "other": {
+          "accuracy": 0.0,
+          "n": 5
+        },
+        "rough_running": {
+          "accuracy": 1.0,
+          "n": 6
+        },
+        "service_due": {
+          "accuracy": 0.7777777777777778,
+          "n": 9
+        },
+        "wear_or_chafing": {
+          "accuracy": 1.0,
+          "n": 13
+        }
+      },
+      "answered": 300,
+      "balanced_accuracy": 0.8821002351557908,
+      "citation_correctness": {
+        "ci_high": 0.9737451504095588,
+        "ci_low": 0.9156617093373494,
+        "n": 300,
+        "value": 0.9516943042537851
+      },
+      "cited_ids": 1387,
+      "cost": {
+        "completion_tokens_per_query": 61.71,
+        "cost_usd_per_query": 0.0,
+        "latency_ms_mean": 3061.645548924571,
+        "latency_ms_p95": 3357.1165839675814,
+        "llm_calls_from_cache": 0,
+        "llm_calls_per_query": 1.0333333333333334,
+        "price_per_million_tokens_usd": {
+          "input": 0.0,
+          "output": 0.0
+        },
+        "prompt_tokens_per_query": 940.5133333333333,
+        "queries": 300,
+        "tokens_per_query": 1002.2233333333334
+      },
+      "invented_citation_rate": {
+        "ci_high": 0.0,
+        "ci_low": 0.0,
+        "n": 300,
+        "value": 0.0
+      },
+      "items": 300,
+      "retries": {
+        "0": 294,
+        "1": 2,
+        "2": 4
+      },
+      "unsupported_claim_rate": {
+        "ci_high": 0.0,
+        "ci_low": 0.0,
+        "n": 300,
+        "value": 0.0
+      }
+    },
+    "hybrid_rag": {
+      "accuracy": {
+        "ci_high": 0.9856653800202188,
+        "ci_low": 0.9302300192952168,
+        "n": 300,
+        "value": 0.9633333333333334
+      },
+      "accuracy_per_type": {
+        "abnormal_indication": {
+          "accuracy": 0.9,
+          "n": 10
+        },
+        "broken_or_damaged": {
+          "accuracy": 0.9333333333333333,
+          "n": 15
+        },
+        "compression": {
+          "accuracy": 1.0,
+          "n": 24
+        },
+        "contamination": {
+          "accuracy": 1.0,
+          "n": 4
+        },
+        "crack": {
+          "accuracy": 0.9375,
+          "n": 16
+        },
+        "installation_error": {
+          "accuracy": 0.6666666666666666,
+          "n": 3
+        },
+        "leak": {
+          "accuracy": 0.9876543209876543,
+          "n": 162
+        },
+        "loose_or_unsecured": {
+          "accuracy": 1.0,
+          "n": 14
+        },
+        "missing": {
+          "accuracy": 1.0,
+          "n": 15
+        },
+        "no_start_or_shutdown": {
+          "accuracy": 1.0,
+          "n": 3
+        },
+        "noise_smell_smoke": {
+          "accuracy": 1.0,
+          "n": 1
+        },
+        "other": {
+          "accuracy": 0.4,
+          "n": 5
+        },
+        "rough_running": {
+          "accuracy": 1.0,
+          "n": 6
+        },
+        "service_due": {
+          "accuracy": 0.7777777777777778,
+          "n": 9
+        },
+        "wear_or_chafing": {
+          "accuracy": 1.0,
+          "n": 13
+        }
+      },
+      "answered": 300,
+      "balanced_accuracy": 0.9068621399176956,
+      "citation_correctness": {
+        "ci_high": 0.9821348699865161,
+        "ci_low": 0.9261033842349186,
+        "n": 300,
+        "value": 0.9608391608391609
+      },
+      "cited_ids": 1430,
+      "cost": {
+        "completion_tokens_per_query": 61.096666666666664,
+        "cost_usd_per_query": 0.0,
+        "latency_ms_mean": 3457.559586787829,
+        "latency_ms_p95": 6461.096707964316,
+        "llm_calls_from_cache": 4,
+        "llm_calls_per_query": 1.0,
+        "price_per_million_tokens_usd": {
+          "input": 0.0,
+          "output": 0.0
+        },
+        "prompt_tokens_per_query": 888.44,
+        "queries": 300,
+        "tokens_per_query": 949.5366666666666
+      },
+      "invented_citation_rate": {
+        "ci_high": 0.0,
+        "ci_low": 0.0,
+        "n": 300,
+        "value": 0.0
+      },
+      "items": 300,
+      "retries": {
+        "0": 300,
+        "1": 0,
+        "2": 0
+      },
+      "unsupported_claim_rate": {
+        "ci_high": 0.011958264502963748,
+        "ci_low": 0.0,
+        "n": 300,
+        "value": 0.0033333333333333335
+      }
+    },
+    "llm_only": {
+      "accuracy": {
+        "ci_high": 0.8910069290874244,
+        "ci_low": 0.7753155667757076,
+        "n": 300,
+        "value": 0.8366666666666667
+      },
+      "accuracy_per_type": {
+        "abnormal_indication": {
+          "accuracy": 0.0,
+          "n": 10
+        },
+        "broken_or_damaged": {
+          "accuracy": 0.3333333333333333,
+          "n": 15
+        },
+        "compression": {
+          "accuracy": 1.0,
+          "n": 24
+        },
+        "contamination": {
+          "accuracy": 1.0,
+          "n": 4
+        },
+        "crack": {
+          "accuracy": 0.9375,
+          "n": 16
+        },
+        "installation_error": {
+          "accuracy": 0.6666666666666666,
+          "n": 3
+        },
+        "leak": {
+          "accuracy": 0.9197530864197531,
+          "n": 162
+        },
+        "loose_or_unsecured": {
+          "accuracy": 1.0,
+          "n": 14
+        },
+        "missing": {
+          "accuracy": 0.8666666666666667,
+          "n": 15
+        },
+        "no_start_or_shutdown": {
+          "accuracy": 0.6666666666666666,
+          "n": 3
+        },
+        "noise_smell_smoke": {
+          "accuracy": 1.0,
+          "n": 1
+        },
+        "other": {
+          "accuracy": 0.0,
+          "n": 5
+        },
+        "rough_running": {
+          "accuracy": 1.0,
+          "n": 6
+        },
+        "service_due": {
+          "accuracy": 0.3333333333333333,
+          "n": 9
+        },
+        "wear_or_chafing": {
+          "accuracy": 1.0,
+          "n": 13
+        }
+      },
+      "answered": 287,
+      "balanced_accuracy": 0.7149279835390948,
+      "citation_correctness": {
+        "ci_high": null,
+        "ci_low": null,
+        "n": 300,
+        "value": null
+      },
+      "cited_ids": 0,
+      "cost": {
+        "completion_tokens_per_query": 9.746666666666666,
+        "cost_usd_per_query": 0.0,
+        "latency_ms_mean": 518.1498495823083,
+        "latency_ms_p95": 679.3904160149395,
+        "llm_calls_from_cache": 0,
+        "llm_calls_per_query": 1.0,
+        "price_per_million_tokens_usd": {
+          "input": 0.0,
+          "output": 0.0
+        },
+        "prompt_tokens_per_query": 419.1533333333333,
+        "queries": 300,
+        "tokens_per_query": 428.9
+      },
+      "invented_citation_rate": {
+        "ci_high": null,
+        "ci_low": null,
+        "n": 300,
+        "value": null
+      },
+      "items": 300,
+      "retries": {
+        "0": 300,
+        "1": 0,
+        "2": 0
+      },
+      "unsupported_claim_rate": {
+        "ci_high": 1.0,
+        "ci_low": 1.0,
+        "n": 300,
+        "value": 1.0
+      }
+    },
+    "vector_rag": {
+      "accuracy": {
+        "ci_high": 0.9880612968412096,
+        "ci_low": 0.9342043197616683,
+        "n": 300,
+        "value": 0.9666666666666667
+      },
+      "accuracy_per_type": {
+        "abnormal_indication": {
+          "accuracy": 0.9,
+          "n": 10
+        },
+        "broken_or_damaged": {
+          "accuracy": 0.8666666666666667,
+          "n": 15
+        },
+        "compression": {
+          "accuracy": 1.0,
+          "n": 24
+        },
+        "contamination": {
+          "accuracy": 1.0,
+          "n": 4
+        },
+        "crack": {
+          "accuracy": 1.0,
+          "n": 16
+        },
+        "installation_error": {
+          "accuracy": 0.6666666666666666,
+          "n": 3
+        },
+        "leak": {
+          "accuracy": 0.9876543209876543,
+          "n": 162
+        },
+        "loose_or_unsecured": {
+          "accuracy": 1.0,
+          "n": 14
+        },
+        "missing": {
+          "accuracy": 1.0,
+          "n": 15
+        },
+        "no_start_or_shutdown": {
+          "accuracy": 1.0,
+          "n": 3
+        },
+        "noise_smell_smoke": {
+          "accuracy": 1.0,
+          "n": 1
+        },
+        "other": {
+          "accuracy": 0.4,
+          "n": 5
+        },
+        "rough_running": {
+          "accuracy": 1.0,
+          "n": 6
+        },
+        "service_due": {
+          "accuracy": 0.8888888888888888,
+          "n": 9
+        },
+        "wear_or_chafing": {
+          "accuracy": 1.0,
+          "n": 13
+        }
+      },
+      "answered": 300,
+      "balanced_accuracy": 0.9139917695473251,
+      "citation_correctness": {
+        "ci_high": 0.9870609505146943,
+        "ci_low": 0.9371776055883678,
+        "n": 300,
+        "value": 0.9673837612768911
+      },
+      "cited_ids": 1441,
+      "cost": {
+        "completion_tokens_per_query": 61.49666666666667,
+        "cost_usd_per_query": 0.0,
+        "latency_ms_mean": 3356.771080404675,
+        "latency_ms_p95": 4508.982707979158,
+        "llm_calls_from_cache": 0,
+        "llm_calls_per_query": 1.0,
+        "price_per_million_tokens_usd": {
+          "input": 0.0,
+          "output": 0.0
+        },
+        "prompt_tokens_per_query": 886.37,
+        "queries": 300,
+        "tokens_per_query": 947.8666666666667
+      },
+      "invented_citation_rate": {
+        "ci_high": 0.0,
+        "ci_low": 0.0,
+        "n": 300,
+        "value": 0.0
+      },
+      "items": 300,
+      "retries": {
+        "0": 300,
+        "1": 0,
+        "2": 0
+      },
+      "unsupported_claim_rate": {
+        "ci_high": 0.019326016603348806,
+        "ci_low": 0.0,
+        "n": 300,
+        "value": 0.006666666666666667
+      }
+    }
+  }
+}

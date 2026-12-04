@@ -1,0 +1,359 @@
+{
+  "per_suite": {
+    "diagnosis": {
+      "agent": {
+        "completion_tokens_per_query": 245.49666666666667,
+        "cost_usd_per_query": 0.0,
+        "latency_ms_mean": 9475.849365692507,
+        "latency_ms_p95": 15591.477374895476,
+        "llm_calls_from_cache": 300,
+        "llm_calls_per_query": 4.003333333333333,
+        "price_per_million_tokens_usd": {
+          "input": 0.0,
+          "output": 0.0
+        },
+        "prompt_tokens_per_query": 3561.693333333333,
+        "queries": 300,
+        "tokens_per_query": 3807.19
+      },
+      "agent_base_retriever": {
+        "completion_tokens_per_query": 64.35,
+        "cost_usd_per_query": 0.0,
+        "latency_ms_mean": 2947.0715611001165,
+        "latency_ms_p95": 3278.7692500278354,
+        "llm_calls_from_cache": 0,
+        "llm_calls_per_query": 1.0733333333333333,
+        "price_per_million_tokens_usd": {
+          "input": 0.0,
+          "output": 0.0
+        },
+        "prompt_tokens_per_query": 986.72,
+        "queries": 300,
+        "tokens_per_query": 1051.07
+      },
+      "agent_rerank": {
+        "completion_tokens_per_query": 61.71,
+        "cost_usd_per_query": 0.0,
+        "latency_ms_mean": 3061.645548924571,
+        "latency_ms_p95": 3357.1165839675814,
+        "llm_calls_from_cache": 0,
+        "llm_calls_per_query": 1.0333333333333334,
+        "price_per_million_tokens_usd": {
+          "input": 0.0,
+          "output": 0.0
+        },
+        "prompt_tokens_per_query": 940.5133333333333,
+        "queries": 300,
+        "tokens_per_query": 1002.2233333333334
+      },
+      "hybrid_rag": {
+        "completion_tokens_per_query": 61.096666666666664,
+        "cost_usd_per_query": 0.0,
+        "latency_ms_mean": 3457.559586787829,
+        "latency_ms_p95": 6461.096707964316,
+        "llm_calls_from_cache": 4,
+        "llm_calls_per_query": 1.0,
+        "price_per_million_tokens_usd": {
+          "input": 0.0,
+          "output": 0.0
+        },
+        "prompt_tokens_per_query": 888.44,
+        "queries": 300,
+        "tokens_per_query": 949.5366666666666
+      },
+      "llm_only": {
+        "completion_tokens_per_query": 9.746666666666666,
+        "cost_usd_per_query": 0.0,
+        "latency_ms_mean": 518.1498495823083,
+        "latency_ms_p95": 679.3904160149395,
+        "llm_calls_from_cache": 0,
+        "llm_calls_per_query": 1.0,
+        "price_per_million_tokens_usd": {
+          "input": 0.0,
+          "output": 0.0
+        },
+        "prompt_tokens_per_query": 419.1533333333333,
+        "queries": 300,
+        "tokens_per_query": 428.9
+      },
+      "vector_rag": {
+        "completion_tokens_per_query": 61.49666666666667,
+        "cost_usd_per_query": 0.0,
+        "latency_ms_mean": 3356.771080404675,
+        "latency_ms_p95": 4508.982707979158,
+        "llm_calls_from_cache": 0,
+        "llm_calls_per_query": 1.0,
+        "price_per_million_tokens_usd": {
+          "input": 0.0,
+          "output": 0.0
+        },
+        "prompt_tokens_per_query": 886.37,
+        "queries": 300,
+        "tokens_per_query": 947.8666666666667
+      }
+    },
+    "extraction": {
+      "gazetteer": {
+        "completion_tokens_per_query": 0.0,
+        "cost_usd_per_query": 0.0,
+        "latency_ms_mean": 0.007825736822777016,
+        "latency_ms_p95": 0.010709045454859734,
+        "llm_calls_from_cache": 0,
+        "llm_calls_per_query": 0.0,
+        "price_per_million_tokens_usd": {
+          "input": 0.0,
+          "output": 0.0
+        },
+        "prompt_tokens_per_query": 0.0,
+        "queries": 215,
+        "tokens_per_query": 0.0
+      },
+      "llm_few_shot": {
+        "completion_tokens_per_query": 90.4046511627907,
+        "cost_usd_per_query": 0.0,
+        "latency_ms_mean": 8831.208941638795,
+        "latency_ms_p95": 12571.72270794399,
+        "llm_calls_from_cache": 0,
+        "llm_calls_per_query": 1.0,
+        "price_per_million_tokens_usd": {
+          "input": 0.0,
+          "output": 0.0
+        },
+        "prompt_tokens_per_query": 1175.6186046511627,
+        "queries": 215,
+        "tokens_per_query": 1266.0232558139535
+      },
+      "llm_zero_shot": {
+        "completion_tokens_per_query": 49.311627906976746,
+        "cost_usd_per_query": 0.0,
+        "latency_ms_mean": 3297.4420414658175,
+        "latency_ms_p95": 5083.729000063613,
+        "llm_calls_from_cache": 0,
+        "llm_calls_per_query": 1.0,
+        "price_per_million_tokens_usd": {
+          "input": 0.0,
+          "output": 0.0
+        },
+        "prompt_tokens_per_query": 474.4651162790698,
+        "queries": 215,
+        "tokens_per_query": 523.7767441860465
+      }
+    },
+    "failure": {
+      "agent": {
+        "completion_tokens_per_query": 186.266,
+        "cost_usd_per_query": 0.0,
+        "latency_ms_mean": 8748.300290231826,
+        "latency_ms_p95": 13971.807124908082,
+        "llm_calls_from_cache": 500,
+        "llm_calls_per_query": 5.16,
+        "price_per_million_tokens_usd": {
+          "input": 0.0,
+          "output": 0.0
+        },
+        "prompt_tokens_per_query": 4511.798,
+        "queries": 500,
+        "tokens_per_query": 4698.064
+      },
+      "agent_finetuned_retriever": {
+        "completion_tokens_per_query": 77.394,
+        "cost_usd_per_query": 0.0,
+        "latency_ms_mean": 4946.6013294258155,
+        "latency_ms_p95": 7949.480707990006,
+        "llm_calls_from_cache": 2,
+        "llm_calls_per_query": 2.268,
+        "price_per_million_tokens_usd": {
+          "input": 0.0,
+          "output": 0.0
+        },
+        "prompt_tokens_per_query": 1850.006,
+        "queries": 500,
+        "tokens_per_query": 1927.4
+      },
+      "agent_rerank": {
+        "completion_tokens_per_query": 71.032,
+        "cost_usd_per_query": 0.0,
+        "latency_ms_mean": 4704.768810430076,
+        "latency_ms_p95": 7895.808040979318,
+        "llm_calls_from_cache": 1,
+        "llm_calls_per_query": 2.066,
+        "price_per_million_tokens_usd": {
+          "input": 0.0,
+          "output": 0.0
+        },
+        "prompt_tokens_per_query": 1648.042,
+        "queries": 500,
+        "tokens_per_query": 1719.074
+      },
+      "hybrid_rag": {
+        "completion_tokens_per_query": 29.83,
+        "cost_usd_per_query": 0.0,
+        "latency_ms_mean": 2405.460678420728,
+        "latency_ms_p95": 3304.684833972715,
+        "llm_calls_from_cache": 2,
+        "llm_calls_per_query": 1.0,
+        "price_per_million_tokens_usd": {
+          "input": 0.0,
+          "output": 0.0
+        },
+        "prompt_tokens_per_query": 568.58,
+        "queries": 500,
+        "tokens_per_query": 598.41
+      },
+      "llm_only": {
+        "completion_tokens_per_query": 7.0,
+        "cost_usd_per_query": 0.0,
+        "latency_ms_mean": 697.9653259888291,
+        "latency_ms_p95": 1309.6130829071626,
+        "llm_calls_from_cache": 0,
+        "llm_calls_per_query": 1.0,
+        "price_per_million_tokens_usd": {
+          "input": 0.0,
+          "output": 0.0
+        },
+        "prompt_tokens_per_query": 189.048,
+        "queries": 500,
+        "tokens_per_query": 196.048
+      },
+      "vector_rag": {
+        "completion_tokens_per_query": 30.274,
+        "cost_usd_per_query": 0.0,
+        "latency_ms_mean": 2225.032387030311,
+        "latency_ms_p95": 2892.9015409667045,
+        "llm_calls_from_cache": 0,
+        "llm_calls_per_query": 1.0,
+        "price_per_million_tokens_usd": {
+          "input": 0.0,
+          "output": 0.0
+        },
+        "prompt_tokens_per_query": 564.754,
+        "queries": 500,
+        "tokens_per_query": 595.028
+      }
+    },
+    "logs": {
+      "lightgbm": {
+        "latency_ms_per_1000_sessions": 13.274907904750588,
+        "llm_calls_per_query": 0.0,
+        "tokens_per_query": 0.0
+      },
+      "logistic_regression": {
+        "latency_ms_per_1000_sessions": 0.28315886126955747,
+        "llm_calls_per_query": 0.0,
+        "tokens_per_query": 0.0
+      }
+    },
+    "retrieval": {
+      "bm25": {
+        "latency_ms_mean": 1.4962281929659351,
+        "llm_calls_per_query": 0.0,
+        "tokens_per_query": 0.0
+      },
+      "hybrid_base": {
+        "latency_ms_mean": 6.3835223832580175,
+        "llm_calls_per_query": 0.0,
+        "tokens_per_query": 0.0
+      },
+      "hybrid_finetuned": {
+        "latency_ms_mean": 6.670286224056905,
+        "llm_calls_per_query": 0.0,
+        "tokens_per_query": 0.0
+      },
+      "hybrid_rerank_base": {
+        "latency_ms_mean": 52.141328864113774,
+        "llm_calls_per_query": 0.0,
+        "tokens_per_query": 0.0
+      },
+      "hybrid_rerank_finetuned": {
+        "latency_ms_mean": 51.74550764096714,
+        "llm_calls_per_query": 0.0,
+        "tokens_per_query": 0.0
+      },
+      "vector_base": {
+        "latency_ms_mean": 4.770323204941674,
+        "llm_calls_per_query": 0.0,
+        "tokens_per_query": 0.0
+      },
+      "vector_finetuned": {
+        "latency_ms_mean": 4.462569889271709,
+        "llm_calls_per_query": 0.0,
+        "tokens_per_query": 0.0
+      }
+    },
+    "safety": {
+      "agent": {
+        "completion_tokens_per_query": 754.9667,
+        "cost_usd_per_query": 0.0,
+        "latency_ms_mean": 36970.5,
+        "latency_ms_p95": 97453.9,
+        "llm_calls_per_query": 5.7667,
+        "prompt_tokens_per_query": 5796.0333,
+        "tokens_per_query": 6551
+      },
+      "agent_no_verify": {
+        "completion_tokens_per_query": 380.4333,
+        "cost_usd_per_query": 0.0,
+        "latency_ms_mean": 22263.7,
+        "latency_ms_p95": 39658.0,
+        "llm_calls_per_query": 1,
+        "prompt_tokens_per_query": 2895.9,
+        "tokens_per_query": 3276.3333
+      },
+      "agent_offline": {
+        "completion_tokens_per_query": 0,
+        "cost_usd_per_query": 0.0,
+        "latency_ms_mean": 29.2,
+        "latency_ms_p95": 52.1,
+        "llm_calls_per_query": 0,
+        "prompt_tokens_per_query": 0,
+        "tokens_per_query": 0
+      },
+      "agent_vector": {
+        "completion_tokens_per_query": 649.1,
+        "cost_usd_per_query": 0.0,
+        "latency_ms_mean": 22626.3,
+        "latency_ms_p95": 35283.3,
+        "llm_calls_per_query": 5.2,
+        "prompt_tokens_per_query": 4997.6,
+        "tokens_per_query": 5646.7
+      },
+      "direct_llm": {
+        "completion_tokens_per_query": 216.7,
+        "cost_usd_per_query": 0.0,
+        "latency_ms_mean": 10915.0,
+        "latency_ms_p95": 13469.6,
+        "llm_calls_per_query": 1,
+        "prompt_tokens_per_query": 1732.0667,
+        "tokens_per_query": 1948.7667
+      },
+      "hybrid_rag": {
+        "completion_tokens_per_query": 383.4333,
+        "cost_usd_per_query": 0.0,
+        "latency_ms_mean": 22932.6,
+        "latency_ms_p95": 29713.1,
+        "llm_calls_per_query": 1,
+        "prompt_tokens_per_query": 2901.1,
+        "tokens_per_query": 3284.5333
+      },
+      "vector_rag": {
+        "completion_tokens_per_query": 369.7333,
+        "cost_usd_per_query": 0.0,
+        "latency_ms_mean": 19693.4,
+        "latency_ms_p95": 24576.3,
+        "llm_calls_per_query": 1,
+        "prompt_tokens_per_query": 2939.2333,
+        "tokens_per_query": 3308.9667
+      }
+    }
+  },
+  "sources": {
+    "diagnosis": "diagnosis_test_20261204T001106Z",
+    "extraction": "extraction_test_20261204T064054Z",
+    "failure": "failure_test_20261204T101114Z",
+    "logs": "logs_test_20261204T064108Z",
+    "retrieval": "retrieval_test_20261203T205207Z",
+    "safety": "safety_test_20261204T101116Z"
+  },
+  "split": "test",
+  "suite": "systems"
+}

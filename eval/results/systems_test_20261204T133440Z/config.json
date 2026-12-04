@@ -1,0 +1,18 @@
+{
+  "code_sha256": "bfb7cacac7b69acc",
+  "created_at": "2026-12-04T13:34:40.995702+00:00",
+  "git_commit": "5a68a00d696e",
+  "notice": "Real-world public datasets D1-D4 (docs/DATASETS.md) and the synthetic adversarial set D5. Trained components were fitted on train and selected on dev; this run reads the split named below.",
+  "platform": "Darwin 24.5.0 arm64",
+  "python": "3.11.14",
+  "sources": {
+    "diagnosis": "diagnosis_test_20261204T001106Z",
+    "extraction": "extraction_test_20261204T064054Z",
+    "failure": "failure_test_20261204T101114Z",
+    "logs": "logs_test_20261204T064108Z",
+    "retrieval": "retrieval_test_20261203T205207Z",
+    "safety": "safety_test_20261204T101116Z"
+  },
+  "split": "test",
+  "suite": "systems"
+}

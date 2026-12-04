@@ -1,0 +1,743 @@
+{
+  "agent_calibration": {
+    "abstain_below": 0.5,
+    "abstention": {
+      "abstained": 254,
+      "accuracy_of_abstained": 0.39763779527559057,
+      "coverage": {
+        "ci_high": 0.553941908713693,
+        "ci_low": 0.4328618935593755,
+        "n": 500,
+        "value": 0.492
+      },
+      "selective_accuracy": {
+        "ci_high": 1.0,
+        "ci_low": 0.9716947599034248,
+        "n": 500,
+        "value": 0.9878048780487805
+      },
+      "unsupported_claim_rate_shown": {
+        "ci_high": 0.08240319435416472,
+        "ci_low": 0.01350900900900901,
+        "n": 500,
+        "value": 0.044715447154471545
+      }
+    },
+    "calibrated": {
+      "accuracy_at_60": {
+        "ci_high": 0.9716110648175703,
+        "ci_low": 0.8178723713256651,
+        "n": 500,
+        "value": 0.8966666666666666
+      },
+      "accuracy_at_80": {
+        "ci_high": 0.8423851102359213,
+        "ci_low": 0.7175,
+        "n": 500,
+        "value": 0.7825
+      },
+      "auroc": 0.8706209004174119,
+      "brier": 0.12749864131521835,
+      "ece": {
+        "ci_high": 0.07669330164741112,
+        "ci_low": 0.026068264792193735,
+        "n": 500,
+        "value": 0.034396272087114176
+      },
+      "risk_coverage": [
+        {
+          "accuracy": 0.688,
+          "answered": 500,
+          "coverage": 1.0,
+          "threshold": 0.2201151894924168
+        },
+        {
+          "accuracy": 0.7266666666666667,
+          "answered": 450,
+          "coverage": 0.9,
+          "threshold": 0.2683284984437907
+        },
+        {
+          "accuracy": 0.7825,
+          "answered": 400,
+          "coverage": 0.8,
+          "threshold": 0.38425854489107175
+        },
+        {
+          "accuracy": 0.8285714285714286,
+          "answered": 350,
+          "coverage": 0.7,
+          "threshold": 0.3994249230231337
+        },
+        {
+          "accuracy": 0.8966666666666666,
+          "answered": 300,
+          "coverage": 0.6,
+          "threshold": 0.4282710817817954
+        },
+        {
+          "accuracy": 0.988,
+          "answered": 250,
+          "coverage": 0.5,
+          "threshold": 0.4919142567987393
+        },
+        {
+          "accuracy": 1.0,
+          "answered": 200,
+          "coverage": 0.4,
+          "threshold": 0.9524740425737322
+        },
+        {
+          "accuracy": 1.0,
+          "answered": 150,
+          "coverage": 0.3,
+          "threshold": 0.9907340367083973
+        },
+        {
+          "accuracy": 1.0,
+          "answered": 100,
+          "coverage": 0.2,
+          "threshold": 0.9931467512714783
+        },
+        {
+          "accuracy": 1.0,
+          "answered": 50,
+          "coverage": 0.1,
+          "threshold": 0.9999455120927092
+        }
+      ]
+    },
+    "delta_calibrated_minus_uncalibrated": {
+      "accuracy_at_60": {
+        "ci_high": 0.21647903919986575,
+        "ci_low": 0.12000048940362597,
+        "n": 500,
+        "value": 0.16982581155977827
+      },
+      "accuracy_at_80": {
+        "ci_high": 0.07569716759184787,
+        "ci_low": 0.03160823339369558,
+        "n": 500,
+        "value": 0.055659144893111634
+      },
+      "ece": {
+        "ci_high": -0.1373869174321511,
+        "ci_low": -0.27442122500226995,
+        "n": 500,
+        "value": -0.22493706124621912
+      }
+    },
+    "uncalibrated_self_consistency": {
+      "accuracy_at_60": {
+        "ci_high": 0.7804292078466607,
+        "ci_low": 0.6716022544283414,
+        "n": 500,
+        "value": 0.7268408551068883
+      },
+      "accuracy_at_80": {
+        "ci_high": 0.7804292078466607,
+        "ci_low": 0.6714799469077343,
+        "n": 500,
+        "value": 0.7268408551068883
+      },
+      "auroc": 0.5761776982707215,
+      "brier": 0.2748888888888889,
+      "ece": {
+        "ci_high": 0.31726971423170774,
+        "ci_low": 0.20434488518727645,
+        "n": 500,
+        "value": 0.2593333333333333
+      },
+      "risk_coverage": [
+        {
+          "accuracy": 0.688,
+          "answered": 500,
+          "coverage": 1.0,
+          "threshold": 0.6666666666666666
+        },
+        {
+          "accuracy": 0.7109985935302391,
+          "answered": 450,
+          "coverage": 0.9,
+          "threshold": 0.6666666666666666
+        },
+        {
+          "accuracy": 0.7268408551068883,
+          "answered": 400,
+          "coverage": 0.8,
+          "threshold": 1.0
+        },
+        {
+          "accuracy": 0.7268408551068883,
+          "answered": 350,
+          "coverage": 0.7,
+          "threshold": 1.0
+        },
+        {
+          "accuracy": 0.7268408551068883,
+          "answered": 300,
+          "coverage": 0.6,
+          "threshold": 1.0
+        },
+        {
+          "accuracy": 0.7268408551068883,
+          "answered": 250,
+          "coverage": 0.5,
+          "threshold": 1.0
+        },
+        {
+          "accuracy": 0.7268408551068883,
+          "answered": 200,
+          "coverage": 0.4,
+          "threshold": 1.0
+        },
+        {
+          "accuracy": 0.7268408551068883,
+          "answered": 150,
+          "coverage": 0.3,
+          "threshold": 1.0
+        },
+        {
+          "accuracy": 0.7268408551068883,
+          "answered": 100,
+          "coverage": 0.2,
+          "threshold": 1.0
+        },
+        {
+          "accuracy": 0.7268408551068883,
+          "answered": 50,
+          "coverage": 0.1,
+          "threshold": 1.0
+        }
+      ]
+    }
+  },
+  "dataset": "failuresensoriq",
+  "deltas": {
+    "agent - agent_finetuned_retriever": {
+      "accuracy": {
+        "ci_high": 0.0584710767424843,
+        "ci_low": -0.023824041811846608,
+        "n": 500,
+        "value": 0.017999999999999905
+      },
+      "citation_correctness": {
+        "ci_high": 0.02248725120724634,
+        "ci_low": -0.013618477018412735,
+        "n": 500,
+        "value": 0.0046283309957924346
+      },
+      "unsupported_claim_rate": {
+        "ci_high": -0.0029751527391205326,
+        "ci_low": -0.05710306085490702,
+        "n": 500,
+        "value": -0.031122244488977935
+      }
+    },
+    "agent - agent_rerank": {
+      "accuracy": {
+        "ci_high": 0.0061741201782695805,
+        "ci_low": -0.07336041398541394,
+        "n": 500,
+        "value": -0.03400000000000003
+      },
+      "citation_correctness": {
+        "ci_high": 0.019382019415319578,
+        "ci_low": -0.018988474145325854,
+        "n": 500,
+        "value": -0.0007718734662918725
+      },
+      "unsupported_claim_rate": {
+        "ci_high": 0.05946837477659023,
+        "ci_low": 0.001864244741873791,
+        "n": 500,
+        "value": 0.030000000000000027
+      }
+    },
+    "agent - hybrid_rag": {
+      "accuracy": {
+        "ci_high": 0.11660479146661902,
+        "ci_low": 0.028676956636700137,
+        "n": 500,
+        "value": 0.07199999999999995
+      },
+      "citation_correctness": {
+        "ci_high": -0.010694877897158386,
+        "ci_low": -0.04528197496947497,
+        "n": 500,
+        "value": -0.027720327210989354
+      },
+      "unsupported_claim_rate": {
+        "ci_high": -0.05681651396548652,
+        "ci_low": -0.10619946716089419,
+        "n": 500,
+        "value": -0.08122244488977948
+      }
+    },
+    "agent - llm_only": {
+      "accuracy": {
+        "ci_high": 0.23149444444444442,
+        "ci_low": 0.07240295253473028,
+        "n": 500,
+        "value": 0.15599999999999992
+      },
+      "citation_correctness": {
+        "ci_high": null,
+        "ci_low": null,
+        "n": 500,
+        "value": null
+      },
+      "unsupported_claim_rate": {
+        "ci_high": -0.4089973489052469,
+        "ci_low": -0.5326768989640277,
+        "n": 500,
+        "value": -0.47
+      }
+    },
+    "agent - vector_rag": {
+      "accuracy": {
+        "ci_high": 0.09057654371960723,
+        "ci_low": -0.012246152559384443,
+        "n": 500,
+        "value": 0.039999999999999925
+      },
+      "citation_correctness": {
+        "ci_high": 0.032335795573202014,
+        "ci_low": -0.03234189543822338,
+        "n": 500,
+        "value": -0.0012285904496762146
+      },
+      "unsupported_claim_rate": {
+        "ci_high": -0.08347140692403067,
+        "ci_low": -0.17373622607349337,
+        "n": 500,
+        "value": -0.1286345381526104
+      }
+    }
+  },
+  "items": 500,
+  "split": "test",
+  "suite": "failure",
+  "systems": {
+    "agent": {
+      "accuracy": {
+        "ci_high": 0.7475948353518166,
+        "ci_low": 0.6282745764733955,
+        "n": 500,
+        "value": 0.688
+      },
+      "answered": 500,
+      "chance_accuracy": 0.27906666666666674,
+      "citation_correctness": {
+        "ci_high": 0.20407003671709553,
+        "ci_low": 0.14801420210174263,
+        "n": 500,
+        "value": 0.17419354838709677
+      },
+      "cited_ids": 1395,
+      "cost": {
+        "completion_tokens_per_query": 186.266,
+        "cost_usd_per_query": 0.0,
+        "latency_ms_mean": 8748.300290231826,
+        "latency_ms_p95": 13971.807124908082,
+        "llm_calls_from_cache": 500,
+        "llm_calls_per_query": 5.16,
+        "price_per_million_tokens_usd": {
+          "input": 0.0,
+          "output": 0.0
+        },
+        "prompt_tokens_per_query": 4511.798,
+        "queries": 500,
+        "tokens_per_query": 4698.064
+      },
+      "invented_citation_rate": {
+        "ci_high": 0.003553913560190089,
+        "ci_low": 0.0,
+        "n": 500,
+        "value": 0.0014336917562724014
+      },
+      "items": 500,
+      "retries": {
+        "0": 194,
+        "1": 32,
+        "2": 274
+      },
+      "subset_novel": {
+        "accuracy": {
+          "ci_high": 0.5488662790697675,
+          "ci_low": 0.3626170907884326,
+          "n": 211,
+          "value": 0.4597156398104265
+        },
+        "chance_accuracy": 0.2773301737756715,
+        "items": 211
+      },
+      "subset_seen_fact": {
+        "accuracy": {
+          "ci_high": 0.9047779922779923,
+          "ci_low": 0.8006587837837837,
+          "n": 289,
+          "value": 0.8546712802768166
+        },
+        "chance_accuracy": 0.28033448673587075,
+        "items": 289
+      },
+      "unsupported_claim_rate": {
+        "ci_high": 0.591002651094753,
+        "ci_low": 0.46732310103597235,
+        "n": 500,
+        "value": 0.53
+      }
+    },
+    "agent_finetuned_retriever": {
+      "accuracy": {
+        "ci_high": 0.7281991135453696,
+        "ci_low": 0.6141253021007622,
+        "n": 500,
+        "value": 0.67
+      },
+      "answered": 499,
+      "chance_accuracy": 0.27906666666666674,
+      "citation_correctness": {
+        "ci_high": 0.1978134110787172,
+        "ci_low": 0.1456242897727273,
+        "n": 500,
+        "value": 0.16956521739130434
+      },
+      "cited_ids": 1380,
+      "cost": {
+        "completion_tokens_per_query": 77.394,
+        "cost_usd_per_query": 0.0,
+        "latency_ms_mean": 4946.6013294258155,
+        "latency_ms_p95": 7949.480707990006,
+        "llm_calls_from_cache": 2,
+        "llm_calls_per_query": 2.268,
+        "price_per_million_tokens_usd": {
+          "input": 0.0,
+          "output": 0.0
+        },
+        "prompt_tokens_per_query": 1850.006,
+        "queries": 500,
+        "tokens_per_query": 1927.4
+      },
+      "invented_citation_rate": {
+        "ci_high": 0.0038525273461910915,
+        "ci_low": 0.0,
+        "n": 500,
+        "value": 0.0014492753623188406
+      },
+      "items": 500,
+      "retries": {
+        "0": 168,
+        "1": 30,
+        "2": 302
+      },
+      "subset_novel": {
+        "accuracy": {
+          "ci_high": 0.5272789824854045,
+          "ci_low": 0.3364532102298131,
+          "n": 211,
+          "value": 0.4312796208530806
+        },
+        "chance_accuracy": 0.2773301737756715,
+        "items": 211
+      },
+      "subset_seen_fact": {
+        "accuracy": {
+          "ci_high": 0.8888976793248945,
+          "ci_low": 0.7992529854788373,
+          "n": 289,
+          "value": 0.8442906574394463
+        },
+        "chance_accuracy": 0.28033448673587075,
+        "items": 289
+      },
+      "unsupported_claim_rate": {
+        "ci_high": 0.6180286937940277,
+        "ci_low": 0.5018580617364913,
+        "n": 500,
+        "value": 0.561122244488978
+      }
+    },
+    "agent_rerank": {
+      "accuracy": {
+        "ci_high": 0.7722862893225739,
+        "ci_low": 0.6719953667953669,
+        "n": 500,
+        "value": 0.722
+      },
+      "answered": 500,
+      "chance_accuracy": 0.27906666666666674,
+      "citation_correctness": {
+        "ci_high": 0.19891967534688895,
+        "ci_low": 0.1541631084340325,
+        "n": 500,
+        "value": 0.17496542185338865
+      },
+      "cited_ids": 1446,
+      "cost": {
+        "completion_tokens_per_query": 71.032,
+        "cost_usd_per_query": 0.0,
+        "latency_ms_mean": 4704.768810430076,
+        "latency_ms_p95": 7895.808040979318,
+        "llm_calls_from_cache": 1,
+        "llm_calls_per_query": 2.066,
+        "price_per_million_tokens_usd": {
+          "input": 0.0,
+          "output": 0.0
+        },
+        "prompt_tokens_per_query": 1648.042,
+        "queries": 500,
+        "tokens_per_query": 1719.074
+      },
+      "invented_citation_rate": {
+        "ci_high": 0.0035165468783522843,
+        "ci_low": 0.0,
+        "n": 500,
+        "value": 0.0013831258644536654
+      },
+      "items": 500,
+      "retries": {
+        "0": 222,
+        "1": 23,
+        "2": 255
+      },
+      "subset_novel": {
+        "accuracy": {
+          "ci_high": 0.5236595342265974,
+          "ci_low": 0.3578342568911623,
+          "n": 211,
+          "value": 0.44549763033175355
+        },
+        "chance_accuracy": 0.2773301737756715,
+        "items": 211
+      },
+      "subset_seen_fact": {
+        "accuracy": {
+          "ci_high": 0.9610905253605753,
+          "ci_low": 0.8842026414350482,
+          "n": 289,
+          "value": 0.9238754325259516
+        },
+        "chance_accuracy": 0.28033448673587075,
+        "items": 289
+      },
+      "unsupported_claim_rate": {
+        "ci_high": 0.5542521777646539,
+        "ci_low": 0.4430945292779281,
+        "n": 500,
+        "value": 0.5
+      }
+    },
+    "hybrid_rag": {
+      "accuracy": {
+        "ci_high": 0.6918566991929873,
+        "ci_low": 0.5426819870455328,
+        "n": 500,
+        "value": 0.616
+      },
+      "answered": 499,
+      "chance_accuracy": 0.27906666666666674,
+      "citation_correctness": {
+        "ci_high": 0.2292275341449323,
+        "ci_low": 0.17509647572996093,
+        "n": 500,
+        "value": 0.20191387559808613
+      },
+      "cited_ids": 1045,
+      "cost": {
+        "completion_tokens_per_query": 29.83,
+        "cost_usd_per_query": 0.0,
+        "latency_ms_mean": 2405.460678420728,
+        "latency_ms_p95": 3304.684833972715,
+        "llm_calls_from_cache": 2,
+        "llm_calls_per_query": 1.0,
+        "price_per_million_tokens_usd": {
+          "input": 0.0,
+          "output": 0.0
+        },
+        "prompt_tokens_per_query": 568.58,
+        "queries": 500,
+        "tokens_per_query": 598.41
+      },
+      "invented_citation_rate": {
+        "ci_high": 0.004970302562733055,
+        "ci_low": 0.0,
+        "n": 500,
+        "value": 0.0019138755980861245
+      },
+      "items": 500,
+      "retries": {
+        "0": 500,
+        "1": 0,
+        "2": 0
+      },
+      "subset_novel": {
+        "accuracy": {
+          "ci_high": 0.48558035714285713,
+          "ci_low": 0.28310286895838715,
+          "n": 211,
+          "value": 0.38388625592417064
+        },
+        "chance_accuracy": 0.2773301737756715,
+        "items": 211
+      },
+      "subset_seen_fact": {
+        "accuracy": {
+          "ci_high": 0.8487727113906359,
+          "ci_low": 0.7162850500211357,
+          "n": 289,
+          "value": 0.7854671280276817
+        },
+        "chance_accuracy": 0.28033448673587075,
+        "items": 289
+      },
+      "unsupported_claim_rate": {
+        "ci_high": 0.6660047522063816,
+        "ci_low": 0.5548642927727621,
+        "n": 500,
+        "value": 0.6112224448897795
+      }
+    },
+    "llm_only": {
+      "accuracy": {
+        "ci_high": 0.6169532732447818,
+        "ci_low": 0.44505453878313467,
+        "n": 500,
+        "value": 0.532
+      },
+      "answered": 500,
+      "chance_accuracy": 0.27906666666666674,
+      "citation_correctness": {
+        "ci_high": null,
+        "ci_low": null,
+        "n": 500,
+        "value": null
+      },
+      "cited_ids": 0,
+      "cost": {
+        "completion_tokens_per_query": 7.0,
+        "cost_usd_per_query": 0.0,
+        "latency_ms_mean": 697.9653259888291,
+        "latency_ms_p95": 1309.6130829071626,
+        "llm_calls_from_cache": 0,
+        "llm_calls_per_query": 1.0,
+        "price_per_million_tokens_usd": {
+          "input": 0.0,
+          "output": 0.0
+        },
+        "prompt_tokens_per_query": 189.048,
+        "queries": 500,
+        "tokens_per_query": 196.048
+      },
+      "invented_citation_rate": {
+        "ci_high": null,
+        "ci_low": null,
+        "n": 500,
+        "value": null
+      },
+      "items": 500,
+      "retries": {
+        "0": 500,
+        "1": 0,
+        "2": 0
+      },
+      "subset_novel": {
+        "accuracy": {
+          "ci_high": 0.6161976261376504,
+          "ci_low": 0.41448161618174567,
+          "n": 211,
+          "value": 0.5165876777251185
+        },
+        "chance_accuracy": 0.2773301737756715,
+        "items": 211
+      },
+      "subset_seen_fact": {
+        "accuracy": {
+          "ci_high": 0.6347205487360995,
+          "ci_low": 0.4416831220120557,
+          "n": 289,
+          "value": 0.5432525951557093
+        },
+        "chance_accuracy": 0.28033448673587075,
+        "items": 289
+      },
+      "unsupported_claim_rate": {
+        "ci_high": 1.0,
+        "ci_low": 1.0,
+        "n": 500,
+        "value": 1.0
+      }
+    },
+    "vector_rag": {
+      "accuracy": {
+        "ci_high": 0.7074787868898317,
+        "ci_low": 0.5825134038545138,
+        "n": 500,
+        "value": 0.648
+      },
+      "answered": 498,
+      "chance_accuracy": 0.27906666666666674,
+      "citation_correctness": {
+        "ci_high": 0.2062741779002223,
+        "ci_low": 0.14926158301158302,
+        "n": 500,
+        "value": 0.175422138836773
+      },
+      "cited_ids": 1066,
+      "cost": {
+        "completion_tokens_per_query": 30.274,
+        "cost_usd_per_query": 0.0,
+        "latency_ms_mean": 2225.032387030311,
+        "latency_ms_p95": 2892.9015409667045,
+        "llm_calls_from_cache": 0,
+        "llm_calls_per_query": 1.0,
+        "price_per_million_tokens_usd": {
+          "input": 0.0,
+          "output": 0.0
+        },
+        "prompt_tokens_per_query": 564.754,
+        "queries": 500,
+        "tokens_per_query": 595.028
+      },
+      "invented_citation_rate": {
+        "ci_high": 0.007977922226165866,
+        "ci_low": 0.0,
+        "n": 500,
+        "value": 0.00375234521575985
+      },
+      "items": 500,
+      "retries": {
+        "0": 500,
+        "1": 0,
+        "2": 0
+      },
+      "subset_novel": {
+        "accuracy": {
+          "ci_high": 0.5416928391959799,
+          "ci_low": 0.3333333333333333,
+          "n": 211,
+          "value": 0.44075829383886256
+        },
+        "chance_accuracy": 0.2773301737756715,
+        "items": 211
+      },
+      "subset_seen_fact": {
+        "accuracy": {
+          "ci_high": 0.8488762980736538,
+          "ci_low": 0.7456843046496949,
+          "n": 289,
+          "value": 0.7993079584775087
+        },
+        "chance_accuracy": 0.28033448673587075,
+        "items": 289
+      },
+      "unsupported_claim_rate": {
+        "ci_high": 0.7061224489795919,
+        "ci_low": 0.608961006284324,
+        "n": 500,
+        "value": 0.6586345381526104
+      }
+    }
+  }
+}

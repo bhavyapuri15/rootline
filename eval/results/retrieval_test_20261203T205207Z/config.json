@@ -1,0 +1,36 @@
+{
+  "artefacts": {
+    "retriever": {
+      "model.safetensors_sha256": "4467fa7dbc5a035a58e75a6a51788820064acb271bde4f7558fd8153872e2a6e",
+      "run": "m1_retriever_20261203T200144Z"
+    }
+  },
+  "bootstrap": "1,000 resamples by split group, seed 0",
+  "code_sha256": "bfb7cacac7b69acc",
+  "created_at": "2026-12-03T20:52:07.306116+00:00",
+  "dataset": "maintnet",
+  "embedders": {
+    "base": "sentence-transformers/all-MiniLM-L6-v2@1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "finetuned": {
+      "base_model": "sentence-transformers/all-MiniLM-L6-v2",
+      "base_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+      "epochs": 2,
+      "lr": 0.0001,
+      "maintnet_manifest_sha256": "66e023d173deb53a",
+      "select_by": "mrr@10",
+      "train_ids_sha256": "6f4d9bf2dcceb171"
+    }
+  },
+  "git_commit": "5a68a00d696e",
+  "hybrid": "BM25 + dense, Reciprocal Rank Fusion k=60 over the top 50 of each",
+  "limit": null,
+  "manifest_sha256": {
+    "maintnet": "66e023d173deb53a"
+  },
+  "notice": "Real-world public datasets D1-D4 (docs/DATASETS.md) and the synthetic adversarial set D5. Trained components were fitted on train and selected on dev; this run reads the split named below.",
+  "platform": "Darwin 24.5.0 arm64",
+  "python": "3.11.14",
+  "reranker": "cross-encoder/ms-marco-MiniLM-L6-v2@233902d25c440f23af6f7d6e94d2946bac0bee0a, top 20 of hybrid",
+  "split": "test",
+  "suite": "retrieval"
+}
