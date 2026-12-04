@@ -1,6 +1,12 @@
 from __future__ import annotations
 
+import os
+import secrets
+
 import pytest
+
+# a per-session signing key unless the environment (CI, .env) provides one
+os.environ.setdefault("ROOTLINE_JWT_SECRET", secrets.token_urlsafe(48))
 
 from rootline.retrieval import KnowledgeIndex, load_knowledge_base
 

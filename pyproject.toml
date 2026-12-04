@@ -28,7 +28,7 @@ ignore = ["UP042"]
 "scripts/build_eval_cases.py" = ["E501"]
 
 [tool.ruff.lint.flake8-bugbear]
-extend-immutable-calls = ["fastapi.Query"]
+extend-immutable-calls = ["fastapi.Query", "fastapi.Depends"]
 
 [tool.mypy]
 python_version = "3.11"

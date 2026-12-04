@@ -80,6 +80,11 @@ def authenticate(store: Any, username: str, password: str) -> UserRow:
     return row
 
 
+def get_user(store: Any, username: str) -> UserRow | None:
+    with store.Session() as s:
+        return s.get(UserRow, username)
+
+
 def issue_token(username: str, role: str, ttl: timedelta = TOKEN_TTL) -> str:
     now = datetime.now(UTC)
     return jwt.encode({"sub": username, "role": role, "iat": now, "exp": now + ttl}, jwt_secret(), algorithm=ALGORITHM)

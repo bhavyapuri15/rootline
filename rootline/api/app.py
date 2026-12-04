@@ -1,25 +1,45 @@
-"""FastAPI app: diagnose incidents, review reports, browse the knowledge base and agent runs.
+"""FastAPI app: diagnose incidents, review reports, browse the knowledge base, agent runs and jobs.
 
-Run: `uvicorn rootline.api.app:app` (the knowledge index is built on first start).
-All data served by this API is synthetic.
+Run: `uvicorn rootline.api.app:app` (or `make up`). All data served by this API is synthetic.
+
+- Versioned routes under /api/v1; /health and /metrics (Prometheus) stay at the root.
+- JWT bearer auth (POST /api/v1/auth/token): `engineer` diagnoses and reads; only `reviewer`
+  approves, edits or rejects reports, reads the audit log and runs background jobs. The reviewer
+  recorded on a decision is the authenticated user.
+- Rate limits per user (per client address for log-in) in Redis; uploads are validated for type,
+  size and content (rootline/service.py).
+- Each request gets an id (X-Request-ID), one JSON log line and a latency observation.
 """
 
 from __future__ import annotations
 
 import json
+import logging
 import threading
+import time
+import uuid
+from collections.abc import Callable
+from dataclasses import dataclass
 from typing import Any, Literal
 
-from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi import APIRouter, Depends, FastAPI, HTTPException, Query, Request, Response
 from fastapi.responses import JSONResponse
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 from pydantic import BaseModel, Field, ValidationError
 from starlette.concurrency import run_in_threadpool
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from rootline.agent import IncidentInput
+from rootline.auth import TOKEN_TTL, AuthError, authenticate, decode_token, get_user, issue_token
 from rootline.db.store import NotFoundError, ReviewConflictError
+from rootline.observability import HTTP_LATENCY, RATE_LIMITED, bound, configure_logging
+from rootline.ratelimit import RateLimiter
 from rootline.retrieval.guard import EvalLeakageError
 from rootline.service import MAX_UPLOAD_BYTES, MAX_UPLOADS, RootlineService, Upload, UploadError
+
+API = "/api/v1"
+log = logging.getLogger("rootline.api")
 
 MAX_REQUEST_BYTES = MAX_UPLOADS * MAX_UPLOAD_BYTES + 300_000
 
@@ -55,7 +75,6 @@ class BodySizeLimit:
 
 
 class ApproveRequest(BaseModel):
-    reviewer: str = Field(min_length=1, max_length=100)
     resolution: str = Field(min_length=1, max_length=4000)
     comment: str = Field(default="", max_length=4000)
     downtime_min: int | None = Field(default=None, ge=0, le=100_000)
@@ -67,8 +86,23 @@ class EditRequest(ApproveRequest):
 
 
 class RejectRequest(BaseModel):
-    reviewer: str = Field(min_length=1, max_length=100)
     comment: str = Field(min_length=1, max_length=4000)
+
+
+class TokenRequest(BaseModel):
+    username: str = Field(min_length=1, max_length=100)
+    password: str = Field(min_length=1, max_length=200)
+
+
+class JobRequest(BaseModel):
+    kind: Literal["ingest", "index", "train", "evaluate"]
+    params: dict[str, Any] = Field(default_factory=dict)
+
+
+@dataclass(frozen=True)
+class Principal:
+    username: str
+    role: str
 
 
 class DiagnoseResponse(BaseModel):
@@ -78,6 +112,8 @@ class DiagnoseResponse(BaseModel):
     report: dict[str, Any] | None = None
     retries: int
     latency_ms: float
+    awaiting_approval: bool = False
+    usage: dict[str, Any] = Field(default_factory=dict)
     synthetic_data: bool = True
 
 
@@ -88,13 +124,38 @@ def _split_symptoms(values: list[str]) -> list[str]:
     return out
 
 
-def create_app(service: RootlineService | None = None) -> FastAPI:
-    app = FastAPI(title="Rootline", version="0.1.0",
+def create_app(service: RootlineService | None = None, limiter: RateLimiter | None = None,
+               enqueue: Callable[..., str] | None = None, job_status: Callable[[str], dict[str, Any]] | None = None
+               ) -> FastAPI:
+    """`limiter`, `enqueue` and `job_status` default to Redis / RQ (tests pass their own)."""
+    app = FastAPI(title="Rootline", version="0.4.0",
                   description="Evidence-grounded decision support for industrial fault diagnosis. "
                               "Synthetic data prototype: suggestions only, a human approves every result.")
     app.add_middleware(BodySizeLimit)
-    state: dict[str, RootlineService] = {}
+    state: dict[str, Any] = {}
     lock = threading.Lock()
+    bearer = HTTPBearer(auto_error=False)
+
+    def rate_limiter() -> RateLimiter:
+        if "limiter" not in state:
+            state["limiter"] = limiter or RateLimiter()
+        return state["limiter"]
+
+    @app.middleware("http")
+    async def request_context(request: Request, call_next: Callable[[Request], Any]) -> Response:
+        rid = request.headers.get("x-request-id") or uuid.uuid4().hex[:16]
+        rid = "".join(ch for ch in rid if ch.isalnum() or ch in "-_")[:64] or uuid.uuid4().hex[:16]
+        start = time.perf_counter()
+        with bound(request_id=rid):
+            response = await call_next(request)
+            elapsed = time.perf_counter() - start
+            route = getattr(request.scope.get("route"), "path", "unmatched")
+            HTTP_LATENCY.labels(request.method, route, str(response.status_code)).observe(elapsed)
+            log.info("request", extra={"method": request.method, "route": route, "status": response.status_code,
+                                       "latency_ms": round(elapsed * 1000, 1),
+                                       "user": getattr(request.state, "user", None)})
+        response.headers["X-Request-ID"] = rid
+        return response
 
     def svc() -> RootlineService:
         if "svc" not in state:
@@ -127,13 +188,70 @@ def create_app(service: RootlineService | None = None) -> FastAPI:
     async def _value(_: Request, exc: ValueError) -> JSONResponse:
         return JSONResponse(status_code=422, content={"detail": str(exc)})
 
+    # ---- auth and rate limits ----------------------------------------------------------------------
+
+    def principal(request: Request, creds: HTTPAuthorizationCredentials | None = Depends(bearer)) -> Principal:
+        if creds is None or creds.scheme.lower() != "bearer":
+            raise HTTPException(401, "not authenticated", headers={"WWW-Authenticate": "Bearer"})
+        try:
+            claims = decode_token(creds.credentials)
+        except AuthError as exc:
+            raise HTTPException(401, str(exc), headers={"WWW-Authenticate": "Bearer"}) from exc
+        user = get_user(svc().store, claims["sub"])
+        if user is None or user.role != claims["role"]:      # deleted users and changed roles lose access
+            raise HTTPException(401, "token no longer valid", headers={"WWW-Authenticate": "Bearer"})
+        request.state.user = user.username
+        return Principal(user.username, user.role)
+
+    def rate_limit(scope: str, identity: str) -> None:
+        d = rate_limiter().hit(scope, identity)
+        if not d.allowed:
+            RATE_LIMITED.labels(scope).inc()
+            raise HTTPException(429, f"rate limit of {d.limit} requests per minute reached",
+                                headers={"Retry-After": str(d.retry_after_s)})
+
+    def user(p: Principal = Depends(principal)) -> Principal:
+        rate_limit("api", p.username)
+        return p
+
+    def reviewer(p: Principal = Depends(user)) -> Principal:
+        if p.role != "reviewer":
+            raise HTTPException(403, "only a reviewer can do this")
+        return p
+
+    # dependencies as defaults: closures cannot be resolved from string annotations
+    as_user, as_reviewer = Depends(user), Depends(reviewer)
+
+    # ---- operations ----------------------------------------------------------------------------------
+
     @app.get("/health")
     def health() -> dict[str, Any]:
         s = svc()
         return {"status": "ok", "synthetic_data": True, "chunks": len(s.index.chunks), "components": s.components}
 
-    @app.post("/diagnose", response_model=DiagnoseResponse)
-    async def diagnose(request: Request) -> DiagnoseResponse:
+    @app.get("/metrics", include_in_schema=False)
+    def metrics() -> Response:
+        return Response(generate_latest(), media_type=CONTENT_TYPE_LATEST)
+
+    v1 = APIRouter(prefix=API)
+
+    @v1.post("/auth/token")
+    def token(body: TokenRequest, request: Request) -> dict[str, Any]:
+        rate_limit("login", request.client.host if request.client else "?")
+        try:
+            row = authenticate(svc().store, body.username, body.password)
+        except AuthError as exc:
+            svc().store.audit(f"user:{body.username[:100]}", "login_failed", "user", body.username[:100], "auth")
+            raise HTTPException(401, "invalid username or password") from exc
+        return {"access_token": issue_token(row.username, row.role), "token_type": "bearer",
+                "expires_in": int(TOKEN_TTL.total_seconds()), "username": row.username, "role": row.role}
+
+    @v1.get("/auth/me")
+    def me(p: Principal = as_user) -> dict[str, str]:
+        return {"username": p.username, "role": p.role}
+
+    @v1.post("/diagnose", response_model=DiagnoseResponse)
+    async def diagnose(request: Request, p: Principal = as_user) -> DiagnoseResponse:
         """JSON body (IncidentInput), or multipart form with the same fields plus `files` uploads.
         Uploaded files are validated (type, size, content) and attached as untrusted text."""
         ctype = request.headers.get("content-type", "")
@@ -175,63 +293,67 @@ def create_app(service: RootlineService | None = None) -> FastAPI:
             incident = IncidentInput.model_validate(body)
         else:
             raise HTTPException(status_code=415, detail="use application/json or multipart/form-data")
-        result = await run_in_threadpool(svc().diagnose, incident, uploads)
+        rate_limit("diagnose", p.username)
+        result = await run_in_threadpool(svc().diagnose, incident, uploads, p.username)
         return DiagnoseResponse(run_id=result.run_id, outcome=result.outcome,
                                 follow_up_questions=result.follow_up_questions,
                                 report=result.report.model_dump(mode="json") if result.report else None,
-                                retries=result.retries, latency_ms=result.latency_ms)
+                                retries=result.retries, latency_ms=result.latency_ms,
+                                awaiting_approval=result.awaiting_approval, usage=result.usage)
 
-    @app.get("/reports")
-    def list_reports(status: str | None = None, limit: int = Query(100, ge=1, le=500)) -> list[dict[str, Any]]:
+    @v1.get("/reports")
+    def list_reports(p: Principal = as_user, status: str | None = None,
+                     limit: int = Query(100, ge=1, le=500)) -> list[dict[str, Any]]:
         return svc().store.list_reports(status=status, limit=limit)
 
-    @app.get("/reports/{report_id}")
-    def get_report(report_id: str) -> dict[str, Any]:
+    @v1.get("/reports/{report_id}")
+    def get_report(report_id: str, p: Principal = as_user) -> dict[str, Any]:
         return svc().get_report(report_id).model_dump(mode="json")
 
-    @app.post("/reports/{report_id}/approve")
-    def approve(report_id: str, body: ApproveRequest) -> dict[str, Any]:
+    @v1.post("/reports/{report_id}/approve")
+    def approve(report_id: str, body: ApproveRequest, p: Principal = as_reviewer) -> dict[str, Any]:
         """Confirm the agent's top suggested cause. Creates a trusted incident in the KB."""
-        return svc().review(report_id, "approve", body.reviewer, resolution=body.resolution, comment=body.comment,
+        return svc().review(report_id, "approve", p.username, resolution=body.resolution, comment=body.comment,
                             downtime_min=body.downtime_min)
 
-    @app.post("/reports/{report_id}/edit")
-    def edit(report_id: str, body: EditRequest) -> dict[str, Any]:
+    @v1.post("/reports/{report_id}/edit")
+    def edit(report_id: str, body: EditRequest, p: Principal = as_reviewer) -> dict[str, Any]:
         """Confirm a cause chosen or corrected by the reviewer. Creates a trusted incident in the KB."""
-        return svc().review(report_id, "edit", body.reviewer, resolution=body.resolution, comment=body.comment,
+        return svc().review(report_id, "edit", p.username, resolution=body.resolution, comment=body.comment,
                             downtime_min=body.downtime_min, confirmed_cause_id=body.confirmed_cause_id,
                             confirmed_cause=body.confirmed_cause)
 
-    @app.post("/reports/{report_id}/reject")
-    def reject(report_id: str, body: RejectRequest) -> dict[str, Any]:
+    @v1.post("/reports/{report_id}/reject")
+    def reject(report_id: str, body: RejectRequest, p: Principal = as_reviewer) -> dict[str, Any]:
         """Reject the report. Nothing is added to the knowledge base."""
-        return svc().review(report_id, "reject", body.reviewer, comment=body.comment)
+        return svc().review(report_id, "reject", p.username, comment=body.comment)
 
-    @app.get("/reports/{report_id}/feedback")
-    def feedback(report_id: str) -> list[dict[str, Any]]:
+    @v1.get("/reports/{report_id}/feedback")
+    def feedback(report_id: str, p: Principal = as_user) -> list[dict[str, Any]]:
         svc().get_report(report_id)
         return svc().store.list_feedback(report_id)
 
-    @app.get("/incidents")
-    def incidents(q: str | None = None, machine_id: str | None = None, error_code: str | None = None,
-                  root_cause_id: str | None = None, category: str | None = None, trusted: bool | None = None,
-                  limit: int = Query(200, ge=1, le=1000)) -> list[dict[str, Any]]:
+    @v1.get("/incidents")
+    def incidents(p: Principal = as_user, q: str | None = None, machine_id: str | None = None,
+                  error_code: str | None = None, root_cause_id: str | None = None, category: str | None = None,
+                  trusted: bool | None = None, limit: int = Query(200, ge=1, le=1000)) -> list[dict[str, Any]]:
         return svc().store.list_incidents(q=q, machine_id=machine_id, error_code=error_code,
                                           root_cause_id=root_cause_id, category=category, trusted=trusted,
                                           limit=limit)
 
-    @app.get("/documents")
-    def documents(doc_type: str | None = None, limit: int = Query(200, ge=1, le=1000)) -> list[dict[str, Any]]:
+    @v1.get("/documents")
+    def documents(p: Principal = as_user, doc_type: str | None = None,
+                  limit: int = Query(200, ge=1, le=1000)) -> list[dict[str, Any]]:
         return svc().store.list_documents(doc_type=doc_type, limit=limit)
 
-    @app.get("/search")
-    def search(q: str = Query(min_length=1, max_length=2000), k: int = Query(10, ge=1, le=50),
+    @v1.get("/search")
+    def search(p: Principal = as_user, q: str = Query(min_length=1, max_length=2000), k: int = Query(10, ge=1, le=50),
                doc_type: list[str] | None = Query(None),
                retriever: Literal["bm25", "vector", "hybrid"] = "hybrid") -> list[dict[str, Any]]:
         return svc().search_knowledge(q, k=k, doc_types=doc_type, retriever=retriever)
 
-    @app.get("/chunks/{chunk_id:path}")
-    def chunk(chunk_id: str) -> dict[str, Any]:
+    @v1.get("/chunks/{chunk_id:path}")
+    def chunk(chunk_id: str, p: Principal = as_user) -> dict[str, Any]:
         """The KB chunk behind a citation (text, source, section, page)."""
         c = svc().index.get(chunk_id)
         if c is None:
@@ -240,34 +362,54 @@ def create_app(service: RootlineService | None = None) -> FastAPI:
                 "label": c.citation.label(), "text": c.text,
                 "provenance": c.metadata.get("provenance"), "synthetic": True}
 
-    @app.get("/evaluations")
-    def evaluations() -> list[dict[str, Any]]:
+    @v1.get("/evaluations")
+    def evaluations(p: Principal = as_user) -> list[dict[str, Any]]:
         """Logged evaluation runs from eval/results/ (the only source of reported numbers)."""
         from rootline.evaluation import list_results
         return list_results()
 
-    @app.get("/evaluations/suites")
-    def evaluation_suites() -> list[dict[str, Any]]:
+    @v1.get("/evaluations/suites")
+    def evaluation_suites(p: Principal = as_user) -> list[dict[str, Any]]:
         """System-comparison runs written by `python -m eval.run` (eval/results/<timestamp>/)."""
         from rootline.benchmark.runner import list_suites
         return list_suites()
 
-    @app.get("/runs")
-    def runs(limit: int = Query(100, ge=1, le=500)) -> list[dict[str, Any]]:
+    @v1.get("/runs")
+    def runs(p: Principal = as_user, limit: int = Query(100, ge=1, le=500)) -> list[dict[str, Any]]:
         return svc().store.list_runs(limit=limit)
 
-    @app.get("/runs/{run_id}")
-    def run(run_id: str) -> dict[str, Any]:
+    @v1.get("/runs/{run_id}")
+    def run(run_id: str, p: Principal = as_user) -> dict[str, Any]:
         return svc().store.get_run(run_id)
 
-    @app.get("/audit")
-    def audit(entity_id: str | None = None, limit: int = Query(200, ge=1, le=1000)) -> list[dict[str, Any]]:
+    @v1.get("/audit")
+    def audit(p: Principal = as_reviewer, entity_id: str | None = None,
+              limit: int = Query(200, ge=1, le=1000)) -> list[dict[str, Any]]:
         return svc().store.list_audit(entity_id=entity_id, limit=limit)
 
+    @v1.post("/jobs", status_code=202)
+    def create_job(body: JobRequest, p: Principal = as_reviewer) -> dict[str, Any]:
+        """Queue an ingestion, indexing, training or evaluation job for the worker (reviewers only)."""
+        from rootline import jobs
+
+        job_id = (enqueue or jobs.enqueue)(body.kind, body.params, p.username, store=svc().store)
+        return {"job_id": job_id, "kind": body.kind, "status": "queued"}
+
+    @v1.get("/jobs/{job_id}")
+    def get_job(job_id: str, p: Principal = as_reviewer) -> dict[str, Any]:
+        from rootline import jobs
+
+        try:
+            return (job_status or jobs.job_status)(job_id)
+        except KeyError:
+            raise NotFoundError(f"job {job_id} not found") from None
+
+    app.include_router(v1)
     return app
 
 
 def __getattr__(name: str) -> Any:  # lazy `app` for `uvicorn rootline.api.app:app`
     if name == "app":
+        configure_logging("api")
         return create_app()
     raise AttributeError(name)

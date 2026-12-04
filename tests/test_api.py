@@ -1,17 +1,24 @@
-"""Step 4 (Postgres since Phase 4): knowledge base + FastAPI - approval gating, provenance, audit, upload validation."""
+"""Step 4 (Postgres, /api/v1 and JWT since Phase 4): knowledge base + FastAPI - approval gating, provenance,
+audit, upload validation. `client` calls /api/v1 as the reviewer j.doe; the role tests use others."""
 
 from __future__ import annotations
 
 import json
+import uuid
+from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import inspect
 
 from rootline.api.app import create_app
+from rootline.auth import create_user
 from rootline.config import EVAL_DIR
+from rootline.ratelimit import RateLimiter
 from rootline.retrieval import KnowledgeIndex
 from rootline.service import MAX_UPLOAD_BYTES, MAX_UPLOADS, RootlineService
+
+PASSWORDS = {"j.doe": "reviewer-pass-1", "e.ng": "engineer-pass-1"}
 
 # Written for these tests from the indicators in MAN-SPN section 3.3 (not from eval cases).
 SPRING = {
@@ -26,14 +33,51 @@ UNKNOWN = {"machine_id": "SRV-Y1", "error_code": "E-SRV-777", "description": "Dr
 REVIEW = {"reviewer": "j.doe", "resolution": "Replaced the disc spring stack; clamp force back to 20 kN."}
 
 
+class ApiClient(TestClient):
+    """Prefixes /api/v1 (except /health and /metrics) and sends the bearer token of `user`."""
+
+    def __init__(self, app: Any, token: str | None = None):
+        super().__init__(app, headers={"Authorization": f"Bearer {token}"} if token else None)
+
+    def request(self, method: str, url: Any, *args: Any, **kwargs: Any) -> Any:  # type: ignore[override]
+        if isinstance(url, str) and url.startswith("/") and not url.startswith(("/api/", "/health", "/metrics")):
+            url = "/api/v1" + url
+        return super().request(method, url, *args, **kwargs)
+
+
+def fresh_limiter() -> RateLimiter:
+    return RateLimiter(prefix=f"rootline:test:{uuid.uuid4().hex}",
+                       limits={"login": 1000, "diagnose": 1000, "api": 100_000})
+
+
 @pytest.fixture(scope="module")
 def service(pg_url_module, kb_chunks):
-    return RootlineService(url=pg_url_module, index=KnowledgeIndex(kb_chunks), use_llm=False)
+    svc = RootlineService(url=pg_url_module, index=KnowledgeIndex(kb_chunks), use_llm=False)
+    create_user(svc.store, "j.doe", "reviewer", PASSWORDS["j.doe"])
+    create_user(svc.store, "e.ng", "engineer", PASSWORDS["e.ng"])
+    yield svc
+    svc.close()
 
 
 @pytest.fixture(scope="module")
-def client(service):
-    return TestClient(create_app(service))
+def app(service):
+    return create_app(service, limiter=fresh_limiter())
+
+
+def login(app, username: str) -> str:
+    r = TestClient(app).post("/api/v1/auth/token", json={"username": username, "password": PASSWORDS[username]})
+    assert r.status_code == 200, r.text
+    return r.json()["access_token"]
+
+
+@pytest.fixture(scope="module")
+def client(app):
+    return ApiClient(app, login(app, "j.doe"))
+
+
+@pytest.fixture(scope="module")
+def engineer(app):
+    return ApiClient(app, login(app, "e.ng"))
 
 
 def diagnose(client, incident=SPRING) -> dict:
@@ -222,12 +266,108 @@ def test_edit_records_human_cause(client):
     assert client.get(f"/reports/{rid}/feedback").json()[0]["agreed_with_agent"] is False
 
 
-def test_review_input_validation(client):
+def test_review_input_validation(client, service):
     rid = diagnose(client)["report"]["incident_id"]
-    assert client.post(f"/reports/{rid}/approve", json={"reviewer": "j.doe"}).status_code == 422
-    assert client.post(f"/reports/{rid}/approve", json={**REVIEW, "reviewer": ""}).status_code == 422
-    assert client.post(f"/reports/{rid}/approve", json={**REVIEW, "reviewer": "   "}).status_code == 422
+    assert client.post(f"/reports/{rid}/approve", json={"reviewer": "j.doe"}).status_code == 422  # no resolution
+    # the reviewer is the authenticated user; the service still refuses a missing or blank name
+    for name in ("", "   "):
+        with pytest.raises(ValueError, match="reviewer is required"):
+            service.review(rid, "approve", name, resolution="x")
     assert client.get(f"/reports/{rid}").json()["status"] == "SUGGESTED"
+
+
+# --- authentication, roles and rate limits -----------------------------------------------------------
+
+def test_every_api_route_needs_a_token(app):
+    anon = ApiClient(app)
+    for method, path in (("GET", "/reports"), ("POST", "/diagnose"), ("GET", "/runs"), ("GET", "/search?q=x"),
+                         ("POST", "/reports/RPT-x/approve"), ("GET", "/audit"), ("POST", "/jobs")):
+        r = anon.request(method, path, json={})
+        assert r.status_code == 401 and r.headers["www-authenticate"] == "Bearer", (method, path)
+    assert ApiClient(app, "not-a-jwt").get("/reports").status_code == 401
+    assert anon.get("/health").status_code == 200 and anon.get("/metrics").status_code == 200
+
+
+def test_login_refuses_bad_passwords_and_audits(app, service):
+    r = TestClient(app).post("/api/v1/auth/token", json={"username": "j.doe", "password": "wrong-password"})
+    assert r.status_code == 401
+    assert TestClient(app).post("/api/v1/auth/token", json={"username": "nobody", "password": "x"}).status_code == 401
+    assert "login_failed" in [a["action"] for a in service.store.list_audit(entity_id="j.doe")]
+
+
+def test_only_reviewers_approve_edit_reject_and_see_the_audit_log(client, engineer):
+    out = engineer.post("/diagnose", json=SPRING)
+    assert out.status_code == 200                                         # engineers diagnose
+    rid = out.json()["report"]["incident_id"]
+    assert engineer.get(f"/reports/{rid}").status_code == 200              # and read
+    assert engineer.post(f"/reports/{rid}/approve", json=REVIEW).status_code == 403
+    assert engineer.post(f"/reports/{rid}/edit", json={**REVIEW, "confirmed_cause": "x"}).status_code == 403
+    assert engineer.post(f"/reports/{rid}/reject", json={"comment": "no"}).status_code == 403
+    assert engineer.get("/audit").status_code == 403
+    assert engineer.post("/jobs", json={"kind": "index", "params": {"corpus": "kb"}}).status_code == 403
+    assert client.get(f"/reports/{rid}").json()["status"] == "SUGGESTED"
+    run = client.get(f"/runs/{out.json()['run_id']}").json()
+    assert run["created_by"] == "e.ng" and run["awaiting_approval"] is True
+    # the decision is recorded under the token's user, whatever the body says
+    r = client.post(f"/reports/{rid}/approve", json={**REVIEW, "reviewer": "someone.else"})
+    assert r.status_code == 200 and r.json()["report"]["reviewed_by"] == "j.doe"
+
+
+def test_a_role_change_invalidates_old_tokens(app, service):
+    create_user(service.store, "temp.rev", "reviewer", "temp-pass-123")
+    token = TestClient(app).post("/api/v1/auth/token", json={"username": "temp.rev", "password": "temp-pass-123"}
+                                 ).json()["access_token"]
+    assert ApiClient(app, token).get("/audit").status_code == 200
+    create_user(service.store, "temp.rev", "engineer", "temp-pass-123", replace=True)
+    assert ApiClient(app, token).get("/audit").status_code == 401
+
+
+def test_rate_limits_return_429_with_retry_after(service):
+    app = create_app(service, limiter=RateLimiter(prefix=f"rootline:test:{uuid.uuid4().hex}",
+                                                  limits={"login": 2, "diagnose": 1, "api": 1000}))
+    anon = TestClient(app)
+    codes = [anon.post("/api/v1/auth/token", json={"username": "e.ng", "password": PASSWORDS["e.ng"]}).status_code
+             for _ in range(3)]
+    assert codes == [200, 200, 429]
+    token = login(create_app(service, limiter=fresh_limiter()), "e.ng")
+    eng = ApiClient(app, token)
+    assert eng.post("/diagnose", json=SPRING).status_code == 200
+    r = eng.post("/diagnose", json=SPRING)
+    assert r.status_code == 429 and 1 <= int(r.headers["retry-after"]) <= 60
+    assert eng.get("/reports").status_code == 200                       # other routes keep their own limit
+
+
+def test_requests_carry_an_id_and_are_measured(client):
+    r = client.get("/reports", headers={"X-Request-ID": "abc-123"})
+    assert r.headers["x-request-id"] == "abc-123"
+    assert client.get("/reports").headers["x-request-id"]
+    metrics = client.get("/metrics").text
+    assert 'rootline_http_request_duration_seconds_count{method="GET",route="/api/v1/reports",status="200"}' in metrics
+    assert "rootline_abstention_rate" in metrics and "rootline_llm_tokens_total" in metrics
+
+
+def test_jobs_endpoints_queue_and_report(service):
+    queued: list[tuple] = []
+
+    def enqueue(kind, params, requested_by, store=None):
+        from rootline.jobs import validate
+        queued.append((kind, validate(kind, dict(params)), requested_by))
+        return "job-1"
+
+    def status(job_id):
+        if job_id != "job-1":
+            raise KeyError(job_id)
+        return {"job_id": job_id, "status": "finished"}
+
+    app = create_app(service, limiter=fresh_limiter(), enqueue=enqueue, job_status=status)
+    rev = ApiClient(app, login(app, "j.doe"))
+    r = rev.post("/jobs", json={"kind": "evaluate", "params": {"suite": "logs"}})
+    assert r.status_code == 202 and r.json()["job_id"] == "job-1"
+    assert queued == [("evaluate", {"suite": "logs", "split": "dev"}, "j.doe")]
+    assert rev.post("/jobs", json={"kind": "evaluate", "params": {"suite": "nope"}}).status_code == 422
+    assert rev.post("/jobs", json={"kind": "shell", "params": {}}).status_code == 422
+    assert rev.get("/jobs/job-1").json()["status"] == "finished"
+    assert rev.get("/jobs/other").status_code == 404
 
 
 def test_abstained_report_needs_edit_not_approve(client):
@@ -275,6 +415,7 @@ def test_approved_incidents_survive_restart(client, service):
     chunk = restarted.index.get(inc["incident_id"])
     assert chunk is not None and chunk.metadata["provenance"] == inc["provenance"]
     assert restarted.store.get_report(rid).status.value == "CONFIRMED"
+    restarted.close()
 
 
 def test_chunk_lookup(client):
