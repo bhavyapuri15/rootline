@@ -146,7 +146,9 @@ def test_issue_rules_are_ground_truth_only():
     """The rules saw every tag, test included (C1): nothing outside rootline/datasets may use them,
     or the annotated tags, to predict, score as a baseline, build features or write prompts."""
     offenders = []
-    for path in [p for d in ("rootline", "eval", "app", "scripts") for p in (ROOT / d).rglob("*.py")]:
+    ui = [p for p in (ROOT / "web" / "src").rglob("*.ts*") if p.name != "schema.d.ts"]   # the web client
+    assert ui
+    for path in [p for d in ("rootline", "eval", "scripts") for p in (ROOT / d).rglob("*.py")] + ui:
         if (ROOT / "rootline" / "datasets") in path.parents:
             continue
         text = path.read_text(encoding="utf-8")

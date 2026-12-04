@@ -8,3 +8,6 @@ var
 .mypy_cache
 .ruff_cache
 eval/results
+web
+design
+docs

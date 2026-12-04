@@ -1,17 +1,18 @@
 PY ?= .venv/bin/python
 COMPOSE ?= docker compose
 
-.PHONY: test lint typecheck pytest services up up-tracing down seed
+.PHONY: test lint typecheck pytest services up up-tracing down seed web-check e2e screenshots
 
-# ruff, mypy and pytest; pytest needs Postgres and Redis (started here unless SKIP_SERVICES=1, as in CI
-# where they run as service containers)
-test: lint typecheck services pytest
+# ruff, mypy, pytest and the web client's checks; pytest needs Postgres and Redis (started here unless
+# SKIP_SERVICES=1, as in CI where they run as service containers). SKIP_WEB=1 leaves out the web client
+# (CI checks it in its own job).
+test: lint typecheck $(if $(SKIP_WEB),,web-check) services pytest
 
 lint:
 	$(PY) -m ruff check .
 
 typecheck:
-	$(PY) -m mypy rootline eval scripts app alembic
+	$(PY) -m mypy rootline eval scripts alembic
 
 pytest:
 	$(PY) -m pytest
@@ -21,7 +22,19 @@ ifndef SKIP_SERVICES
 	$(COMPOSE) up -d --wait postgres redis
 endif
 
-# the whole stack: api, worker, postgres, redis (secrets in .env; see .env.example)
+# web client (web/): lint, type check and component tests (installs node_modules on first use)
+web-check:
+	cd web && { test -d node_modules || npm ci; } && npm run lint && npm run typecheck && npm test
+
+# Playwright against the running stack (`make up` and the local model): a reviewer signs in, runs a
+# diagnosis and approves it. `screenshots` writes docs/screenshots/ the same way.
+e2e:
+	set -a && . ./.env && set +a && cd web && npx playwright install chromium && npm run e2e
+
+screenshots:
+	set -a && . ./.env && set +a && cd web && npx playwright install chromium && npm run screenshots
+
+# the whole stack: web (http://127.0.0.1:8080), api, worker, postgres, redis (secrets in .env; see .env.example)
 up:
 	$(COMPOSE) up -d --build --wait
 

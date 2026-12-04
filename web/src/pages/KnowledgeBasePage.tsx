@@ -6,15 +6,17 @@ import { Tabs, type TabItem } from '@/components/ui/Tabs'
 import { AuditHistory } from '@/features/kb/AuditHistory'
 import { Documents } from '@/features/kb/Documents'
 import { Incidents } from '@/features/kb/Incidents'
+import { Reports } from '@/features/kb/Reports'
 import { Search } from '@/features/kb/Search'
 
-type Tab = 'incidents' | 'documents' | 'search' | 'audit'
+type Tab = 'incidents' | 'reports' | 'documents' | 'search' | 'audit'
 
 export function KnowledgeBasePage() {
   const { isReviewer } = useAuth()
   const [tab, setTab] = useState<Tab>('incidents')
   const items: TabItem<Tab>[] = [
     { key: 'incidents', label: 'Incidents' },
+    { key: 'reports', label: 'Reports' },
     { key: 'documents', label: 'Documents' },
     { key: 'search', label: 'Search' },
     ...(isReviewer ? [{ key: 'audit' as const, label: 'Audit log' }] : []),
@@ -28,6 +30,7 @@ export function KnowledgeBasePage() {
       </p>
       <Tabs<Tab> label="Knowledge base views" items={items} value={tab} onChange={setTab}>
         {tab === 'incidents' && <Incidents />}
+        {tab === 'reports' && <Reports />}
         {tab === 'documents' && <Documents />}
         {tab === 'search' && <Search />}
         {tab === 'audit' && isReviewer && <AuditHistory limit={200} />}

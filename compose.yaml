@@ -1,4 +1,5 @@
-# Rootline services. `make up` starts api, worker, postgres and redis; `make up-tracing` adds Jaeger.
+# Rootline services. `make up` starts web, api, worker, postgres and redis; `make up-tracing` adds Jaeger.
+# The web client is served on http://127.0.0.1:8080 (nginx; /api is proxied to the api service).
 # Secrets come from .env (git-ignored; see .env.example). All data served is synthetic or public
 # research data (docs/DATASETS.md); the service is decision support only.
 name: rootline
@@ -67,6 +68,18 @@ services:
       redis: {condition: service_healthy}
       api: {condition: service_started}
     command: ["python", "-m", "rootline.worker"]
+
+  web:
+    build: ./web
+    image: rootline-web:dev
+    ports: ["127.0.0.1:8080:8080"]
+    depends_on:
+      api: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
 
   jaeger:
     image: jaegertracing/all-in-one:1.76.0

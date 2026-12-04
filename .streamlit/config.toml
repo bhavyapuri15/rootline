@@ -1,6 +1,0 @@
-[browser]
-gatherUsageStats = false
-
-[server]
-address = "localhost"   # prototype: not exposed on the network
-maxUploadSize = 1       # MB per file, the same limit the API enforces
