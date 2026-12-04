@@ -409,3 +409,22 @@ def test_task_agent_signals_retries_and_untrusted_wrapping(raw_d1_d4):
         assert out.supported == ["MN-1"] and out.verification_pass_rate == 1.0 and out.retries == 0
     else:
         assert out.supported == [] and out.verification_pass_rate == 0.0 and out.retries == 2
+    assert out.calibrated_confidence is None and out.abstained is None       # no calibrator given
+
+
+def test_task_agent_calibrate_node_matches_the_calibrator(raw_d1_d4):
+    """The graph's calibrate node gives the P(correct) of the M4 calibrator on the outcome's signals,
+    and abstains below 0.5 (D32)."""
+    task = IssueTypeTask()
+    item = task.items("dev")[0]
+    kb = [Chunk(chunk_id="MN-1", text="Problem: OIL LEAK AT GASKET\nAction: REPLACED", source="t",
+                doc_type="record", metadata={"issue_type": "leak"}),
+          Chunk(chunk_id="MN-2", text="Problem: CRACKED BAFFLE\nAction: REPAIRED", source="t",
+                doc_type="record", metadata={"issue_type": "crack"})]
+    llm = ScriptedLLM(lambda system, user: json.dumps({"issue_type": item.gold, "evidence": ["MN-1"]}))
+    for coef, intercept in (([1.0, 1.0, 1.0], 3.0), ([1.0, 1.0, 1.0], -9.0)):
+        cal = Calibrator(np.zeros(3), np.ones(3), np.asarray(coef), intercept)
+        out = TaskAgent(task, KnowledgeIndex(kb), llm, k=2, calibrator=cal).run(item)
+        x = np.asarray([[out.verification_pass_rate, out.retrieval_margin, out.self_consistency]])
+        assert out.calibrated_confidence == pytest.approx(float(cal.predict(x)[0]))
+        assert out.abstained is (out.calibrated_confidence < 0.5)

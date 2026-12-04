@@ -44,6 +44,7 @@ from eval.suites.common import (
     manifests,
     mean_stat,
     ratio_stat,
+    stratified_sample,
     write_run,
 )
 from rootline.agent.task_agent import SAMPLE_TEMPERATURE, SAMPLES, Item, TaskAgent, build_task
@@ -79,12 +80,38 @@ def variants(dataset: str) -> list[Variant]:
     ]
 
 
-def _index(task: Any, embedder: str, rerank: bool) -> Any:
+def _index(task: Any, embedder: str, rerank: bool, engine: Any = None) -> Any:
+    """In-memory index, or (engine given) the Postgres index of the same chunks (Phase 4 stack)."""
     from rootline.retrieval.rerank import CrossEncoderReranker
     from rootline.retrieval.retrievers import Embedder, KnowledgeIndex
 
     emb = Embedder(str(FINETUNED_RETRIEVER_DIR)) if embedder == "finetuned" else Embedder()
-    return KnowledgeIndex(task.knowledge_base(), embedder=emb, reranker=CrossEncoderReranker() if rerank else None)
+    reranker = CrossEncoderReranker() if rerank else None
+    if engine is None:
+        return KnowledgeIndex(task.knowledge_base(), embedder=emb, reranker=reranker)
+    from rootline.retrieval.pg import PgKnowledgeIndex
+
+    return PgKnowledgeIndex(engine, _pg_corpus(task), embedder=emb, embedder_name=embedder, reranker=reranker)
+
+
+def _pg_corpus(task: Any) -> str:
+    return f"eval-{task.name}-kb"
+
+
+def _postgres(task: Any) -> Any:
+    """The task's train-only knowledge base written to Postgres, in the order of the in-memory index."""
+    from sqlalchemy import create_engine
+
+    from rootline.config import db_url
+    from rootline.db.migrate import upgrade
+    from rootline.retrieval.pg import build_corpus
+
+    url = db_url()
+    upgrade(url)
+    engine = create_engine(url, pool_pre_ping=True)
+    build_corpus(engine, _pg_corpus(task), task.knowledge_base(), ["base", "finetuned"],
+                 f"{task.name} train knowledge base for the {task.name} suite", provenance=f"eval:{task.name}:train")
+    return engine
 
 
 def score_row(task: Any, index: Any, item: Item, row: dict[str, Any]) -> dict[str, Any]:
@@ -103,8 +130,9 @@ def score_row(task: Any, index: Any, item: Item, row: dict[str, Any]) -> dict[st
 
 
 def run_variant(task: Any, index: Any, llm: Any, v: Variant, items: Sequence[Item], workers: int,
-                progress: Callable[[str], None]) -> list[dict[str, Any]]:
-    agent = TaskAgent(task, index, llm, retriever=v.retriever, max_retries=v.max_retries, samples=v.samples)
+                progress: Callable[[str], None], calibrator: Any = None) -> list[dict[str, Any]]:
+    agent = TaskAgent(task, index, llm, retriever=v.retriever, max_retries=v.max_retries, samples=v.samples,
+                      calibrator=calibrator if v.name == "agent" else None)
     done, lock = 0, threading.Lock()
 
     def one(item: Item) -> dict[str, Any]:
@@ -229,23 +257,33 @@ def deltas(by: dict[str, list[dict[str, Any]]], base: str = "agent") -> dict[str
 
 
 def run(suite: str, split: str = "test", limit: int | None = None, systems: Sequence[str] | None = None,
-        workers: int = 1, progress: Callable[[str], None] = print) -> Any:
+        workers: int = 1, progress: Callable[[str], None] = print, backend: str = "memory",
+        subsample: int | None = None) -> Any:
+    """`subsample`: a stratified subsample (by gold label, seed 0) of the fixed sample (behaviour checks);
+    `backend`: the in-memory index or the Postgres index (pgvector HNSW, SQL BM25) of the same chunks."""
+    if backend not in ("memory", "postgres"):
+        raise ValueError("backend must be memory or postgres")
     dataset, n_sample = SUITES[suite]
     task = build_task(dataset)
     all_items = task.items(split)
-    items = [all_items[i] for i in fixed_sample(len(all_items), n_sample, seed=0)][:limit]
+    items = [all_items[i] for i in fixed_sample(len(all_items), n_sample, seed=0)]
+    if subsample:
+        items = [items[i] for i in stratified_sample([it.gold for it in items], subsample, seed=0)]
+    items = items[:limit]
     chosen = [v for v in variants(dataset) if systems is None or v.name in systems]
     artefacts = {"retriever": check_retriever(),     # fail before any model call if a file changed
                  "calibrator": check_calibrator(dataset) if any(v.name == "agent" for v in chosen) else None}
     llm, llm_cfg = llm_client()
+    engine = _postgres(task) if backend == "postgres" else None
+    calibrator = Calibrator.load(dataset) if any(v.name == "agent" for v in chosen) else None
     indexes: dict[tuple[str, bool], Any] = {}
     by: dict[str, list[dict[str, Any]]] = {}
     for v in chosen:
         key = (v.embedder, v.retriever == "hybrid_rerank")
         if key not in indexes:
-            indexes[key] = _index(task, *key)
+            indexes[key] = _index(task, *key, engine=engine)
         t0 = time.perf_counter()
-        by[v.name] = run_variant(task, indexes[key], llm, v, items, workers, progress)
+        by[v.name] = run_variant(task, indexes[key], llm, v, items, workers, progress, calibrator)
         progress(f"{suite} {v.name}: accuracy {np.mean([r['correct'] for r in by[v.name]]):.3f} "
                  f"in {time.perf_counter() - t0:.0f}s")
     metrics: dict[str, Any] = {"dataset": dataset, "items": len(items),
@@ -253,7 +291,11 @@ def run(suite: str, split: str = "test", limit: int | None = None, systems: Sequ
     if "agent" in by:
         metrics["agent_calibration"] = calibration_metrics(by["agent"], Calibrator.load(dataset))
         metrics["deltas"] = deltas(by)
-    config = {"dataset": dataset, "sample": {"n": n_sample, "seed": 0, "limit": limit, "of": len(all_items)},
+    if engine is not None:
+        engine.dispose()
+    config = {"dataset": dataset, "sample": {"n": n_sample, "seed": 0, "limit": limit, "of": len(all_items),
+                                             "stratified_subsample": subsample},
+              "backend": backend,
               "item_ids": [it.id for it in items], "manifest_sha256": manifests(dataset),
               "systems": {v.name: v.__dict__ for v in chosen}, "llm": {**llm_cfg, "samples": SAMPLES,
                                                                        "sample_temperature": SAMPLE_TEMPERATURE,

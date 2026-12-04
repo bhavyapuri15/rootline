@@ -31,20 +31,26 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--price-in", type=float, default=0.0, help="USD per million prompt tokens (safety suite)")
     ap.add_argument("--price-out", type=float, default=0.0, help="USD per million completion tokens (safety suite)")
     ap.add_argument("--backend", choices=["memory", "postgres"], default="memory",
-                    help="retrieval suite: in-memory index or the Postgres store")
+                    help="retrieval, diagnosis, failure: in-memory index or the Postgres store")
     ap.add_argument("--lexical", choices=["bm25", "fts"], default="bm25",
                     help="retrieval suite, postgres backend: lexical leg of the hybrid")
+    ap.add_argument("--subsample", type=int, help="diagnosis / failure: a stratified subsample (by label, seed 0) "
+                                                  "of the fixed sample")
+    ap.add_argument("--out", help="log runs here instead of eval/results (check runs)")
     args = ap.parse_args(argv)
+    if args.out:
+        import os
+        os.environ["EVAL_RESULTS_DIR"] = str(Path(args.out).resolve())
     systems = args.systems.split(",") if args.systems else None
     for suite in SUITES if args.suite == "all" else (args.suite,):
         out = run_one(suite, args.split, args.limit, systems, args.workers, args.price_in, args.price_out,
-                      args.backend, args.lexical)
+                      args.backend, args.lexical, args.subsample)
         print(f"wrote {out}")
 
 
 def run_one(suite: str, split: str = "test", limit: int | None = None, systems: list[str] | None = None,
             workers: int = 1, price_in: float = 0.0, price_out: float = 0.0, backend: str = "memory",
-            lexical: str = "bm25") -> Path:
+            lexical: str = "bm25", subsample: int | None = None) -> Path:
     """Run one suite and return its run directory (also used by the worker's evaluation jobs)."""
     if suite not in SUITES:
         raise ValueError(f"unknown suite {suite!r}")
@@ -53,7 +59,7 @@ def run_one(suite: str, split: str = "test", limit: int | None = None, systems: 
         return Path(retrieval.run(split, limit, backend=backend, lexical=lexical))
     if suite in ("diagnosis", "failure"):
         from eval.suites import tasks
-        return Path(tasks.run(suite, split, limit, systems, workers))
+        return Path(tasks.run(suite, split, limit, systems, workers, backend=backend, subsample=subsample))
     if suite == "extraction":
         from eval.suites import extraction
         return Path(extraction.run(split, limit, systems, workers))

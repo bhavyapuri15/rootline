@@ -257,3 +257,17 @@ def test_analysis_counts_d1_agent_errors(tmp_path: Path):
     assert out["errors_shown"] == 1                       # 0.8 >= 0.5 shown, 0.3 abstained
     assert out["errors_all_cited_carry_predicted_label"] == 1
     assert out["gold_counts_of_errors"] == {"leak": 1, "other": 1}
+
+
+def test_stratified_subsample_is_proportional_fixed_and_covers_every_label():
+    from collections import Counter
+
+    from eval.suites.common import stratified_sample
+
+    labels = ["a"] * 60 + ["b"] * 30 + ["c"] * 9 + ["d"] * 1
+    pick = stratified_sample(labels, 20, seed=0)
+    assert pick == stratified_sample(labels, 20, seed=0) == sorted(pick) and len(set(pick)) == 20
+    assert Counter(labels[i] for i in pick) == {"a": 12, "b": 6, "c": 1, "d": 1}   # largest remainder, min 1
+    assert stratified_sample(labels, 20, seed=1) != pick
+    with pytest.raises(ValueError):
+        stratified_sample(labels, 3, seed=0)                                        # fewer than the labels

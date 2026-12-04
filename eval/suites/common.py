@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import platform
 import sys
 from collections.abc import Callable, Sequence
@@ -36,10 +37,19 @@ NOTICE = ("Real-world public datasets D1-D4 (docs/DATASETS.md) and the synthetic
           "Trained components were fitted on train and selected on dev; this run reads the split named below.")
 
 
+def results_root() -> Path:
+    """eval/results, or EVAL_RESULTS_DIR (`python -m eval.run --out`: check runs kept apart from the
+    reported runs that the systems and analysis suites read)."""
+    override = os.getenv("EVAL_RESULTS_DIR")
+    return Path(override) if override else RESULTS_DIR
+
+
 def write_run(suite: str, split: str, config: dict[str, Any], metrics: dict[str, Any],
-              outputs: dict[str, list[dict[str, Any]]] | None = None, root: Path = RESULTS_DIR) -> Path:
+              outputs: dict[str, list[dict[str, Any]]] | None = None, root: Path | None = None) -> Path:
     from rootline.benchmark.runner import code_fingerprint
     from rootline.evaluation import _git_commit
+
+    root = root if root is not None else results_root()
 
     now = datetime.now(UTC)
     out = root / f"{suite}_{split}_{now.strftime('%Y%m%dT%H%M%SZ')}"
@@ -61,6 +71,31 @@ def write_run(suite: str, split: str, config: dict[str, Any], metrics: dict[str,
 def latest_suite_run(suite: str, split: str = "test", root: Path = RESULTS_DIR) -> Path | None:
     runs = sorted(p for p in root.glob(f"{suite}_{split}_*") if (p / "metrics.json").exists())
     return runs[-1] if runs else None
+
+
+def stratified_sample(labels: Sequence[str], n: int, seed: int = 0) -> list[int]:
+    """Positions of n items drawn per label in proportion to its share (largest remainder, at least
+    one per label), with numpy default_rng(seed); returned in the original order."""
+    by: dict[str, list[int]] = {}
+    for i, lab in enumerate(labels):
+        by.setdefault(lab, []).append(i)
+    if n < len(by) or n > len(labels):
+        raise ValueError(f"cannot draw {n} items over {len(by)} labels from {len(labels)}")
+    exact = {lab: n * len(ix) / len(labels) for lab, ix in by.items()}
+    alloc = {lab: max(1, int(q)) for lab, q in exact.items()}
+    order = sorted(by, key=lambda lab: (-(exact[lab] - int(exact[lab])), lab))
+    i = 0
+    while sum(alloc.values()) < n:
+        lab = order[i % len(order)]
+        if alloc[lab] < len(by[lab]):
+            alloc[lab] += 1
+        i += 1
+    while sum(alloc.values()) > n:           # minimum-one bumps can overshoot: trim the largest groups
+        lab = max((lab for lab in alloc if alloc[lab] > 1), key=lambda lab: (alloc[lab] - exact[lab], lab))
+        alloc[lab] -= 1
+    rng = np.random.default_rng(seed)
+    picked = [int(j) for lab in sorted(by) for j in rng.choice(by[lab], size=alloc[lab], replace=False)]
+    return sorted(picked)
 
 
 def fixed_sample(n_total: int, n: int | None, seed: int = 0) -> list[int]:
