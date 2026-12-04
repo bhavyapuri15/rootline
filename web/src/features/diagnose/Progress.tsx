@@ -10,7 +10,7 @@ export function Progress({ events, running }: { events: StreamedTraceEvent[]; ru
   const last = steps[steps.length - 1]
   return (
     <Card aria-labelledby="progress-title">
-      <CardHeader id="progress-title" title="Agent progress" aside={steps.length ? `${steps.length} steps · ${calls} calls` : undefined} />
+      <CardHeader id="progress-title" title="Agent progress" aside={steps.length ? `${steps.length} steps` : undefined} />
       {!steps.length && !running ? (
         <p className="text-xs text-slate-500">Each step of the agent appears here as it finishes.</p>
       ) : (
@@ -45,6 +45,7 @@ export function Progress({ events, running }: { events: StreamedTraceEvent[]; ru
           )}
         </ol>
       )}
+      {calls > 0 && <p className="mt-3 border-t border-slate-100 pt-2 font-mono text-micro text-slate-500">{calls} tool and model calls</p>}
       <p role="status" aria-live="polite" className="sr-only">
         {running ? (last ? `Finished ${last.name}` : 'Diagnosis started') : steps.length ? 'Diagnosis finished' : ''}
       </p>

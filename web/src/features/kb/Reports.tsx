@@ -48,7 +48,7 @@ export function Reports() {
             {q.data.map((r) => (
               <tr key={r.incident_id} className="hover:bg-slate-50">
                 <Td>
-                  <Link to={`/diagnose?report=${encodeURIComponent(r.incident_id)}`} className="font-mono font-medium text-primary hover:underline">
+                  <Link to={`/diagnose?report=${encodeURIComponent(r.incident_id)}`} className="whitespace-nowrap font-mono font-medium text-primary hover:underline">
                     {r.incident_id}
                   </Link>
                 </Td>

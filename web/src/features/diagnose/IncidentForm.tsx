@@ -49,12 +49,12 @@ export function IncidentForm({ draft, files, running, onChange, onFiles, onSubmi
     <Card aria-labelledby="incident-title" className="lg:col-span-4">
       <CardHeader id="incident-title" title="Incident" aside="INPUT" />
       <form className="space-y-4" onSubmit={submit}>
-        <Button variant="ghost" size="sm" className="-mt-1 px-0 text-primary hover:bg-transparent hover:underline" onClick={() => {
+        <button type="button" className="-mt-1 text-xs font-medium text-primary hover:underline" onClick={() => {
           onChange(EXAMPLE_DRAFT)
           setFileError(null)
         }}>
           Fill in a synthetic example
-        </Button>
+        </button>
         <div className="grid grid-cols-2 gap-3">
           <TextField label="Machine ID" mono value={draft.machine_id} onChange={(e) => set('machine_id', e.target.value)} placeholder="e.g. HYD-PR-01" maxLength={64} />
           <TextField label="Error code" mono value={draft.error_code} onChange={(e) => set('error_code', e.target.value)} placeholder="e.g. E-HYD-201" maxLength={32} />

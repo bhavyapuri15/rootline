@@ -24,5 +24,5 @@ export function Th({ className, numeric, ...rest }: ThHTMLAttributes<HTMLTableCe
 }
 
 export function Td({ className, numeric, mono, ...rest }: TdHTMLAttributes<HTMLTableCellElement> & { numeric?: boolean; mono?: boolean }) {
-  return <td className={cn('h-row border-b border-slate-100 px-3 py-1.5 align-middle text-slate-700', numeric && 'text-right font-mono tabular-nums', mono && 'font-mono', className)} {...rest} />
+  return <td className={cn('h-row border-b border-slate-100 px-3 py-1.5 align-middle text-slate-700', (numeric || mono) && 'whitespace-nowrap', numeric && 'text-right font-mono tabular-nums', mono && 'font-mono', className)} {...rest} />
 }

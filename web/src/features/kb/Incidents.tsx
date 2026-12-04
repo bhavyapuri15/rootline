@@ -22,12 +22,15 @@ interface Filters {
   trusted: '' | 'true' | 'false'
 }
 
+const PAGE = 25
+
 const NONE: Filters = { q: '', machine_id: '', error_code: '', root_cause_id: '', category: '', trusted: '' }
 
 export function Incidents() {
   const [form, setForm] = useState<Filters>(NONE)
   const [filters, setFilters] = useState<Filters>(NONE)
   const [selected, setSelected] = useState<Incident | null>(null)
+  const [shown, setShown] = useState(PAGE)
   const query = Object.fromEntries(
     Object.entries(filters)
       .filter(([, v]) => v !== '')
@@ -41,6 +44,7 @@ export function Incidents() {
   function apply(e: FormEvent) {
     e.preventDefault()
     setFilters(form)
+    setShown(PAGE)
   }
 
   return (
@@ -79,7 +83,7 @@ export function Incidents() {
           {q.data && q.data.length > 0 && (
             <>
               <p className="mb-2 text-xs text-slate-500" aria-live="polite">
-                {q.data.length} incidents
+                {q.data.length} incidents{q.data.length > shown ? ` · showing ${shown}` : ''}
               </p>
               <Table caption="Incidents in the knowledge base">
                 <thead>
@@ -94,10 +98,10 @@ export function Incidents() {
                   </tr>
                 </thead>
                 <tbody>
-                  {q.data.map((inc) => (
+                  {q.data.slice(0, shown).map((inc) => (
                     <tr key={inc.incident_id} className={selected?.incident_id === inc.incident_id ? 'bg-primary/5' : 'hover:bg-slate-50'}>
-                      <Td>
-                        <button type="button" className="font-mono font-medium text-primary hover:underline" onClick={() => setSelected(inc)} aria-label={`Show incident ${inc.incident_id}`}>
+                      <Td className="whitespace-nowrap">
+                        <button type="button" className="whitespace-nowrap font-mono font-medium text-primary hover:underline" onClick={() => setSelected(inc)} aria-label={`Show incident ${inc.incident_id}`}>
                           {inc.incident_id}
                         </button>
                       </Td>
@@ -113,6 +117,11 @@ export function Incidents() {
                   ))}
                 </tbody>
               </Table>
+              {q.data.length > shown && (
+                <Button size="sm" variant="secondary" className="mt-3" onClick={() => setShown((n) => n + PAGE)}>
+                  Show {Math.min(PAGE, q.data.length - shown)} more
+                </Button>
+              )}
             </>
           )}
         </div>
@@ -124,7 +133,7 @@ export function Incidents() {
 
 function IncidentDetail({ incident: inc, onClose }: { incident: Incident; onClose: () => void }) {
   return (
-    <Card aria-labelledby="incident-detail" className="xl:col-span-5">
+    <Card aria-labelledby="incident-detail" className="xl:sticky xl:top-4 xl:col-span-5">
       <CardHeader
         id="incident-detail"
         title={<span className="font-mono normal-case tracking-normal">{inc.incident_id}</span>}
@@ -164,11 +173,11 @@ function IncidentDetail({ incident: inc, onClose }: { incident: Incident; onClos
           <dt className="text-slate-500">Added</dt>
           <dd className="font-mono">{formatDate(inc.created_at)}</dd>
         </dl>
-        {inc.symptoms.length > 0 && (
+        {(inc.symptoms ?? []).length > 0 && (
           <div>
             <SubHeading>Symptoms</SubHeading>
             <ul className="list-inside list-disc space-y-0.5 text-slate-700">
-              {inc.symptoms.map((s, i) => (
+              {(inc.symptoms ?? []).map((s, i) => (
                 <li key={i}>{s}</li>
               ))}
             </ul>
