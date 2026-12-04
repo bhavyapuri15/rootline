@@ -114,10 +114,13 @@ class PgBM25Retriever(_PgLeg):
         where, params = self._type_filter(doc_types)
         avgdl = self.index.stats()["avgdl"] or 1.0
         sql = text(f"""
-            WITH q(term, qtf) AS (SELECT * FROM unnest(CAST(:terms AS text[]), CAST(:qtf AS int[])))
+            WITH q(term, qtf, pos) AS (
+                SELECT * FROM unnest(CAST(:terms AS text[]), CAST(:qtf AS int[])) WITH ORDINALITY)
+            -- the float sum runs in query-term order whatever plan is chosen, so equal documents get
+            -- bit-identical scores and ties are cut by insertion order (docs/DECISIONS.md D35)
             SELECT c.id, c.chunk,
                    SUM(q.qtf * i.idf * (t.tf * (:k1 + 1.0))
-                       / (t.tf + :k1 * (1.0 - :b + :b * c.n_tokens / :avgdl))) AS score
+                       / (t.tf + :k1 * (1.0 - :b + :b * c.n_tokens / :avgdl)) ORDER BY q.pos) AS score
             FROM q
             JOIN kb_terms t ON t.corpus = :corpus AND t.term = q.term
             JOIN kb_term_idf i ON i.corpus = :corpus AND i.term = q.term

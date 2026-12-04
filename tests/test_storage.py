@@ -66,6 +66,40 @@ def test_full_text_leg_matches_codes_and_ignores_unknown_terms(engine):
     assert fts_query("the E-SPN-115 alarm; DROP TABLE x") == "e-spn-115 | e | spn | 115 | alarm | drop | table | x"
 
 
+def test_bm25_ranking_does_not_depend_on_the_query_plan(pg_url):
+    """Exact BM25 ties (duplicate records) must stay exact whatever aggregate the planner picks, so they
+    are cut by insertion order: the float sum over query terms has a fixed order."""
+    from sqlalchemy import event
+
+    from rootline.retrieval.pg import build_corpus
+
+    words = ("spindle clamp force drawbar spring taper pull stud gauge seal leak hose fitting pump pressure "
+             "valve relief filter coolant belt tension motor bearing noise vibration").split()
+    texts = [" ".join(words[(i * 7 + j * 3) % len(words)] for j in range(4 + i % 9)) for i in range(60)]
+    chunks = [Chunk(chunk_id=f"T-{i:03d}", text=texts[i % 30], source="test", doc_type="record") for i in range(60)]
+    query = " ".join(words)                                   # every term: long sums, many duplicate ties
+    runs = {}
+    for name, setting in (("hash", "SET enable_hashagg = on"), ("sort", "SET enable_hashagg = off")):
+        eng = create_engine(pg_url)
+
+        @event.listens_for(eng, "connect")
+        def _plan(dbapi_conn, _record, setting=setting):
+            with dbapi_conn.cursor() as cur:
+                cur.execute(setting)
+            dbapi_conn.commit()
+
+        if name == "hash":
+            build_corpus(eng, "plan-test", chunks, [], "plan independence test", provenance="test")
+        hits = PgKnowledgeIndex(eng, "plan-test").search(query, k=60, retriever="bm25")
+        runs[name] = [(h.chunk_id, h.score) for h in hits]
+        eng.dispose()
+    assert runs["hash"] == runs["sort"]                      # same order and bit-identical scores
+    score = dict(runs["hash"])
+    assert all(score[f"T-{i:03d}"] == score[f"T-{i + 30:03d}"] for i in range(30))   # duplicates tie exactly
+    order = [cid for cid, _ in runs["hash"]]
+    assert all(order.index(f"T-{i:03d}") < order.index(f"T-{i + 30:03d}") for i in range(30))  # insertion order
+
+
 def test_bm25_idf_follows_rank_bm25():
     from rank_bm25 import BM25Okapi
 
