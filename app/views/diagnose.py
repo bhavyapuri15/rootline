@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 import streamlit as st
-from common import banner, call, catalog, code, error_text, md, render_report
+from common import banner, call, catalog, code, error_text, is_reviewer, md, render_report
 
 from rootline.agent.graph import FOLLOW_UP
 
@@ -112,10 +112,12 @@ elif result and result["report"]:
     st.subheader("Your review")
     if rep["status"] not in ("SUGGESTED", "ABSTAINED"):
         st.info("This report has been reviewed.")
+    elif not is_reviewer():
+        st.info("Waiting for a reviewer: only users with the reviewer role can approve, edit or reject a report.")
     else:
         st.caption("Approve or edit to record the confirmed cause: the incident then becomes trusted evidence "
                    "for future diagnoses. Reject to discard it. Every decision is audited.")
-        reviewer = st.text_input("Your name", key="reviewer")
+        st.caption(f"Reviewing as **{md(ss['username'])}**.")
         resolution = st.text_area("Resolution (what was done)", key="resolution", height=70)
         comment = st.text_input("Comment / reason", key="comment")
         cause_ids = [rc["root_cause_id"] for rc in catalog()["root_causes"]]
@@ -125,10 +127,9 @@ elif result and result["report"]:
         with tab_a:
             if top:
                 st.write(f"Confirm the top suggestion **{md(top)}**.")
-                if st.button("Approve", type="primary", disabled=not reviewer):
+                if st.button("Approve", type="primary"):
                     ss.review_result = call("POST", f"/reports/{rep['incident_id']}/approve",
-                                            json={"reviewer": reviewer, "resolution": resolution,
-                                                  "comment": comment})
+                                            json={"resolution": resolution, "comment": comment})
             else:
                 st.write("There is no suggestion to approve. Use **Edit** to record the cause you found.")
         with tab_e:
@@ -136,17 +137,15 @@ elif result and result["report"]:
                                   index=(cause_ids.index(top) + 1) if top in cause_ids else 0,
                                   format_func=lambda c: c if c.startswith("(") else f"{c} — {descs[c]}")
             free = st.text_input("Cause description", value="" if choice.startswith("(") else descs.get(choice, ""))
-            if st.button("Save edited cause", type="primary", disabled=not reviewer):
+            if st.button("Save edited cause", type="primary"):
                 ss.review_result = call("POST", f"/reports/{rep['incident_id']}/edit", json={
-                    "reviewer": reviewer, "resolution": resolution, "comment": comment,
+                    "resolution": resolution, "comment": comment,
                     "confirmed_cause_id": None if choice.startswith("(") else choice,
                     "confirmed_cause": free or None})
         with tab_r:
-            if st.button("Reject", disabled=not reviewer):
+            if st.button("Reject"):
                 ss.review_result = call("POST", f"/reports/{rep['incident_id']}/reject",
-                                        json={"reviewer": reviewer, "comment": comment})
-        if not reviewer:
-            st.caption("Enter your name to enable the review buttons.")
+                                        json={"comment": comment})
 
     if ss.review_result:
         status, body = ss.review_result

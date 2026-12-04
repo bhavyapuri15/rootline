@@ -1,7 +1,8 @@
 """Shared UI pieces: the synthetic-data banner, the API client and report rendering.
 
-The UI talks to the Rootline API only. By default the API runs in-process; set ROOTLINE_API_URL
-(e.g. http://localhost:8000) to use a separately started `uvicorn rootline.api.app:app`.
+The UI talks to the Rootline API (/api/v1) only, signed in with a user's token (engineer or
+reviewer; only reviewers see the review controls). By default the API runs in-process; set
+ROOTLINE_API_URL (e.g. http://localhost:8000) to use a separately started API (`make up`).
 """
 
 from __future__ import annotations
@@ -50,7 +51,37 @@ def series() -> list[str]:
 
 
 def banner() -> None:
+    """The synthetic-data banner, then the sign-in gate: pages stop here until a user signs in."""
     st.warning(BANNER, icon="🧪")
+    sign_in()
+
+
+def sign_in() -> None:
+    ss = st.session_state
+    if ss.get("token"):
+        with st.sidebar:
+            st.caption(f"Signed in as **{md(ss['username'])}** ({md(ss['role'])})")
+            if st.button("Sign out", key="sign_out"):
+                for k in ("token", "username", "role"):
+                    ss.pop(k, None)
+                st.rerun()
+        return
+    st.subheader("Sign in")
+    with st.form("sign_in_form"):
+        username = st.text_input("Username", key="login_username")
+        password = st.text_input("Password", type="password", key="login_password")
+        submitted = st.form_submit_button("Sign in", type="primary")
+    if submitted:
+        status, body = call("POST", "/auth/token", json={"username": username, "password": password})
+        if status == 200:
+            ss.token, ss.username, ss.role = body["access_token"], body["username"], body["role"]
+            st.rerun()
+        st.error(error_text(body) if status != 401 else "Invalid username or password.")
+    st.stop()
+
+
+def is_reviewer() -> bool:
+    return st.session_state.get("role") == "reviewer"
 
 
 class Api:
@@ -71,6 +102,11 @@ class Api:
             self.mode = "in-process API"
 
     def request(self, method: str, path: str, **kwargs: Any) -> tuple[int, Any]:
+        if path.startswith("/") and not path.startswith(("/health", "/metrics", "/api/")):
+            path = "/api/v1" + path
+        token = st.session_state.get("token")
+        if token:
+            kwargs["headers"] = {**(kwargs.get("headers") or {}), "Authorization": f"Bearer {token}"}
         try:
             r = self._client.request(method, path, **kwargs)
         except Exception as exc:  # noqa: BLE001 - transport errors (API down, timeout) become a 503
@@ -79,6 +115,10 @@ class Api:
             body = r.json()
         except (ValueError, json.JSONDecodeError):
             body = {"detail": r.text}
+        if r.status_code == 401 and token:          # expired or revoked: sign in again
+            for k in ("token", "username", "role"):
+                st.session_state.pop(k, None)
+            body = {"detail": "your session has ended; please sign in again"}
         return r.status_code, body
 
     def get(self, path: str, **params: Any) -> Any:
