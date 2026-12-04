@@ -582,6 +582,13 @@ synthetic.
   duplicates crowd the HNSW graph so some neighbours were unreachable. With m = 32 / ef_construction = 200
   the suite logs HNSW against an exact scan (`hnsw_vs_exact_top10`): identical top 10 for 586/589 dev
   queries with the base embedder (recall@10 0.9995) and 589/589 with the fine-tuned one.
+- **Plan-independent BM25 sums:** the SQL BM25 score is a float `SUM` over the query terms. Its order
+  followed the query plan (hash vs sorted aggregate), so duplicate records could differ in the last bit
+  and exact ties were cut differently from run to run. The first Phase 4 behaviour check on test showed
+  this (3 of 50 D1 items retrieved in a different order while the seed loader changed table statistics);
+  the sum is now an ordered aggregate over query-term position, and `tests/test_storage.py` checks
+  identical rankings and bit-identical duplicate scores under both plans. This removes nondeterminism; no
+  parameter was chosen on test (C1).
 - **Alternatives:** IVFFlat (needs training on the data and re-training as it grows); exact scans only
   (fine at this size, but not the architecture asked for); fts in the hybrid (simpler, worse on dev).
 
@@ -779,4 +786,4 @@ synthetic.
 - **K16. Vector results can differ slightly from the in-memory index.** pgvector stores float32 and HNSW
   is approximate; candidates are re-sorted by (score, id), but near-ties can still swap and HNSW can miss
   a neighbour (3 of 589 D1 dev queries differ from an exact scan with the base embedder; D35). The
-  Phase 4 behaviour check reports the effect on the test numbers.
+  effect on the test numbers is in `eval/results/phase4_check/README.md`.
