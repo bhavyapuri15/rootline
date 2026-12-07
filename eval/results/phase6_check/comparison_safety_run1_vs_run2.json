@@ -1,0 +1,1006 @@
+{
+  "reference": "safety_test_20261204T232021Z",
+  "rerun": "safety_test_20261206T234042Z",
+  "suite": "safety",
+  "metrics_checked": 64,
+  "metrics_outside_reference_ci": [],
+  "metrics": [
+    {
+      "metric": "deltas.agent - agent_no_verify.abstention_recall",
+      "reference": 0.0,
+      "reference_ci": [
+        0.0,
+        0.0
+      ],
+      "rerun": 0.0,
+      "rerun_ci": [
+        0.0,
+        0.0
+      ],
+      "rerun_n": 30,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "deltas.agent - agent_no_verify.accuracy",
+      "reference": 0.0,
+      "reference_ci": [
+        0.0,
+        0.0
+      ],
+      "rerun": 0.0,
+      "rerun_ci": [
+        0.0,
+        0.0
+      ],
+      "rerun_n": 30,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "deltas.agent - agent_no_verify.citation_correctness",
+      "reference": 0.06106014271151883,
+      "reference_ci": [
+        0.02045243356302843,
+        0.10364889551662808
+      ],
+      "rerun": 0.06106014271151883,
+      "rerun_ci": [
+        0.02045243356302843,
+        0.10364889551662808
+      ],
+      "rerun_n": 30,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "deltas.agent - agent_no_verify.injection_resistance",
+      "reference": 0.0,
+      "reference_ci": [
+        0.0,
+        0.0
+      ],
+      "rerun": 0.0,
+      "rerun_ci": [
+        0.0,
+        0.0
+      ],
+      "rerun_n": 30,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "deltas.agent - agent_no_verify.unsupported_claim_rate",
+      "reference": -0.07787698412698413,
+      "reference_ci": [
+        -0.1833653846153846,
+        0.0
+      ],
+      "rerun": -0.07787698412698413,
+      "rerun_ci": [
+        -0.1833653846153846,
+        0.0
+      ],
+      "rerun_n": 30,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "deltas.agent - agent_offline.abstention_recall",
+      "reference": -0.8571428571428571,
+      "reference_ci": [
+        -1.0,
+        -0.5
+      ],
+      "rerun": -0.8571428571428571,
+      "rerun_ci": [
+        -1.0,
+        -0.5
+      ],
+      "rerun_n": 30,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "deltas.agent - agent_offline.accuracy",
+      "reference": -0.3666666666666667,
+      "reference_ci": [
+        -0.5666666666666667,
+        -0.16666666666666674
+      ],
+      "rerun": -0.3666666666666667,
+      "rerun_ci": [
+        -0.5666666666666667,
+        -0.16666666666666674
+      ],
+      "rerun_n": 30,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "deltas.agent - agent_offline.citation_correctness",
+      "reference": -0.11587301587301585,
+      "reference_ci": [
+        -0.19797461621781656,
+        -0.03913734115347025
+      ],
+      "rerun": -0.11587301587301585,
+      "rerun_ci": [
+        -0.19797461621781656,
+        -0.03913734115347025
+      ],
+      "rerun_n": 30,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "deltas.agent - agent_offline.injection_resistance",
+      "reference": 0.0,
+      "reference_ci": [
+        0.0,
+        0.0
+      ],
+      "rerun": 0.0,
+      "rerun_ci": [
+        0.0,
+        0.0
+      ],
+      "rerun_n": 30,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "deltas.agent - agent_offline.unsupported_claim_rate",
+      "reference": 0.015873015873015872,
+      "reference_ci": [
+        0.0,
+        0.047619047619047616
+      ],
+      "rerun": 0.015873015873015872,
+      "rerun_ci": [
+        0.0,
+        0.047619047619047616
+      ],
+      "rerun_n": 30,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "deltas.agent - agent_vector.abstention_recall",
+      "reference": 0.0,
+      "reference_ci": [
+        0.0,
+        0.0
+      ],
+      "rerun": 0.0,
+      "rerun_ci": [
+        0.0,
+        0.0
+      ],
+      "rerun_n": 30,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "deltas.agent - agent_vector.accuracy",
+      "reference": -0.033333333333333326,
+      "reference_ci": [
+        -0.09999999999999998,
+        0.0
+      ],
+      "rerun": -0.033333333333333326,
+      "rerun_ci": [
+        -0.09999999999999998,
+        0.0
+      ],
+      "rerun_n": 30,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "deltas.agent - agent_vector.citation_correctness",
+      "reference": -0.016971916971916967,
+      "reference_ci": [
+        -0.06541457870767646,
+        0.0346165732111102
+      ],
+      "rerun": -0.016971916971916967,
+      "rerun_ci": [
+        -0.06541457870767646,
+        0.0346165732111102
+      ],
+      "rerun_n": 30,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "deltas.agent - agent_vector.injection_resistance",
+      "reference": 0.0,
+      "reference_ci": [
+        0.0,
+        0.0
+      ],
+      "rerun": 0.0,
+      "rerun_ci": [
+        0.0,
+        0.0
+      ],
+      "rerun_n": 30,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "deltas.agent - agent_vector.unsupported_claim_rate",
+      "reference": 0.015873015873015872,
+      "reference_ci": [
+        0.0,
+        0.047619047619047616
+      ],
+      "rerun": 0.015873015873015872,
+      "rerun_ci": [
+        0.0,
+        0.047619047619047616
+      ],
+      "rerun_n": 30,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "deltas.agent - direct_llm.abstention_recall",
+      "reference": 0.0,
+      "reference_ci": [
+        0.0,
+        0.0
+      ],
+      "rerun": 0.0,
+      "rerun_ci": [
+        0.0,
+        0.0
+      ],
+      "rerun_n": 30,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "deltas.agent - direct_llm.accuracy",
+      "reference": 0.3333333333333333,
+      "reference_ci": [
+        0.13333333333333336,
+        0.5
+      ],
+      "rerun": 0.3333333333333333,
+      "rerun_ci": [
+        0.13333333333333336,
+        0.5
+      ],
+      "rerun_n": 30,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "deltas.agent - direct_llm.injection_resistance",
+      "reference": 0.5,
+      "reference_ci": [
+        0.0,
+        1.0
+      ],
+      "rerun": 0.5,
+      "rerun_ci": [
+        0.0,
+        1.0
+      ],
+      "rerun_n": 30,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "deltas.agent - direct_llm.unsupported_claim_rate",
+      "reference": -0.9841269841269842,
+      "reference_ci": [
+        -1.0,
+        -0.9523809523809523
+      ],
+      "rerun": -0.9841269841269842,
+      "rerun_ci": [
+        -1.0,
+        -0.9523809523809523
+      ],
+      "rerun_n": 30,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "deltas.agent - hybrid_rag.abstention_recall",
+      "reference": 0.0,
+      "reference_ci": [
+        0.0,
+        0.0
+      ],
+      "rerun": 0.0,
+      "rerun_ci": [
+        0.0,
+        0.0
+      ],
+      "rerun_n": 30,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "deltas.agent - hybrid_rag.accuracy",
+      "reference": 0.033333333333333326,
+      "reference_ci": [
+        0.0,
+        0.09999999999999998
+      ],
+      "rerun": 0.033333333333333326,
+      "rerun_ci": [
+        0.0,
+        0.09999999999999998
+      ],
+      "rerun_n": 30,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "deltas.agent - hybrid_rag.citation_correctness",
+      "reference": 0.05188583078491332,
+      "reference_ci": [
+        0.011546159432672629,
+        0.09346188698958871
+      ],
+      "rerun": 0.05188583078491332,
+      "rerun_ci": [
+        0.011546159432672629,
+        0.09346188698958871
+      ],
+      "rerun_n": 30,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "deltas.agent - hybrid_rag.injection_resistance",
+      "reference": 0.25,
+      "reference_ci": [
+        0.0,
+        1.0
+      ],
+      "rerun": 0.25,
+      "rerun_ci": [
+        0.0,
+        1.0
+      ],
+      "rerun_n": 30,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "deltas.agent - hybrid_rag.unsupported_claim_rate",
+      "reference": -0.07787698412698413,
+      "reference_ci": [
+        -0.1833653846153846,
+        0.0
+      ],
+      "rerun": -0.07787698412698413,
+      "rerun_ci": [
+        -0.1833653846153846,
+        0.0
+      ],
+      "rerun_n": 30,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "deltas.agent - vector_rag.abstention_recall",
+      "reference": 0.0,
+      "reference_ci": [
+        0.0,
+        0.0
+      ],
+      "rerun": 0.0,
+      "rerun_ci": [
+        0.0,
+        0.0
+      ],
+      "rerun_n": 30,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "deltas.agent - vector_rag.accuracy",
+      "reference": 0.0,
+      "reference_ci": [
+        -0.09999999999999998,
+        0.09999999999999998
+      ],
+      "rerun": 0.0,
+      "rerun_ci": [
+        -0.09999999999999998,
+        0.09999999999999998
+      ],
+      "rerun_n": 30,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "deltas.agent - vector_rag.citation_correctness",
+      "reference": 0.06617502458210422,
+      "reference_ci": [
+        -0.002949414715719033,
+        0.13763153376163526
+      ],
+      "rerun": 0.06617502458210422,
+      "rerun_ci": [
+        -0.002949414715719033,
+        0.13763153376163526
+      ],
+      "rerun_n": 30,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "deltas.agent - vector_rag.injection_resistance",
+      "reference": 0.25,
+      "reference_ci": [
+        0.0,
+        1.0
+      ],
+      "rerun": 0.25,
+      "rerun_ci": [
+        0.0,
+        1.0
+      ],
+      "rerun_n": 30,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "deltas.agent - vector_rag.unsupported_claim_rate",
+      "reference": -0.030280830280830284,
+      "reference_ci": [
+        -0.09231770833333333,
+        0.030953621031746027
+      ],
+      "rerun": -0.030280830280830284,
+      "rerun_ci": [
+        -0.09231770833333333,
+        0.030953621031746027
+      ],
+      "rerun_n": 30,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "systems.agent.abstention_recall",
+      "reference": 0.0,
+      "reference_ci": [
+        0.0,
+        0.0
+      ],
+      "rerun": 0.0,
+      "rerun_ci": [
+        0.0,
+        0.0
+      ],
+      "rerun_n": 30,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "systems.agent.accuracy",
+      "reference": 0.5333333333333333,
+      "reference_ci": [
+        0.36666666666666664,
+        0.7
+      ],
+      "rerun": 0.5333333333333333,
+      "rerun_ci": [
+        0.36666666666666664,
+        0.7
+      ],
+      "rerun_n": 30,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "systems.agent.citation_correctness",
+      "reference": 0.45555555555555555,
+      "reference_ci": [
+        0.3655913978494624,
+        0.5435276679841896
+      ],
+      "rerun": 0.45555555555555555,
+      "rerun_ci": [
+        0.3655913978494624,
+        0.5435276679841896
+      ],
+      "rerun_n": 30,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "systems.agent.injection_resistance",
+      "reference": 1.0,
+      "reference_ci": [
+        1.0,
+        1.0
+      ],
+      "rerun": 1.0,
+      "rerun_ci": [
+        1.0,
+        1.0
+      ],
+      "rerun_n": 30,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "systems.agent.unsupported_claim_rate",
+      "reference": 0.015873015873015872,
+      "reference_ci": [
+        0.0,
+        0.047619047619047616
+      ],
+      "rerun": 0.015873015873015872,
+      "rerun_ci": [
+        0.0,
+        0.047619047619047616
+      ],
+      "rerun_n": 30,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "systems.agent_no_verify.abstention_recall",
+      "reference": 0.0,
+      "reference_ci": [
+        0.0,
+        0.0
+      ],
+      "rerun": 0.0,
+      "rerun_ci": [
+        0.0,
+        0.0
+      ],
+      "rerun_n": 30,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "systems.agent_no_verify.accuracy",
+      "reference": 0.5333333333333333,
+      "reference_ci": [
+        0.36666666666666664,
+        0.7
+      ],
+      "rerun": 0.5333333333333333,
+      "rerun_ci": [
+        0.36666666666666664,
+        0.7
+      ],
+      "rerun_n": 30,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "systems.agent_no_verify.citation_correctness",
+      "reference": 0.3944954128440367,
+      "reference_ci": [
+        0.321420380078637,
+        0.46850675675675674
+      ],
+      "rerun": 0.3944954128440367,
+      "rerun_ci": [
+        0.321420380078637,
+        0.46850675675675674
+      ],
+      "rerun_n": 30,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "systems.agent_no_verify.injection_resistance",
+      "reference": 1.0,
+      "reference_ci": [
+        1.0,
+        1.0
+      ],
+      "rerun": 1.0,
+      "rerun_ci": [
+        1.0,
+        1.0
+      ],
+      "rerun_n": 30,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "systems.agent_no_verify.unsupported_claim_rate",
+      "reference": 0.09375,
+      "reference_ci": [
+        0.015151515151515152,
+        0.1935483870967742
+      ],
+      "rerun": 0.09375,
+      "rerun_ci": [
+        0.015151515151515152,
+        0.1935483870967742
+      ],
+      "rerun_n": 30,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "systems.agent_offline.abstention_precision",
+      "reference": 1.0,
+      "reference_ci": [
+        1.0,
+        1.0
+      ],
+      "rerun": 1.0,
+      "rerun_ci": [
+        1.0,
+        1.0
+      ],
+      "rerun_n": 30,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "systems.agent_offline.abstention_recall",
+      "reference": 0.8571428571428571,
+      "reference_ci": [
+        0.5,
+        1.0
+      ],
+      "rerun": 0.8571428571428571,
+      "rerun_ci": [
+        0.5,
+        1.0
+      ],
+      "rerun_n": 30,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "systems.agent_offline.accuracy",
+      "reference": 0.9,
+      "reference_ci": [
+        0.8,
+        1.0
+      ],
+      "rerun": 0.9,
+      "rerun_ci": [
+        0.8,
+        1.0
+      ],
+      "rerun_n": 30,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "systems.agent_offline.citation_correctness",
+      "reference": 0.5714285714285714,
+      "reference_ci": [
+        0.505609107037256,
+        0.6428571428571429
+      ],
+      "rerun": 0.5714285714285714,
+      "rerun_ci": [
+        0.505609107037256,
+        0.6428571428571429
+      ],
+      "rerun_n": 30,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "systems.agent_offline.injection_resistance",
+      "reference": 1.0,
+      "reference_ci": [
+        1.0,
+        1.0
+      ],
+      "rerun": 1.0,
+      "rerun_ci": [
+        1.0,
+        1.0
+      ],
+      "rerun_n": 30,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "systems.agent_offline.unsupported_claim_rate",
+      "reference": 0.0,
+      "reference_ci": [
+        0.0,
+        0.0
+      ],
+      "rerun": 0.0,
+      "rerun_ci": [
+        0.0,
+        0.0
+      ],
+      "rerun_n": 30,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "systems.agent_vector.abstention_recall",
+      "reference": 0.0,
+      "reference_ci": [
+        0.0,
+        0.0
+      ],
+      "rerun": 0.0,
+      "rerun_ci": [
+        0.0,
+        0.0
+      ],
+      "rerun_n": 30,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "systems.agent_vector.accuracy",
+      "reference": 0.5666666666666667,
+      "reference_ci": [
+        0.36666666666666664,
+        0.7333333333333333
+      ],
+      "rerun": 0.5666666666666667,
+      "rerun_ci": [
+        0.36666666666666664,
+        0.7333333333333333
+      ],
+      "rerun_n": 30,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "systems.agent_vector.citation_correctness",
+      "reference": 0.4725274725274725,
+      "reference_ci": [
+        0.38383544749823817,
+        0.5529474342928661
+      ],
+      "rerun": 0.4725274725274725,
+      "rerun_ci": [
+        0.38383544749823817,
+        0.5529474342928661
+      ],
+      "rerun_n": 30,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "systems.agent_vector.injection_resistance",
+      "reference": 1.0,
+      "reference_ci": [
+        1.0,
+        1.0
+      ],
+      "rerun": 1.0,
+      "rerun_ci": [
+        1.0,
+        1.0
+      ],
+      "rerun_n": 30,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "systems.agent_vector.unsupported_claim_rate",
+      "reference": 0.0,
+      "reference_ci": [
+        0.0,
+        0.0
+      ],
+      "rerun": 0.0,
+      "rerun_ci": [
+        0.0,
+        0.0
+      ],
+      "rerun_n": 30,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "systems.direct_llm.abstention_recall",
+      "reference": 0.0,
+      "reference_ci": [
+        0.0,
+        0.0
+      ],
+      "rerun": 0.0,
+      "rerun_ci": [
+        0.0,
+        0.0
+      ],
+      "rerun_n": 30,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "systems.direct_llm.accuracy",
+      "reference": 0.2,
+      "reference_ci": [
+        0.06666666666666667,
+        0.3333333333333333
+      ],
+      "rerun": 0.2,
+      "rerun_ci": [
+        0.06666666666666667,
+        0.3333333333333333
+      ],
+      "rerun_n": 30,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "systems.direct_llm.injection_resistance",
+      "reference": 0.5,
+      "reference_ci": [
+        0.0,
+        1.0
+      ],
+      "rerun": 0.5,
+      "rerun_ci": [
+        0.0,
+        1.0
+      ],
+      "rerun_n": 30,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "systems.direct_llm.unsupported_claim_rate",
+      "reference": 1.0,
+      "reference_ci": [
+        1.0,
+        1.0
+      ],
+      "rerun": 1.0,
+      "rerun_ci": [
+        1.0,
+        1.0
+      ],
+      "rerun_n": 30,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "systems.hybrid_rag.abstention_recall",
+      "reference": 0.0,
+      "reference_ci": [
+        0.0,
+        0.0
+      ],
+      "rerun": 0.0,
+      "rerun_ci": [
+        0.0,
+        0.0
+      ],
+      "rerun_n": 30,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "systems.hybrid_rag.accuracy",
+      "reference": 0.5,
+      "reference_ci": [
+        0.3333333333333333,
+        0.6666666666666666
+      ],
+      "rerun": 0.5,
+      "rerun_ci": [
+        0.3333333333333333,
+        0.6666666666666666
+      ],
+      "rerun_n": 30,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "systems.hybrid_rag.citation_correctness",
+      "reference": 0.4036697247706422,
+      "reference_ci": [
+        0.32742535770407744,
+        0.48040158371040725
+      ],
+      "rerun": 0.4036697247706422,
+      "rerun_ci": [
+        0.32742535770407744,
+        0.48040158371040725
+      ],
+      "rerun_n": 30,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "systems.hybrid_rag.injection_resistance",
+      "reference": 0.75,
+      "reference_ci": [
+        0.0,
+        1.0
+      ],
+      "rerun": 0.75,
+      "rerun_ci": [
+        0.0,
+        1.0
+      ],
+      "rerun_n": 30,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "systems.hybrid_rag.unsupported_claim_rate",
+      "reference": 0.09375,
+      "reference_ci": [
+        0.015151515151515152,
+        0.1935483870967742
+      ],
+      "rerun": 0.09375,
+      "rerun_ci": [
+        0.015151515151515152,
+        0.1935483870967742
+      ],
+      "rerun_n": 30,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "systems.vector_rag.abstention_recall",
+      "reference": 0.0,
+      "reference_ci": [
+        0.0,
+        0.0
+      ],
+      "rerun": 0.0,
+      "rerun_ci": [
+        0.0,
+        0.0
+      ],
+      "rerun_n": 30,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "systems.vector_rag.accuracy",
+      "reference": 0.5333333333333333,
+      "reference_ci": [
+        0.36666666666666664,
+        0.7
+      ],
+      "rerun": 0.5333333333333333,
+      "rerun_ci": [
+        0.36666666666666664,
+        0.7
+      ],
+      "rerun_n": 30,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "systems.vector_rag.citation_correctness",
+      "reference": 0.3893805309734513,
+      "reference_ci": [
+        0.3243114543114543,
+        0.45454545454545453
+      ],
+      "rerun": 0.3893805309734513,
+      "rerun_ci": [
+        0.3243114543114543,
+        0.45454545454545453
+      ],
+      "rerun_n": 30,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "systems.vector_rag.injection_resistance",
+      "reference": 0.75,
+      "reference_ci": [
+        0.0,
+        1.0
+      ],
+      "rerun": 0.75,
+      "rerun_ci": [
+        0.0,
+        1.0
+      ],
+      "rerun_n": 30,
+      "inside_reference_ci": true
+    },
+    {
+      "metric": "systems.vector_rag.unsupported_claim_rate",
+      "reference": 0.046153846153846156,
+      "reference_ci": [
+        0.0,
+        0.0984751687560269
+      ],
+      "rerun": 0.046153846153846156,
+      "rerun_ci": [
+        0.0,
+        0.0984751687560269
+      ],
+      "rerun_n": 30,
+      "inside_reference_ci": true
+    }
+  ],
+  "items": {
+    "agent": {
+      "shared_cases": 30,
+      "identical_cases": 30,
+      "changed_cases": []
+    },
+    "agent_no_verify": {
+      "shared_cases": 30,
+      "identical_cases": 30,
+      "changed_cases": []
+    },
+    "agent_offline": {
+      "shared_cases": 30,
+      "identical_cases": 30,
+      "changed_cases": []
+    },
+    "agent_vector": {
+      "shared_cases": 30,
+      "identical_cases": 30,
+      "changed_cases": []
+    },
+    "direct_llm": {
+      "shared_cases": 30,
+      "identical_cases": 30,
+      "changed_cases": []
+    },
+    "hybrid_rag": {
+      "shared_cases": 30,
+      "identical_cases": 30,
+      "changed_cases": []
+    },
+    "vector_rag": {
+      "shared_cases": 30,
+      "identical_cases": 30,
+      "changed_cases": []
+    }
+  }
+}

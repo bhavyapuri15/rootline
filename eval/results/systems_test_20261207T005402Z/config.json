@@ -1,0 +1,18 @@
+{
+  "code_sha256": "db069a56ba7009a0",
+  "created_at": "2026-12-07T00:54:02.006801+00:00",
+  "git_commit": "a894d6a94d22",
+  "notice": "Real-world public datasets D1-D4 (docs/DATASETS.md) and the synthetic adversarial set D5. Trained components were fitted on train and selected on dev; this run reads the split named below.",
+  "platform": "Linux 6.12.65-linuxkit aarch64",
+  "python": "3.11.18",
+  "sources": {
+    "diagnosis": "diagnosis_test_20261206T195722Z",
+    "extraction": "extraction_test_20261204T064054Z",
+    "failure": "failure_test_20261206T234027Z",
+    "logs": "logs_test_20261204T232004Z",
+    "retrieval": "retrieval_test_20261207T004818Z",
+    "safety": "safety_test_20261206T234042Z"
+  },
+  "split": "test",
+  "suite": "systems"
+}

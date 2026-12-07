@@ -1,6 +1,6 @@
 {
   "notice": "Regression floors and ceilings for the CI eval gate (python -m eval.gate). Set from the logged dev run below minus / plus the tolerance; dev split only (C1).",
-  "source_run": "gate_dev_20261204T184940Z",
+  "source_run": "gate_dev_20261204T222132Z",
   "split": "dev",
   "tolerance": {
     "d5": 0.1,
