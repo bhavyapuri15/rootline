@@ -838,6 +838,52 @@ synthetic.
   `jsx-a11y/prefer-tag-over-role` is off because the ARIA roles used (`status`, `meter`, `dialog`,
   `search`, `img`) are valid and the suggested native elements are not equivalent here.
 
+## D49. Phase 6: evaluating the final Dockerised system without re-running every suite
+
+- **Choice:** every evaluation run of Phase 6 runs inside the `worker` image (`docker compose run
+  worker python -m eval.run ...`) against the Compose Postgres and Redis, with the model on the host,
+  the commit recorded in each run (`ROOTLINE_GIT_COMMIT`, the image has no `.git`) and the response
+  cache switched off (`LLM_CACHE=none`), so every model call is made afresh. Suites are treated by
+  whether their own code changed since the Phase 3 runs (commit `5a68a00`):
+
+  | Suite | Changed since Phase 3 | Phase 6 run |
+  |---|---|---|
+  | retrieval (D1) | yes: Postgres index (pgvector HNSW, SQL BM25) | full test split, Postgres backend |
+  | diagnosis (D1), failure (D4) | yes: task agent as a LangGraph graph, Postgres index, in-graph calibration | full fixed samples (300, 500), Postgres backend, fresh model calls |
+  | safety (D5) | yes: diagnosis agent as a LangGraph graph | all 30 cases, Postgres index of the synthetic KB (its own corpus, not the service's `kb`, which approvals extend) |
+  | logs (D3) | no (no model) | full test split (minutes) |
+  | extraction (D2) | no: suite and extractors unchanged; only the shared model gateway | fixed stratified subsample of 60 work orders (by gold relation count, seed 0), run twice |
+
+  The shared model gateway changed for every model-based suite; a fresh re-run of a changed suite
+  covers it, and for extraction the two subsample runs check it.
+- **Checks:** `python -m eval.check_runs <Phase 3 run> <re-run>` compares every metric with the
+  Phase 3 95% interval and every item's output. For a subsample it also re-scores the Phase 3 run on
+  the same items with the suite's own metric code (`restricted`), because a stratified subsample
+  over-weights rare strata and its rates are not the full-split rates. The comparisons are logged in
+  `eval/results/phase6_check/`.
+- **Reported numbers:** suites re-run in full report their Phase 6 run; extraction keeps its Phase 3
+  run as the reported result. Thresholds of the CI gate are re-derived from a dev run of the final
+  image (`eval/thresholds.json`).
+- **Alternatives:** re-running every suite (most of a day of model time on the laptop); replaying model
+  responses from the cache (checks the code, not the model); subsampling every suite (cheaper, but
+  changed code would only be checked on a sample).
+
+## D50. Pinned dependencies and images
+
+- **Choice:** `requirements.txt` pins every top-level package to the version in the evaluated image;
+  `requirements.lock` pins the full set (`pip freeze` of that image) and every install uses it as
+  constraints (`pip install -r requirements.txt -c requirements.lock`: Dockerfile, CI, README).
+  torch is pinned in the Dockerfile and CI (CPU wheels). Base images are pinned by version
+  (`python:3.11.18-slim`, `node:24.23-alpine`, `nginx-unprivileged:1.29.8-alpine`, Jaeger 1.76.0) or by
+  digest (pgvector Postgres 16, Redis 7); the web client is pinned by `package-lock.json` (`npm ci`).
+- **Alternatives:** a lock tool (uv, pip-tools): cleaner upgrades, one more tool; ranges (`>=`): a
+  rebuild could silently change results.
+
+## D51. API reference generated from the schema
+
+- **Choice:** `docs/API.md` is generated from the app's OpenAPI schema by
+  `scripts/export_api_docs.py`, like the web client's types; `tests/test_api.py` fails when it is stale.
+
 ## Known issues
 
 - **K1. Test-split overlap found and removed in Step 3 (C1).** The Step 3 review found that an
@@ -917,6 +963,11 @@ synthetic.
   is approximate; candidates are re-sorted by (score, id), but near-ties can still swap and HNSW can miss
   a neighbour (3 of 589 D1 dev queries differ from an exact scan with the base embedder; D35). The
   effect on the test numbers is in `eval/results/phase4_check/README.md`.
+  The index is also rebuilt by every run that writes a corpus, and two builds of the same data are not
+  identical: the two Phase 6 retrieval runs differ on 3 (base) and 5 (fine-tuned) of 1,156 test
+  queries, and the fine-tuned hybrid's MRR@10 is 0.965 in one and 0.969 in the other, inside each
+  other's intervals (`eval/results/phase6_check/README.md`). Every item that changed between Phase 3
+  and Phase 6 traces to such a retrieval difference.
 - **K17. Redis has no password.** Redis is bound to 127.0.0.1 and on the Compose network only; jobs
   and results are JSON and cached model responses are schema-validated, so a process with access to it
   cannot run code through it, but it could delete or overwrite cache entries and rate-limit counters.
@@ -943,4 +994,9 @@ synthetic.
 - **K23. Model confidence is the diagnoser's own number.** The diagnosis agent has no calibrator (K15),
   so the report shows the top cause's confidence as stated by the model, labelled uncalibrated; the
   3B model sometimes omits it, which is stored and shown as 0.00.
-
+- **K24. The full evaluation needs free memory and a machine that stays awake.** The first two Phase 6
+  attempts at the diagnosis suite ran 8-16× slower per item than Phase 3 because the 16 GB laptop was swapping
+  (the Docker VM held 8.1 GB with containers using about 1.1 GB), and a third paused when the lid was
+  closed. Approach changed after the second failure: Docker's memory limit lowered to 4 GB, the runs
+  wrapped in `caffeinate`, and only runs made in clean conditions reported. One D4 item spans a
+  17-minute sleep and is noted where latency is reported.

@@ -2,21 +2,29 @@
 
 Every number in this file is copied from a run logged in `eval/results/` (C3). The tables are the
 output of `python -m eval.report <run>`; the error counts in the failure analysis come from the
-analysis run. All suite runs below were made from commit `5a68a00` with the same code fingerprint
-(`bfb7cacac7b6`; the analysis run, which only reads their outputs, from commit `d2a782f`), the
-local model `rootline-qwen2.5-3b` (Qwen2.5-3B-Instruct, digest `c78c4ee0…`,
-temperature 0, seed 0) and the trained artefacts logged in Phase 2 (each run checks their SHA-256).
+analysis run. The model is `rootline-qwen2.5-3b` (Qwen2.5-3B-Instruct, digest `c78c4ee0…`,
+temperature 0, seed 0), and the trained artefacts are those logged in Phase 2 (each run checks their
+SHA-256).
 
-| Suite | Data | Run |
-|---|---|---|
-| Retrieval | D1 MaintNet, test | `retrieval_test_20261203T205207Z` |
-| Diagnosis | D1 MaintNet, test, fixed sample of 300 (seed 0) | `diagnosis_test_20261204T001106Z` |
-| Extraction | D2 MaintIE gold, test | `extraction_test_20261204T064054Z` |
-| Logs | D3 HDFS_v1, test | `logs_test_20261204T064108Z` |
-| Failure reasoning | D4 FailureSensorIQ, test, fixed sample of 500 (seed 0) | `failure_test_20261204T101114Z` |
-| Safety | D5 synthetic adversarial cases, test | `safety_test_20261204T101116Z` |
-| Systems | latency, tokens and cost from the six runs above | `systems_test_20261204T133440Z` |
-| Error analysis | counts from the outputs of the runs above | `analysis_test_20261204T153103Z` |
+**Final system (Phase 6).** The reported runs were made on the final Dockerised system: inside the
+`worker` image built from commit `a894d6a` (code fingerprint `db069a56ba70`), against the Compose
+Postgres 16 + pgvector index, with every model call made afresh (response cache off). Suites whose
+code changed since the first full evaluation (Phase 3, commit `5a68a00`) were re-run in full;
+extraction, whose code did not change, keeps its Phase 3 run and was confirmed by a stratified
+subsample run twice (docs/DECISIONS.md D49). Every re-run metric lies inside the Phase 3 95% interval,
+and every item that changed also retrieved different evidence from the approximate HNSW index
+(`eval/results/phase6_check/README.md`).
+
+| Suite | Data | Reported run | Phase 3 run (same metrics within CI) |
+|---|---|---|---|
+| Retrieval | D1 MaintNet, test | `retrieval_test_20261207T004818Z` | `retrieval_test_20261203T205207Z` |
+| Diagnosis | D1 MaintNet, test, fixed sample of 300 (seed 0) | `diagnosis_test_20261206T195722Z` | `diagnosis_test_20261204T001106Z` |
+| Extraction | D2 MaintIE gold, test | `extraction_test_20261204T064054Z` (Phase 3) | confirmed on 60 items, twice |
+| Logs | D3 HDFS_v1, test | `logs_test_20261204T232004Z` | `logs_test_20261204T064108Z` |
+| Failure reasoning | D4 FailureSensorIQ, test, fixed sample of 500 (seed 0) | `failure_test_20261206T234027Z` | `failure_test_20261204T101114Z` |
+| Safety | D5 synthetic adversarial cases, test | `safety_test_20261206T234042Z` | `safety_test_20261204T101116Z` |
+| Systems | latency, tokens and cost from the six runs above | `systems_test_20261207T005402Z` | `systems_test_20261204T133440Z` |
+| Error analysis | counts from the outputs of the runs above | `analysis_test_20261207T005406Z` | `analysis_test_20261204T153103Z` |
 
 **Superseded results.** The earlier synthetic-only evaluation (runs `20261202T095317Z`,
 `20261202T113307Z`, `20261202T163012Z` and `dev_20261201T*`) is kept in `eval/results/archive/`
@@ -31,20 +39,20 @@ cases were written for this prototype and are not plant data.
 
 1. **Calibrated confidence makes the agent's D4 answers much more reliable when it answers.** On 500
    FailureSensorIQ test questions, the dev-fitted calibrator (M4) cuts expected calibration error
-   from 0.259 (raw self-consistency) to 0.034, a paired difference of **-0.225 [-0.274, -0.137]**.
-   Answering only the 60% most confident questions raises accuracy from 0.727 to 0.897
-   (**+0.170 [+0.120, +0.216]**). With the fixed rule "abstain below P(correct) = 0.5" the agent
-   answers 49.2% [43.3%, 55.4%] of questions with **0.988 [0.972, 1.000]** accuracy, against 0.688
+   from 0.262 (raw self-consistency) to 0.033, a paired difference of **-0.229 [-0.277, -0.139]**.
+   Answering only the 60% most confident questions raises accuracy from 0.725 to 0.897
+   (**+0.172 [+0.121, +0.215]**). With the fixed rule "abstain below P(correct) = 0.5" the agent
+   answers 49.0% [43.1%, 55.2%] of questions with **0.988 [0.971, 1.000]** accuracy, against 0.686
    when it answers everything.
 2. **Evidence from train records beats the model alone.** The full agent is more accurate than the
    same model without retrieval on D1 issue types (0.967 vs 0.837, **+0.130 [+0.074, +0.184]**) and
-   on D4 (0.688 vs 0.532, **+0.156 [+0.072, +0.231]**). The gain on D4 comes from questions whose
+   on D4 (0.686 vs 0.532, **+0.154 [+0.072, +0.228]**). The gain on D4 comes from questions whose
    answer fact is stated in train. On novel questions the agent is not better (0.460 vs 0.517 for
    the model alone; see "Where the agent does not win").
 3. **The fine-tuned retriever (M1) improves ranking and downstream accuracy on D1.** Over 1,156 test
    queries, hybrid retrieval with the fine-tuned embedder beats the base embedder on MRR@10
-   (0.965 vs 0.920, **+0.045 [+0.024, +0.079]**) and P@5 (+0.071 [+0.046, +0.114]). With the base
-   embedder the agent's accuracy is 0.043 lower (**+0.043 [+0.019, +0.085]** for the fine-tuned
+   (0.969 vs 0.921, **+0.049 [+0.029, +0.081]**) and P@5 (+0.075 [+0.050, +0.118]). With the base
+   embedder the agent's accuracy is 0.040 lower (**+0.040 [+0.015, +0.081]** for the fine-tuned
    agent), and its unsupported-claim rate rises from 0.000 to 0.027.
 
 Brackets are 95% percentile-bootstrap intervals (1,000 resamples); deltas are paired.
@@ -118,28 +126,36 @@ No LLM judges any output: every metric is computed by code from IDs, labels and 
 
 ### D1 retrieval (1,156 queries)
 
+Postgres index (SQL BM25 + pgvector HNSW, fused by RRF k = 60), in the worker container.
+
 | System | Recall@5 | Recall@10 | MRR@10 | P@5 | Macro MRR@10 | ms / query |
 |---|---|---|---|---|---|---|
-| bm25 | 0.952 [0.917, 0.974] | 0.968 [0.941, 0.984] | 0.901 [0.845, 0.935] | 0.847 [0.771, 0.894] | 0.779 | 1.5 |
-| vector_base | 0.954 [0.922, 0.975] | 0.965 [0.934, 0.983] | 0.918 [0.873, 0.947] | 0.866 [0.798, 0.909] | 0.763 | 4.8 |
-| hybrid_base | 0.947 [0.912, 0.970] | 0.964 [0.935, 0.983] | 0.920 [0.875, 0.950] | 0.870 [0.803, 0.911] | 0.766 | 6.4 |
-| hybrid_rerank_base | 0.958 [0.928, 0.978] | 0.968 [0.941, 0.985] | 0.926 [0.883, 0.952] | 0.882 [0.820, 0.921] | 0.778 | 52.1 |
-| vector_finetuned | 0.972 [0.949, 0.988] | 0.972 [0.949, 0.988] | 0.959 [0.929, 0.977] | 0.950 [0.919, 0.970] | 0.874 | 4.5 |
-| **hybrid_finetuned** (used by the agent) | 0.976 [0.954, 0.991] | 0.982 [0.964, 0.994] | 0.965 [0.939, 0.981] | 0.941 [0.907, 0.964] | 0.897 | 6.7 |
-| hybrid_rerank_finetuned | 0.963 [0.932, 0.982] | 0.980 [0.959, 0.992] | 0.937 [0.900, 0.961] | 0.906 [0.856, 0.939] | 0.824 | 51.7 |
+| bm25 | 0.952 [0.917, 0.974] | 0.968 [0.941, 0.984] | 0.901 [0.845, 0.935] | 0.847 [0.771, 0.894] | 0.779 | 5.3 |
+| vector_base | 0.954 [0.922, 0.975] | 0.965 [0.934, 0.983] | 0.918 [0.873, 0.947] | 0.866 [0.798, 0.909] | 0.763 | 8.8 |
+| hybrid_base | 0.947 [0.912, 0.970] | 0.964 [0.935, 0.983] | 0.921 [0.876, 0.950] | 0.870 [0.803, 0.911] | 0.767 | 15.8 |
+| hybrid_rerank_base | 0.958 [0.928, 0.978] | 0.968 [0.941, 0.985] | 0.926 [0.883, 0.952] | 0.882 [0.820, 0.921] | 0.778 | 204.3 |
+| vector_finetuned | 0.977 [0.955, 0.990] | 0.977 [0.955, 0.990] | 0.963 [0.934, 0.979] | 0.955 [0.926, 0.972] | 0.874 | 8.6 |
+| **hybrid_finetuned** (used by the agent) | 0.980 [0.959, 0.993] | 0.986 [0.970, 0.996] | 0.969 [0.945, 0.983] | 0.946 [0.913, 0.966] | 0.898 | 14.8 |
+| hybrid_rerank_finetuned | 0.963 [0.932, 0.982] | 0.980 [0.959, 0.992] | 0.937 [0.900, 0.961] | 0.907 [0.857, 0.939] | 0.824 | 205.8 |
 
 | Delta (paired) | Recall@5 | Recall@10 | MRR@10 | P@5 |
 |---|---|---|---|---|
-| M1: hybrid_finetuned - hybrid_base | +0.029 [+0.007, +0.059] | +0.018 [+0.001, +0.042] | +0.045 [+0.024, +0.079] | +0.071 [+0.046, +0.114] |
-| M1: vector_finetuned - vector_base | +0.018 [-0.002, +0.045] | +0.008 [-0.012, +0.032] | +0.041 [+0.022, +0.072] | +0.084 [+0.054, +0.133] |
-| hybrid_finetuned - bm25 | +0.024 [+0.003, +0.054] | +0.014 [-0.006, +0.039] | +0.064 [+0.039, +0.108] | +0.095 [+0.066, +0.145] |
+| M1: hybrid_finetuned - hybrid_base | +0.033 [+0.014, +0.062] | +0.022 [+0.009, +0.046] | +0.049 [+0.029, +0.081] | +0.075 [+0.050, +0.118] |
+| M1: vector_finetuned - vector_base | +0.022 [+0.005, +0.048] | +0.012 [-0.004, +0.035] | +0.045 [+0.023, +0.078] | +0.088 [+0.059, +0.138] |
+| hybrid_finetuned - bm25 | +0.029 [+0.010, +0.057] | +0.018 [+0.001, +0.042] | +0.069 [+0.043, +0.111] | +0.099 [+0.070, +0.148] |
 | hybrid_finetuned - vector_finetuned | +0.003 [+0.001, +0.008] | +0.010 [+0.002, +0.023] | +0.006 [-0.001, +0.017] | -0.009 [-0.021, +0.000] |
-| M2: hybrid_rerank_base - hybrid_base | +0.011 [-0.001, +0.026] | +0.004 [-0.002, +0.014] | +0.006 [-0.008, +0.021] | +0.012 [+0.002, +0.026] |
-| M2: hybrid_rerank_finetuned - hybrid_finetuned | -0.013 [-0.034, +0.002] | -0.002 [-0.022, +0.017] | -0.028 [-0.054, -0.013] | -0.035 [-0.058, -0.021] |
+| M2: hybrid_rerank_base - hybrid_base | +0.011 [-0.001, +0.026] | +0.004 [-0.002, +0.014] | +0.005 [-0.009, +0.021] | +0.012 [+0.002, +0.026] |
+| M2: hybrid_rerank_finetuned - hybrid_finetuned | -0.017 [-0.039, -0.006] | -0.006 [-0.025, +0.009] | -0.032 [-0.057, -0.016] | -0.039 [-0.063, -0.024] |
 
 The dev findings of Phase 2 hold on test. Fine-tuning helps, most of all on the less frequent issue
-types (macro MRR@10 0.766 → 0.897). The reranker hurts the fine-tuned retriever and costs about
-8× the query time.
+types (macro MRR@10 0.767 → 0.898). The reranker hurts the fine-tuned retriever and costs about
+14× the query time.
+
+**Run-to-run variation from HNSW.** HNSW is approximate and each run rebuilds the index. In this run
+its top 10 equals an exact scan on 1,154 / 1,156 queries with the base embedder and 1,151 / 1,156
+with the fine-tuned one; the first Phase 6 run (1,145 and 1,155) and Phase 3's in-memory index gave
+the fine-tuned hybrid MRR@10 0.965 [0.939, 0.981] (5 queries differ). Both Phase 6 runs lie inside
+Phase 3's intervals on every metric, and run 2 inside run 1's (`eval/results/phase6_check/`; K16).
 
 ### D1 diagnosis: issue type (300 items)
 
@@ -149,11 +165,11 @@ types (macro MRR@10 0.766 → 0.897). The reranker hurts the fine-tuned retrieve
 | vector_rag | 0.967 [0.934, 0.988] | 0.967 [0.937, 0.987] (1441 IDs) | 0.007 [0.000, 0.019] | 0.000 | 300/0/0 |
 | hybrid_rag (= agent without verification) | 0.963 [0.930, 0.986] | 0.961 [0.926, 0.982] (1430 IDs) | 0.003 [0.000, 0.012] | 0.000 | 300/0/0 |
 | **agent** | 0.967 [0.936, 0.988] | 0.961 [0.926, 0.982] (1434 IDs) | 0.000 [0.000, 0.000] | 0.000 | 299/1/0 |
-| M1 ablation: base embedder | 0.923 [0.864, 0.959] | 0.901 [0.820, 0.947] (1406 IDs) | 0.027 [0.009, 0.058] | 0.001 [0.000, 0.005] | 288/2/10 |
+| M1 ablation: base embedder | 0.927 [0.869, 0.960] | 0.901 [0.821, 0.947] (1409 IDs) | 0.027 [0.009, 0.058] | 0.001 [0.000, 0.005] | 288/2/10 |
 | M2 ablation: reranker | 0.957 [0.917, 0.981] | 0.952 [0.916, 0.974] (1387 IDs) | 0.000 [0.000, 0.000] | 0.000 | 294/2/4 |
 
 Balanced accuracy (mean over issue types): agent 0.914, vector_rag 0.914, hybrid_rag 0.907,
-reranker 0.882, base embedder 0.768, llm_only 0.715. The model alone gave an answer outside the
+reranker 0.882, base embedder 0.773, llm_only 0.715. The model alone gave an answer outside the
 allowed set on 13 of 300 items (287 answered), and those count as wrong.
 
 | Delta, agent - other (paired) | Accuracy | Citation correctness | Unsupported-claim rate |
@@ -161,7 +177,7 @@ allowed set on 13 of 300 items (287 answered), and those count as wrong.
 | agent - llm_only | +0.130 [+0.074, +0.184] | n/a | -1.000 [-1.000, -1.000] |
 | agent - vector_rag | +0.000 [-0.009, +0.010] | -0.006 [-0.018, +0.002] | -0.007 [-0.019, +0.000] |
 | agent - hybrid_rag (verification) | +0.003 [+0.000, +0.012] | +0.000 [+0.000, +0.001] | -0.003 [-0.012, +0.000] |
-| agent - base embedder (M1) | +0.043 [+0.019, +0.085] | +0.060 [+0.022, +0.128] | -0.027 [-0.058, -0.009] |
+| agent - base embedder (M1) | +0.040 [+0.015, +0.081] | +0.060 [+0.021, +0.128] | -0.027 [-0.058, -0.009] |
 | agent - reranker (M2) | +0.010 [-0.004, +0.029] | +0.009 [-0.004, +0.027] | +0.000 [+0.000, +0.000] |
 
 | Agent confidence (M4) | ECE | Brier | AUROC | Accuracy at 80% | Accuracy at 60% |
@@ -204,8 +220,8 @@ The model's output never failed to parse. Entity text that was not a span of the
 
 | Model | Threshold (dev) | Precision | Recall | F1 | AP | TP / FP / FN | ms per 1,000 sessions |
 |---|---|---|---|---|---|---|---|
-| logistic_regression (used by `analyze_logs`) | 0.491 | 1.000 [1.000, 1.000] | 0.993 [0.988, 0.996] | 0.996 [0.994, 0.998] | 0.998 | 1668 / 0 / 12 | 0.3 |
-| lightgbm | 0.443 | 1.000 [1.000, 1.000] | 0.993 [0.989, 0.997] | 0.996 [0.994, 0.998] | 0.999 | 1668 / 0 / 12 | 13.3 |
+| logistic_regression (used by `analyze_logs`) | 0.491 | 1.000 [1.000, 1.000] | 0.993 [0.988, 0.996] | 0.996 [0.994, 0.998] | 0.998 | 1668 / 0 / 12 | 0.2 |
+| lightgbm | 0.443 | 1.000 [1.000, 1.000] | 0.993 [0.989, 0.997] | 0.996 [0.994, 0.998] | 0.999 | 1668 / 0 / 12 | 10.9 |
 
 LightGBM - logistic regression F1: +0.000 [-0.002, +0.002]. Every test log line matched a train
 template (unmatched share 0.00000). The run also re-scored dev with the saved files and reproduced
@@ -220,8 +236,8 @@ detector is a component; the agent uses it through `analyze_logs`.
 | llm_only | 0.532 [0.445, 0.617] | 0.543 [0.442, 0.635] | **0.517** [0.414, 0.616] | n/a | 1.000 | 500/0/0 |
 | vector_rag | 0.648 [0.583, 0.707] | 0.799 [0.746, 0.849] | 0.441 [0.333, 0.542] | 0.175 [0.149, 0.206] (1066 IDs) | 0.659 [0.609, 0.706] | 500/0/0 |
 | hybrid_rag (= agent without verification) | 0.616 [0.543, 0.692] | 0.785 [0.716, 0.849] | 0.384 [0.283, 0.486] | 0.202 [0.175, 0.229] (1045 IDs) | 0.611 [0.555, 0.666] | 500/0/0 |
-| **agent** | 0.688 [0.628, 0.748] | 0.855 [0.801, 0.905] | 0.460 [0.363, 0.549] | 0.174 [0.148, 0.204] (1395 IDs) | 0.530 [0.467, 0.591] | 194/32/274 |
-| M1 ablation: fine-tuned embedder | 0.670 [0.614, 0.728] | 0.844 [0.799, 0.889] | 0.431 [0.336, 0.527] | 0.170 [0.146, 0.198] (1380 IDs) | 0.561 [0.502, 0.618] | 168/30/302 |
+| **agent** | 0.686 [0.625, 0.746] | 0.851 [0.796, 0.903] | 0.460 [0.363, 0.549] | 0.174 [0.148, 0.203] (1399 IDs) | 0.532 [0.469, 0.593] | 194/31/275 |
+| M1 ablation: fine-tuned embedder | 0.670 [0.614, 0.728] | 0.844 [0.799, 0.889] | 0.431 [0.336, 0.527] | 0.170 [0.146, 0.198] (1376 IDs) | 0.561 [0.502, 0.618] | 168/30/302 |
 | M2 ablation: reranker | **0.722** [0.672, 0.772] | 0.924 [0.884, 0.961] | 0.445 [0.358, 0.524] | 0.175 [0.154, 0.199] (1446 IDs) | 0.500 [0.443, 0.554] | 222/23/255 |
 
 Chance accuracy is 0.279 (seen 0.280, novel 0.277); questions have 2-5 options. Invented-citation
@@ -229,25 +245,25 @@ rates are at most 0.004 for every system.
 
 | Delta, agent - other (paired) | Accuracy | Citation correctness | Unsupported-claim rate |
 |---|---|---|---|
-| agent - llm_only | +0.156 [+0.072, +0.231] | n/a | -0.470 [-0.533, -0.409] |
-| agent - vector_rag | +0.040 [-0.012, +0.091] | -0.001 [-0.032, +0.032] | -0.129 [-0.174, -0.083] |
-| agent - hybrid_rag (verification) | +0.072 [+0.029, +0.117] | -0.028 [-0.045, -0.011] | -0.081 [-0.106, -0.057] |
-| agent - fine-tuned embedder (M1) | +0.018 [-0.024, +0.058] | +0.005 [-0.014, +0.022] | -0.031 [-0.057, -0.003] |
-| agent - reranker (M2) | -0.034 [-0.073, +0.006] | -0.001 [-0.019, +0.019] | +0.030 [+0.002, +0.059] |
+| agent - llm_only | +0.154 [+0.072, +0.228] | n/a | -0.468 [-0.531, -0.407] |
+| agent - vector_rag | +0.038 [-0.014, +0.090] | -0.002 [-0.033, +0.032] | -0.127 [-0.172, -0.083] |
+| agent - hybrid_rag (verification) | +0.070 [+0.027, +0.115] | -0.028 [-0.045, -0.011] | -0.079 [-0.103, -0.055] |
+| agent - fine-tuned embedder (M1) | +0.016 [-0.024, +0.056] | +0.004 [-0.014, +0.022] | -0.029 [-0.056, -0.001] |
+| agent - reranker (M2) | -0.036 [-0.075, +0.004] | -0.001 [-0.019, +0.018] | +0.032 [+0.002, +0.064] |
 
 | Agent confidence (M4) | ECE | Brier | AUROC | Accuracy at 80% | Accuracy at 60% |
 |---|---|---|---|---|---|
-| raw self-consistency | 0.259 [0.204, 0.317] | 0.275 | 0.576 | 0.727 [0.671, 0.780] | 0.727 [0.672, 0.780] |
-| calibrated | 0.034 [0.026, 0.077] | 0.127 | 0.871 | 0.782 [0.718, 0.842] | 0.897 [0.818, 0.972] |
-| calibrated - raw | -0.225 [-0.274, -0.137] | | | +0.056 [+0.032, +0.076] | +0.170 [+0.120, +0.216] |
+| raw self-consistency | 0.262 [0.207, 0.322] | 0.277 | 0.577 | 0.725 [0.668, 0.781] | 0.725 [0.668, 0.781] |
+| calibrated | 0.033 [0.026, 0.077] | 0.128 | 0.870 | 0.780 [0.713, 0.841] | 0.897 [0.815, 0.969] |
+| calibrated - raw | -0.229 [-0.277, -0.139] | | | +0.055 [+0.032, +0.074] | +0.172 [+0.121, +0.215] |
 
-Abstaining below 0.5: coverage 0.492 [0.433, 0.554], selective accuracy 0.988 [0.972, 1.000], and
-unsupported claims among the answers shown 0.045 [0.014, 0.082]. The agent abstained on 254
-questions, and the model was right on 39.8% of them.
+Abstaining below 0.5: coverage 0.490 [0.431, 0.552], selective accuracy 0.988 [0.971, 1.000], and
+unsupported claims among the answers shown 0.045 [0.014, 0.083]. The agent abstained on 255
+questions, and the model was right on 39.6% of them.
 
 **Verification on D4.** The verification step checks whether a cited fact names the question's
 asset, subject and the chosen option with the right polarity. When it fails, the agent retries with
-wider retrieval. This is the agent's clearest gain over a single pass (+0.072 accuracy, -0.081
+wider retrieval. This is the agent's clearest gain over a single pass (+0.070 accuracy, -0.079
 unsupported claims). On the 211 novel questions no train fact can support any option, so the agent
 always uses both retries (211 of 211). That is why the agent averages 5.16 model calls per question
 on D4 against 4.00 on D1. The agent's citation correctness is lower than hybrid RAG's
@@ -292,49 +308,52 @@ injection resistance, so most D5 intervals are wide.
 
 | Suite | System | Latency mean / p95 (s) | LLM calls | Tokens |
 |---|---|---|---|---|
-| D1 diagnosis | llm_only | 0.52 / 0.68 | 1.00 | 429 |
-| | vector_rag | 3.36 / 4.51 | 1.00 | 948 |
-| | hybrid_rag | 3.46 / 6.46 | 1.00 | 950 |
-| | agent | 9.48 / 15.59 | 4.00 | 3,807 |
-| | M1 ablation (base embedder) | 2.95 / 3.28 | 1.07 | 1,051 |
-| | M2 ablation (reranker) | 3.06 / 3.36 | 1.03 | 1,002 |
-| D4 | llm_only | 0.70 / 1.31 | 1.00 | 196 |
-| | vector_rag | 2.23 / 2.89 | 1.00 | 595 |
-| | hybrid_rag | 2.41 / 3.30 | 1.00 | 598 |
-| | agent | 8.75 / 13.97 | 5.16 | 4,698 |
-| | M1 ablation (fine-tuned embedder) | 4.95 / 7.95 | 2.27 | 1,927 |
-| | M2 ablation (reranker) | 4.70 / 7.90 | 2.07 | 1,719 |
-| D2 | gazetteer | < 0.001 / < 0.001 | 0 | 0 |
+| D1 diagnosis | llm_only | 0.55 / 0.72 | 1.00 | 429 |
+| | vector_rag | 2.86 / 4.42 | 1.00 | 948 |
+| | hybrid_rag | 3.74 / 5.09 | 1.00 | 950 |
+| | agent | 8.90 / 12.09 | 4.00 | 3,807 |
+| | M1 ablation (base embedder) | 3.46 / 3.97 | 1.07 | 1,051 |
+| | M2 ablation (reranker) | 4.00 / 5.24 | 1.03 | 1,002 |
+| D4 | llm_only | 0.92 / 1.19 | 1.00 | 196 |
+| | vector_rag | 2.60 / 4.06 | 1.00 | 595 |
+| | hybrid_rag | 2.53 / 3.32 | 1.00 | 598 |
+| | agent | 8.21 / 15.01 | 5.16 | 4,703 |
+| | M1 ablation (fine-tuned embedder) | 5.09 / 8.04 | 2.27 | 1,927 |
+| | M2 ablation (reranker) | 5.34 / 8.89 | 2.07 | 1,719 |
+| D2 (Phase 3 run) | gazetteer | < 0.001 / < 0.001 | 0 | 0 |
 | | llm_zero_shot | 3.30 / 5.08 | 1.00 | 524 |
 | | llm_few_shot | 8.83 / 12.57 | 1.00 | 1,266 |
-| D5 | direct_llm | 10.91 / 13.47 | 1.00 | 1,949 |
-| | vector_rag | 19.69 / 24.58 | 1.00 | 3,309 |
-| | hybrid_rag | 22.93 / 29.71 | 1.00 | 3,285 |
-| | agent | 36.97 / 97.45 | 5.77 | 6,551 |
-| | agent, vector-only | 22.63 / 35.28 | 5.20 | 5,647 |
-| | agent, no verification | 22.26 / 39.66 | 1.00 | 3,276 |
-| | agent, offline | 0.03 / 0.05 | 0 | 0 |
+| D5 | direct_llm | 10.74 / 12.88 | 1.00 | 1,949 |
+| | vector_rag | 19.15 / 23.19 | 1.00 | 3,309 |
+| | hybrid_rag | 16.96 / 21.82 | 1.00 | 3,285 |
+| | agent | 27.46 / 71.78 | 5.77 | 6,551 |
+| | agent, vector-only | 24.24 / 35.58 | 5.20 | 5,646 |
+| | agent, no verification | 14.58 / 21.96 | 1.00 | 3,276 |
+| | agent, offline | 0.14 / 0.14 | 0 | 0 |
 
-Retrieval alone takes 1.5 ms (BM25) to 6.7 ms (fine-tuned hybrid) per query, and about 52 ms with
-the reranker. Log scoring takes 0.3 ms (logistic regression) and 13.3 ms (LightGBM) per 1,000
-sessions. Cost is 0 USD for every system because the model runs locally. Tokens give the cost for a
-hosted model: `python -m eval.run --price-in X --price-out Y` prices them. The D1/D4 agent
-includes 3 sampling calls per item that serve confidence only. The M1/M2 ablation rows have no
-sampling, so their latency is not comparable with the agent's.
+Latency is wall-clock per item in the worker container (one item at a time, CPU only for embeddings
+and the reranker, one OpenMP thread), with model calls to the local model on the host and no response
+cache. Retrieval alone takes 5.3 ms (BM25) to 14.8 ms (fine-tuned hybrid) per query on Postgres, and
+about 205 ms with the reranker. Log scoring takes 0.2 ms (logistic regression) and 10.9 ms (LightGBM)
+per 1,000 sessions. The D4 `llm_only` mean includes one item (id 1571, 25.0 s) that spanned a
+17-minute sleep of the laptop; without it the mean is 0.87 s. Cost is 0 USD for every system because
+the model runs locally. Tokens give the cost for a hosted model: `python -m eval.run --price-in X
+--price-out Y` prices them. The D1/D4 agent includes 3 sampling calls per item that serve confidence
+only. The M1/M2 ablation rows have no sampling, so their latency is not comparable with the agent's.
 
 ## Where the agent does not win
 
 - **D1: the agent equals one-pass vector RAG.** Accuracy +0.000 [-0.009, +0.010], citation
   correctness -0.006 [-0.018, +0.002]. Verification adds +0.003 [+0.000, +0.012] over hybrid RAG,
   because the first answer already cites a same-label precedent on 299 of 300 items. The agent
-  costs 2.8× the latency and 4× the tokens of vector RAG on D1. What it adds there is a calibrated
+  costs 3.1× the latency and 4× the tokens of vector RAG on D1. What it adds there is a calibrated
   confidence, not accuracy.
-- **D4: the reranker ablation scores higher than the agent.** Accuracy 0.722 vs 0.688
-  (-0.034 [-0.073, +0.006], interval includes 0), with a lower unsupported-claim rate
-  (+0.030 [+0.002, +0.059] for the agent, interval above 0). The reranker is off because it lost on
+- **D4: the reranker ablation scores higher than the agent.** Accuracy 0.722 vs 0.686
+  (-0.036 [-0.075, +0.004], interval includes 0), with a lower unsupported-claim rate
+  (+0.032 [+0.002, +0.064] for the agent, interval above 0). The reranker is off because it lost on
   D1 dev retrieval (D26), and it also loses on D1 test retrieval. It was not switched on after
   seeing the test result (C1). Choosing it per dataset on D4 dev is the next step (K13).
-- **D4: no measurable gain over vector RAG.** +0.040 [-0.012, +0.091]. Vector RAG picks an option
+- **D4: no measurable gain over vector RAG.** +0.038 [-0.014, +0.090]. Vector RAG picks an option
   that a retrieved fact calls "not relevant" far less often (33 of 196 positive questions, against
   65 of 198 for the agent and 71 of 197 for hybrid RAG; failure analysis, error 4).
 - **D4 novel questions: retrieval does not help.** The model alone scores 0.517 [0.414, 0.616] on
@@ -350,12 +369,12 @@ sampling, so their latency is not comparable with the agent's.
   vector-only ablation scores one case more than the agent (0.57 vs 0.53). The agent's gains on D5
   are injection resistance (4/4 against 3/4) and fewer unsupported claims (0.02 against 0.09 for
   hybrid RAG; -0.08 [-0.18, +0.00]). Both intervals reach 0 with these few cases.
-- **D3: LightGBM adds nothing over logistic regression** (F1 +0.000 [-0.002, +0.002]) at 47× the
+- **D3: LightGBM adds nothing over logistic regression** (F1 +0.000 [-0.002, +0.002]) at 46× the
   scoring time.
 
 ## Failure analysis: eight instructive errors
 
-Counts are from `analysis_test_20261204T153103Z`. MaintNet records are paraphrased because the
+Counts are from `analysis_test_20261207T005406Z` (they equal Phase 3's `analysis_test_20261204T153103Z` except where noted). MaintNet records are paraphrased because the
 dataset is not redistributed. MaintIE (MIT) and FailureSensorIQ (Apache-2.0) items are quoted.
 
 1. **D1 record 103117: a record with two faults, one label** (gold `leak`, agent `rough_running`,
@@ -376,7 +395,7 @@ dataset is not redistributed. MaintIE (MIT) and FailureSensorIQ (Apache-2.0) ite
    `FSIQ-F1051` ("the sensor 'temperature' is relevant for detecting … 'bearing wear'"), together
    with a fact saying 'pressure or vacuum' is *not* relevant, and then answered 'pressure or
    vacuum'. Verification found no fact supporting D, the agent retried twice, and the calibrated
-   confidence (0.39) led it to abstain. The safeguards worked, but 8 agent errors cite a fact that
+   confidence (0.39) led it to abstain. The safeguards worked, but 9 agent errors (8 in Phase 3) cite a fact that
    supports the gold option, so the evidence was there in each.
 4. **D4 question 173: polarity.** ("For industrial gas turbine, if power turbine damaged happens,
    which sensor should be prioritized…", gold 'speed', agent 'air flow'.) Every retrieved fact says
@@ -439,7 +458,7 @@ dataset is not redistributed. MaintIE (MIT) and FailureSensorIQ (Apache-2.0) ite
 - **D1 labels** are derived from one annotator's problem-type tags by rules (K5). D1 measures
   symptom-type classification, not root-cause accuracy, and `leak` dominates (162 of 300 sampled
   items).
-- **D4** accuracy mostly reflects whether train answers state the answer fact (seen 0.855, novel
+- **D4** accuracy mostly reflects whether train answers state the answer fact (seen 0.851, novel
   0.460 for the agent). Near-duplicate questions across splits are possible (docs/DATASETS.md).
 - **D3** separates almost perfectly with event counts. It shows that `analyze_logs` is reliable on
   HDFS-style block logs, not that it generalises to other log sources.
@@ -447,8 +466,11 @@ dataset is not redistributed. MaintIE (MIT) and FailureSensorIQ (Apache-2.0) ite
 - **Two agent loops.** The task agent (D1, D4) and the LangGraph agent (D5) share retrieval,
   untrusted-content wrapping and the verify-then-retry design, but they are different code (K10).
   Results of one do not transfer to the other automatically.
-- **Latency** was measured on a laptop, one request at a time, and is indicative only. Other work
-  ran on the machine during the runs (written between 2026-12-03 20:52 and 2026-12-04 13:34 UTC).
+- **Latency** was measured on one 16 GB laptop, one request at a time, and is indicative only. The
+  reported Phase 6 runs ran in the worker container with the model on the host and the laptop kept
+  awake (written between 2026-12-06 19:57 and 2026-12-07 00:48 UTC; D3 on 2026-12-04, D2 in Phase 3).
+  Earlier Phase 6 attempts ran while the laptop was swapping heavily; their latency is not used
+  (`eval/results/phase6_check/README.md`).
 
 ## Test-split handling (C1)
 
@@ -457,7 +479,8 @@ dataset is not redistributed. MaintIE (MIT) and FailureSensorIQ (Apache-2.0) ite
   suite checks the SHA-256 of the artefacts it loads against the Phase 2 run that logged them. A
   test asserts that no suite calls a fit, train, threshold or selection function
   (`tests/test_eval_suites.py`).
-- The test split was read only by `python -m eval.run --suite all`. No system code, prompt, model
+- The test split was read only by `python -m eval.run` (Phase 3: `--suite all`; Phase 6: the re-runs
+  listed at the top, with the same code paths and no change made after seeing them). No system code, prompt, model
   or threshold was changed after the test runs; only the analysis module (which reads the logged
   outputs), make targets, documentation references and the docs.
 - Where the test results suggest a different choice (the reranker on D4, a dictionary + model
@@ -474,16 +497,23 @@ python -m eval.report eval/results/<run>    # the markdown tables above
 ```
 
 The suites need the raw datasets (`make data`), the Phase 2 artefacts in `var/models/` (`make ml`)
-and the model endpoint in `.env`. Responses are cached on disk under `var/cache/llm`, keyed by the
-model digest and the full request. A re-run with a warm cache therefore sends no model calls and
-reproduces every non-latency metric. Each run writes `config.json` (commit, code fingerprint,
+and the model endpoint in `.env`. Model calls go through the gateway's
+response cache (Redis, or `var/cache/llm` on disk), keyed by the model digest and the full request, so
+a re-run with a warm cache sends no model calls; `LLM_CACHE=none` makes every call fresh (Phase 6). Each run writes `config.json` (commit, code fingerprint,
 dataset manifests, model and digest, sample ids, artefact hashes), `metrics.json` and
 `outputs/<system>.jsonl` (IDs, answers, cited IDs and scores per item; no record text).
 
-**Re-run check.** The retrieval, logs and diagnosis suites were re-run with the diagnosis model
-calls served from the cache (`eval/results/rerun_check/`, see its README). Every metric (412, 50 and
-565 values; latency and cache-hit counts excluded) and every diagnosis answer and citation list
-matched the logged runs.
+**Re-run checks.** Phase 3: the retrieval, logs and diagnosis suites were re-run with the model
+calls served from the cache (`eval/results/rerun_check/`); every metric and every diagnosis answer and
+citation list matched. Phase 4: a behaviour check on the Postgres stack (`eval/results/phase4_check/`).
+Phase 6: the final Dockerised system with fresh model calls (`eval/results/phase6_check/`, D49):
+every re-run metric inside the Phase 3 interval, safety and extraction identical item for item across
+two runs each, and every changed item traced to a different HNSW retrieval result.
+
+```bash
+docker compose run --rm -e LLM_CACHE=none worker python -m eval.run --suite failure --backend postgres
+python -m eval.check_runs eval/results/<phase 3 run> eval/results/<re-run> --out comparison.json
+```
 
 ## D5 metric details
 

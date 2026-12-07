@@ -6,7 +6,8 @@ prototype: it ranks evidence for a human, it does not decide anything.
 
 All numbers below are from the dev split and come from logged runs: M1 = `eval/results/ml/m1_retriever_20261203T200144Z/`,
 M2 ablation = `eval/results/ml/m2_rerank_20261203T200323Z/`. **Dev chose the learning rate and epoch count, so dev
-numbers are optimistic.** Test-split results are produced only by the evaluation suite (Phase 3).
+numbers are optimistic.** Test-split results are produced only by the evaluation suite; they are in
+"Results (test)" below.
 
 ## Model details
 
@@ -107,6 +108,30 @@ Retrieval pipelines (M2 ablation, same queries and corpus):
   shared with other work). An earlier run (`m2_rerank_20261203T193918Z`) gave identical quality
   metrics.
 
+## Results (test)
+
+From `eval/results/retrieval_test_20261207T004818Z` (1,156 labelled D1 test queries, 529 split
+groups, 4,317 train records): the final system's Postgres index (SQL BM25 + pgvector HNSW), run in
+the worker container. Settings were fixed on dev before test was read.
+
+| System | Recall@5 | MRR@10 | P@5 | Macro MRR@10 |
+|---|---|---|---|---|
+| Dense, base | 0.954 [0.922, 0.975] | 0.918 [0.873, 0.947] | 0.866 [0.798, 0.909] | 0.763 |
+| Dense, fine-tuned | 0.977 [0.955, 0.990] | 0.963 [0.934, 0.979] | 0.955 [0.926, 0.972] | 0.874 |
+| Hybrid, base | 0.947 [0.912, 0.970] | 0.921 [0.876, 0.950] | 0.870 [0.803, 0.911] | 0.767 |
+| **Hybrid, fine-tuned** (used by Rootline) | 0.980 [0.959, 0.993] | 0.969 [0.945, 0.983] | 0.946 [0.913, 0.966] | 0.898 |
+| Hybrid, fine-tuned + cross-encoder | 0.963 [0.932, 0.982] | 0.937 [0.900, 0.961] | 0.907 [0.857, 0.939] | 0.824 |
+
+- Fine-tuned vs base, hybrid: MRR@10 +0.049 [+0.029, +0.081], P@5 +0.075 [+0.050, +0.118],
+  Recall@5 +0.033 [+0.014, +0.062]; dense: MRR@10 +0.045 [+0.023, +0.078].
+- Downstream, the D1 agent with the fine-tuned retriever is more accurate than with the base one
+  (+0.040 [+0.015, +0.081]) and makes no unsupported claims (0.027 with the base one;
+  `eval/results/diagnosis_test_20261206T195722Z`).
+- Unlike on dev, Recall@5 also improves on test. The cross-encoder again lowers MRR@10
+  (−0.032 [−0.057, −0.016]).
+- HNSW is approximate and rebuilt per run; another build gave MRR@10 0.965 for the fine-tuned hybrid
+  (docs/EVALUATION.md). Full tables: docs/EVALUATION.md, "D1 retrieval".
+
 ## Limitations and biases
 
 - **Derived labels.** Relevance comes from rule-mapped annotation tags (K5). The rules were written
@@ -123,8 +148,8 @@ Retrieval pipelines (M2 ablation, same queries and corpus):
 - **Near-duplicates.** Logbooks repeat the same entry for several cylinders; grouped splits keep
   exact repeats apart, but 699 of 1,234 test records have a near-duplicate in train
   (`docs/DATASETS.md`), so absolute scores overstate performance on genuinely new problems.
-- **Selection on dev.** The reported fine-tuned numbers are those of the configuration that won on
-  dev; expect lower numbers on test.
+- **Selection on dev.** The dev numbers are those of the configuration that won on dev; on test the
+  fine-tuned hybrid's MRR@10 (0.969) is close to dev (0.965), helped by near-duplicates (above).
 - **Narrow domain.** One operator's piston-aircraft logbook; no evidence about other fleets,
   turbine aircraft or industrial equipment.
 
