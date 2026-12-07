@@ -26,24 +26,24 @@ jobs:
     timeout-minutes: 45
     services:
       postgres:
-        image: pgvector/pgvector:pg16
+        image: pgvector/pgvector:pg16@sha256:484e838076e04939d27d3e176e91c86eea96236126023be8d3059761122e579f
         env: {POSTGRES_USER: rootline, POSTGRES_DB: rootline, POSTGRES_PASSWORD: ci-only-password}
         ports: ["5433:5432"]
         options: >-
           --health-cmd "pg_isready -U rootline -d rootline" --health-interval 2s --health-timeout 3s
           --health-retries 30
       redis:
-        image: redis:7-alpine
+        image: redis:7-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
         ports: ["6380:6379"]
         options: --health-cmd "redis-cli ping" --health-interval 2s --health-timeout 3s --health-retries 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
-        with: {python-version: "3.11", cache: pip}
+        with: {python-version: "3.11.18", cache: pip}
       - name: Install (CPU-only torch)
         run: |
           pip install "$TORCH" --index-url https://download.pytorch.org/whl/cpu
-          pip install -r requirements.txt
+          pip install -r requirements.txt -c requirements.lock
       # raw datasets: pinned URLs and SHA-256 in rootline/datasets/registry.py (the HDFS zip is 186 MB)
       - uses: actions/cache@v4
         with:
@@ -82,7 +82,7 @@ jobs:
     timeout-minutes: 20
     services:
       postgres:
-        image: pgvector/pgvector:pg16
+        image: pgvector/pgvector:pg16@sha256:484e838076e04939d27d3e176e91c86eea96236126023be8d3059761122e579f
         env: {POSTGRES_USER: rootline, POSTGRES_DB: rootline, POSTGRES_PASSWORD: ci-only-password}
         ports: ["5433:5432"]
         options: >-
@@ -91,11 +91,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
-        with: {python-version: "3.11", cache: pip}
+        with: {python-version: "3.11.18", cache: pip}
       - name: Install (CPU-only torch)
         run: |
           pip install "$TORCH" --index-url https://download.pytorch.org/whl/cpu
-          pip install -r requirements.txt
+          pip install -r requirements.txt -c requirements.lock
       - uses: actions/cache@v4
         with:
           path: var/datasets/raw/maintnet
