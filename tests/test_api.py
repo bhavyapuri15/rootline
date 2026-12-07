@@ -629,3 +629,17 @@ def test_web_client_openapi_schema_is_current():
     spec.loader.exec_module(mod)
     assert (ROOT / "web" / "openapi.json").read_text() == mod.schema()
     assert (ROOT / "web" / "src" / "api" / "schema.d.ts").is_file()
+
+
+def test_api_reference_doc_is_current():
+    """docs/API.md is generated from the OpenAPI schema; regenerate it after an API change
+    (`python scripts/export_api_docs.py`)."""
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("export_api_docs", ROOT / "scripts" / "export_api_docs.py")
+    assert spec and spec.loader
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    text = (ROOT / "docs" / "API.md").read_text()
+    assert text == mod.document()
+    assert "/api/v1/reports/{report_id}/approve" in text and "untrusted data" in text
