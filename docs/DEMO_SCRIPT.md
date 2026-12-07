@@ -19,4 +19,4 @@ the logged runs.
 
 Recording tips: use reduced motion off so the count-up and progress are visible; keep the cursor
 still while steps stream; trim the model wait if it runs past the 0:50 mark. Save the GIF or video
-as `docs/demo.gif` (README placeholder).
+as `docs/demo.gif` (under 1 MB) and embed it in the README.

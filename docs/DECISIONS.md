@@ -950,7 +950,7 @@ synthetic.
   BM25 matches on option words) must be developed on dev.
 - **K13. The reranker is off although it scored higher in the D4 agent.** It lost on D1 retrieval
   (dev and test) and was switched off globally on D1 dev (D26). In the D4 agent it scored 0.722 vs
-  0.688 accuracy (-0.034 [-0.073, +0.006]) with fewer unsupported claims. It stays off (C1: not
+  0.686 accuracy (-0.036 [-0.075, +0.004]) with fewer unsupported claims. It stays off (C1: not
   chosen on test); a per-dataset choice on D4 dev is the next step.
 - **K14. Few-shot extraction is below the dictionary baseline on entities.** D2 test entity F1
   0.754 vs 0.847 (-0.093 [-0.134, -0.051]); most errors are span boundaries on compound names. Only
@@ -995,8 +995,8 @@ synthetic.
   so the report shows the top cause's confidence as stated by the model, labelled uncalibrated; the
   3B model sometimes omits it, which is stored and shown as 0.00.
 - **K24. The full evaluation needs free memory and a machine that stays awake.** The first two Phase 6
-  attempts at the diagnosis suite ran 8-16× slower per item than Phase 3 because the 16 GB laptop was swapping
-  (the Docker VM held 8.1 GB with containers using about 1.1 GB), and a third paused when the lid was
+  attempts at the diagnosis suite ran far slower per item than Phase 3 because the 16 GB laptop was
+  swapping heavily (aborted, not logged, no number from them used), and a third paused when the lid was
   closed. Approach changed after the second failure: Docker's memory limit lowered to 4 GB, the runs
   wrapped in `caffeinate`, and only runs made in clean conditions reported. One D4 item spans a
   17-minute sleep and is noted where latency is reported.

@@ -37,15 +37,15 @@ jobs:
         ports: ["6380:6379"]
         options: --health-cmd "redis-cli ping" --health-interval 2s --health-timeout 3s --health-retries 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5
         with: {python-version: "3.11.18", cache: pip}
       - name: Install (CPU-only torch)
         run: |
           pip install "$TORCH" --index-url https://download.pytorch.org/whl/cpu
           pip install -r requirements.txt -c requirements.lock
       # raw datasets: pinned URLs and SHA-256 in rootline/datasets/registry.py (the HDFS zip is 186 MB)
-      - uses: actions/cache@v4
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830  # v4
         with:
           path: |
             var/datasets/raw/maintnet
@@ -53,7 +53,7 @@ jobs:
             var/datasets/raw/failuresensoriq
             var/datasets/raw/hdfs_v1/HDFS_v1.zip
           key: datasets-${{ hashFiles('rootline/datasets/registry.py') }}
-      - uses: actions/cache@v4
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830  # v4
         with: {path: .hf-cache, key: "hf-${{ hashFiles('rootline/config.py') }}"}
       - name: Download and verify the datasets
         run: python -m rootline.datasets download
@@ -64,8 +64,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020  # v4
         with: {node-version: "24", cache: npm, cache-dependency-path: web/package-lock.json}
       - name: Install
         working-directory: web
@@ -89,18 +89,18 @@ jobs:
           --health-cmd "pg_isready -U rootline -d rootline" --health-interval 2s --health-timeout 3s
           --health-retries 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5
         with: {python-version: "3.11.18", cache: pip}
       - name: Install (CPU-only torch)
         run: |
           pip install "$TORCH" --index-url https://download.pytorch.org/whl/cpu
           pip install -r requirements.txt -c requirements.lock
-      - uses: actions/cache@v4
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830  # v4
         with:
           path: var/datasets/raw/maintnet
           key: datasets-maintnet-${{ hashFiles('rootline/datasets/registry.py') }}
-      - uses: actions/cache@v4
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830  # v4
         with: {path: .hf-cache, key: "hf-${{ hashFiles('rootline/config.py') }}"}
       - name: Download and verify D1 (MaintNet)
         run: python -m rootline.datasets download maintnet
@@ -108,6 +108,6 @@ jobs:
       - name: Eval regression gate (eval/thresholds.json)
         timeout-minutes: 10
         run: python -m eval.gate --out "$RUNNER_TEMP/gate"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
         if: always()
         with: {name: eval-gate-run, path: "${{ runner.temp }}/gate", if-no-files-found: ignore}

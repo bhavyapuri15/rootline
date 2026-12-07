@@ -10,9 +10,6 @@ its evidence, abstains when it is unsure, and learns only from resolutions a hum
 > company's equipment. The public datasets D1-D4 are downloaded separately and never redistributed.
 > **Loghub (D3) may be used for research and academic work only.**
 
-![Demo](docs/demo.gif)
-<!-- placeholder: record the 2-minute demo (docs/DEMO_SCRIPT.md) and save it as docs/demo.gif -->
-
 ## Problem and users
 
 When a machine stops, a maintenance engineer has an error code, a few symptoms, maybe a log excerpt,
@@ -32,7 +29,7 @@ flowchart LR
     U["Engineer / reviewer<br/>(browser)"] --> W["web<br/>React + TS + Tailwind"]
     W -- "REST + SSE /api/v1, JWT" --> A["api<br/>FastAPI"]
     A --> G["LangGraph agent<br/>parse → check info → retrieve → analyze_logs<br/>→ diagnose → verify (≤2 retries) → calibrate<br/>→ report or abstain → await approval"]
-    G --> R["Hybrid retrieval<br/>pgvector (fine-tuned MiniLM) + BM25, RRF k=60<br/>optional cross-encoder rerank"]
+    G --> R["Hybrid retrieval<br/>pgvector (MiniLM) + BM25, RRF k=60<br/>optional cross-encoder rerank"]
     G --> L["Model gateway<br/>timeouts, retries, Redis cache,<br/>token and cost accounting"]
     L --> O["Local model<br/>(Qwen2.5-3B via Ollama)"]
     R --> P[("Postgres 16 + pgvector<br/>KB, reports, audit log,<br/>agent checkpoints")]
@@ -73,9 +70,10 @@ Full tables, definitions, failure analysis and the cases where the agent does no
 
 Where it does not win: on D1 the agent ties one-pass vector RAG; on D4 the reranker ablation scores
 higher (−0.036 [−0.075, +0.004] for the agent) and novel questions gain nothing from evidence; on D2
-the dictionary beats few-shot entities; on D5 only the deterministic components abstain. Every result
-was re-run on the final Dockerised system with fresh model calls and matched the first full evaluation
-within its 95% intervals.
+the dictionary beats few-shot entities; on D5 only the deterministic components abstain. Every suite whose
+code changed was re-run in full on the final Dockerised system with fresh model calls and matched the
+first full evaluation within its 95% intervals; extraction, unchanged, was confirmed on a 60-item
+subsample that reproduced its predictions exactly.
 
 ## Screenshots
 
@@ -100,6 +98,9 @@ make seed                       # migrations, the knowledge bases (train data on
 open http://127.0.0.1:8080      # sign in as "reviewer" or "engineer" (passwords from .env)
 make down
 ```
+
+The evaluated runs used `rootline-qwen2.5-3b` with model digest `c78c4ee0…` (`ollama list` shows it);
+a later `qwen2.5:3b` tag may differ.
 
 On the Diagnose page, choose **Fill in a synthetic example**, then **Run diagnosis**. When the
 report arrives, enter a resolution and **Approve** it; the approved incident joins the knowledge

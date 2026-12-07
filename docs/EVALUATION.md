@@ -11,7 +11,8 @@ SHA-256).
 Postgres 16 + pgvector index, with every model call made afresh (response cache off). Suites whose
 code changed since the first full evaluation (Phase 3, commit `5a68a00`) were re-run in full;
 extraction, whose code did not change, keeps its Phase 3 run and was confirmed by a stratified
-subsample run twice (docs/DECISIONS.md D49). Every re-run metric lies inside the Phase 3 95% interval,
+subsample run twice (docs/DECISIONS.md D49). Every re-run metric lies inside the Phase 3 95% interval
+(for the extraction subsample: against Phase 3 re-scored on the same 60 work orders),
 and every item that changed also retrieved different evidence from the approximate HNSW index
 (`eval/results/phase6_check/README.md`).
 
@@ -359,7 +360,7 @@ only. The M1/M2 ablation rows have no sampling, so their latency is not comparab
 - **D4 novel questions: retrieval does not help.** The model alone scores 0.517 [0.414, 0.616] on
   them, the agent 0.460 [0.363, 0.549] and hybrid RAG 0.384 [0.283, 0.486]. The agent is wrong
   where the model alone was right on 47 novel questions, and right where the model alone was wrong
-  on 35. Calibrated abstention withholds most of these answers (the agent answers 49.2% of all
+  on 35. Calibrated abstention withholds most of these answers (the agent answers 49.0% of all
   questions), but the evidence itself misleads the 3B model when it does not cover the question.
 - **D2: few-shot extraction is below the dictionary baseline on entities**
   (-0.093 [-0.134, -0.051] F1), in every class. Only the model finds relations (F1 0.439). A
@@ -468,7 +469,7 @@ dataset is not redistributed. MaintIE (MIT) and FailureSensorIQ (Apache-2.0) ite
   Results of one do not transfer to the other automatically.
 - **Latency** was measured on one 16 GB laptop, one request at a time, and is indicative only. The
   reported Phase 6 runs ran in the worker container with the model on the host and the laptop kept
-  awake (written between 2026-12-06 19:57 and 2026-12-07 00:48 UTC; D3 on 2026-12-04, D2 in Phase 3).
+  awake, except one 17-minute sleep during the D4 model-alone system (item 1571; see Systems) (written between 2026-12-06 19:57 and 2026-12-07 00:48 UTC; D3 on 2026-12-04, D2 in Phase 3).
   Earlier Phase 6 attempts ran while the laptop was swapping heavily; their latency is not used
   (`eval/results/phase6_check/README.md`).
 
@@ -507,11 +508,13 @@ dataset manifests, model and digest, sample ids, artefact hashes), `metrics.json
 calls served from the cache (`eval/results/rerun_check/`); every metric and every diagnosis answer and
 citation list matched. Phase 4: a behaviour check on the Postgres stack (`eval/results/phase4_check/`).
 Phase 6: the final Dockerised system with fresh model calls (`eval/results/phase6_check/`, D49):
-every re-run metric inside the Phase 3 interval, safety and extraction identical item for item across
+every re-run metric inside the Phase 3 interval (extraction: against Phase 3 re-scored on the same
+60 work orders), safety and extraction identical item for item across
 two runs each, and every changed item traced to a different HNSW retrieval result.
 
 ```bash
-docker compose run --rm -e LLM_CACHE=none worker python -m eval.run --suite failure --backend postgres
+docker compose run --rm -e LLM_CACHE=none -e ROOTLINE_GIT_COMMIT=$(git rev-parse HEAD) worker \
+  python -m eval.run --suite failure --backend postgres
 python -m eval.check_runs eval/results/<phase 3 run> eval/results/<re-run> --out comparison.json
 ```
 

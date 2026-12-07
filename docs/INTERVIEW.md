@@ -266,9 +266,9 @@ plan order, so duplicate records tied differently between runs. I found it in a 
 fixed it with an ordered sum plus a test.
 
 **23. How do you know the final Dockerised system still gives the reported results?**
-Each suite whose code changed was re-run in full inside the worker container with fresh model calls,
-and compared item by item with the earlier run: retrieval, logs, safety, diagnosis and failure
-reasoning. Extraction, whose code did not change, was run twice on a stratified subsample of 60
+Each suite whose code changed (retrieval, safety, diagnosis and failure reasoning) was re-run in full
+inside the worker container with fresh model calls and compared item by item with the earlier run;
+logs, unchanged but cheap and model-free, was re-run in full too. Extraction, whose code did not change, was run twice on a stratified subsample of 60
 work orders and matched item for item. All 244 metrics compared (retrieval 65, D1 diagnosis 48, D4 60, safety 64, logs 7) fell inside the earlier 95% intervals. With fresh model calls the D1 agent gave the same answer on all 300 items, and every item that did change had retrieved different evidence from the rebuilt HNSW index, which is approximate.
 
 **24. What does it cost and how fast is it?**

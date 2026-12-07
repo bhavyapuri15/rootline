@@ -42,6 +42,7 @@ flowchart TB
     end
     ollama["Ollama on the host<br/>rootline-qwen2.5-3b"]
     vol[["./var volume<br/>trained models, datasets, caches"]]
+    res[["./eval/results volume<br/>logged evaluation runs"]]
 
     browser -- "HTTPS-less local HTTP" --> web
     web -- "/api proxy (buffering off for SSE)" --> api
@@ -55,6 +56,8 @@ flowchart TB
     worker -.-> jaeger
     api --- vol
     worker --- vol
+    api --- res
+    worker --- res
 ```
 
 | Service | Responsibility | Code |
@@ -70,7 +73,7 @@ Inside the api and worker:
 
 | Component | What it does | Code |
 |---|---|---|
-| Retrieval | One `SearchIndex` interface. Hybrid = BM25 (SQL) or Postgres full-text + pgvector (fine-tuned M1 embeddings), fused with reciprocal rank fusion (k = 60); optional cross-encoder rerank (M2) | `rootline/retrieval/` |
+| Retrieval | One `SearchIndex` interface. Hybrid = BM25 (SQL) or Postgres full-text + pgvector (base MiniLM for the synthetic KB; fine-tuned M1 for the D1 corpus), fused with reciprocal rank fusion (k = 60); optional cross-encoder rerank (M2) | `rootline/retrieval/` |
 | Diagnosis agent | Bounded LangGraph state machine with a Postgres checkpointer and a human-approval interrupt (section 4) | `rootline/agent/graph.py` |
 | Task agent | The same pattern for the real-data tasks D1 and D4: retrieve, answer with cited IDs, deterministic verify, widen and retry, sample, calibrate (M4) | `rootline/agent/task_agent.py` |
 | Tools | `analyze_logs` (M3: Drain3 templates + logistic regression on HDFS sessions) | `rootline/agent/tools.py`, `rootline/ml/` |
@@ -156,11 +159,11 @@ The task agent (D1, D4) uses the same pattern without the approval step:
 
 ```mermaid
 erDiagram
-    users ||--o{ feedback : "reviewer"
+    users ||..o{ feedback : "reviewer"
     reports ||--o{ feedback : "has"
     reports ||--o| incidents : "approved into"
-    agent_runs ||--o| reports : "produces"
-    agent_runs ||--o{ documents : "uploads attached"
+    agent_runs ||..o| reports : "produces"
+    agent_runs ||..o{ documents : "uploads attached"
     kb_corpora ||--o{ kb_chunks : "contains"
     kb_chunks ||--o{ kb_embeddings : "per embedder (pgvector, HNSW)"
     kb_chunks ||--o{ kb_terms : "BM25 term frequencies"
@@ -180,6 +183,8 @@ erDiagram
     kb_term_idf { string corpus FK  string term  float idf }
 ```
 
+- Dotted lines are logical links held in plain string columns (`feedback.reviewer`, `reports.run_id`,
+  `documents.run_id`), not foreign keys; solid lines are foreign keys.
 - `audit_log` records every write (seed, upload, review, refused review, job) with actor and
   provenance; it refers to entities by type and id rather than by foreign key.
 - LangGraph's own checkpoint tables (`checkpoints`, `checkpoint_blobs`, `checkpoint_writes`) hold the
